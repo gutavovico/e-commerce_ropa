@@ -1,4 +1,4 @@
-# Tareas · CU-I01 — Búsqueda visual por foto   Estado: borrador
+# Tareas · CU-I01 — Búsqueda visual por foto   Estado: terminado
 
 **Fase SDD:** 3 de 4. Spec y diseño aprobados (2026-12-14). Cada tarea se marca al terminarla, con sus
 desviaciones. Aprobación por bloque: Backend → Web → Móvil.
@@ -139,8 +139,12 @@ desviaciones. Aprobación por bloque: Backend → Web → Móvil.
 
 ## Cierre del cambio
 
-- [ ] **T-21 · Producción:** rama de respaldo `respaldo-pre-0023` en Neon, `alembic upgrade head` en
+- [x] **T-21 · Producción:** rama de respaldo `respaldo-pre-0023` en Neon, `alembic upgrade head` en
   producción, `alembic current` = `0023`, y solo entonces push / PR.
+  - Hecho (2026-12-14): rama `respaldo-pre-0023` creada por el usuario en la consola de Neon; producción
+    estaba en `0022`; `alembic upgrade head` → `0023`. Verificado con el rol de la app (solo lectura):
+    FASHION STORE `disponible=True` (21 prendas, 0 indexadas: se indexan desde el panel tras desplegar) y
+    Menshopping `PLAN`. Después, push de la rama `gustavo` y PR a `main`.
 - [x] **T-22 · Documentación:** `CHANGELOG.md` si hubo defectos, spec permanente
   `.specs/modules/catalogo_productos/CU-I01-busqueda-visual.md`, `CLAUDE.md` (cadena hasta `0023`,
   límite de frecuencia en memoria, `IndiceVisualServicio`) y promoción a `.specs/finalized/`.
