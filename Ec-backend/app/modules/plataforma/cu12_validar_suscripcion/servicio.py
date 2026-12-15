@@ -23,6 +23,7 @@ from core.tiempo import hoy as hoy_empresa
 
 FUNCIONALIDADES = (
     "productos", "ventas", "reservas", "operacion_offline", "reportes_convencionales", "reportes_ia",
+    "busqueda_visual",  # CU-I01 (migración 0023)
 )
 RECURSOS = {
     "sucursales": ("sucursales activas", "max_sucursales_activas", SuscripcionRepositorio.sucursales_activas),

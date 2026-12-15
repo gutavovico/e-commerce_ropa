@@ -29,6 +29,9 @@ from modules.catalogo.cu24_temporadas_colecciones.router import (
 from modules.catalogo.cu36_colecciones.router import (
     router as cu36_router,
 )
+from modules.catalogo.cu_i01_busqueda_visual.router import (
+    router as cu_i01_router,
+)
 
 router = APIRouter()
 
@@ -42,3 +45,4 @@ router.include_router(cu18_router)
 router.include_router(cu19_router)
 router.include_router(cu24_temporadas_colecciones_router)
 router.include_router(cu36_router)
+router.include_router(cu_i01_router)

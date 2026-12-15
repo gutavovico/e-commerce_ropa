@@ -29,11 +29,13 @@ from core.config import settings
 from core.errors import (
     AuthenticationError,
     AuthorizationError,
+    BadGatewayError,
     ConflictError,
     DomainError,
     NotFoundError,
     PaymentRequiredError,
     ServiceUnavailableError,
+    TooManyRequestsError,
     UnprocessableEntityError,
 )
 
@@ -129,6 +131,16 @@ async def service_unavailable_handler(
     _request: Request, exc: ServiceUnavailableError
 ) -> JSONResponse:
     return _domain_error_response(503, exc)
+
+
+@app.exception_handler(BadGatewayError)
+async def bad_gateway_handler(_request: Request, exc: BadGatewayError) -> JSONResponse:
+    return _domain_error_response(502, exc)
+
+
+@app.exception_handler(TooManyRequestsError)
+async def too_many_requests_handler(_request: Request, exc: TooManyRequestsError) -> JSONResponse:
+    return _domain_error_response(429, exc)
 
 
 @app.exception_handler(DomainError)

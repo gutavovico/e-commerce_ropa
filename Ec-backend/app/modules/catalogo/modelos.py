@@ -29,7 +29,10 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    func,
+    text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import ENUM as PG_ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship, synonym
 
@@ -383,6 +386,47 @@ class RecomendacionIAORM(Base):
     )
 
     producto: Mapped["ProductoORM"] = relationship("ProductoORM")
+
+
+class AtributosVisualesProductoORM(Base):
+    """Mapeo de `fashionstore.atributos_visuales_producto` (CU-I01, migración `0023`).
+
+    Atributos visuales de una prenda con el vocabulario cerrado de
+    `cu_i01_busqueda_visual/vocabulario.py`. La prenda solo entra en la búsqueda visual si
+    `estado = 'indexado'` e `imagen_url_indexada` coincide con su `imagen_url` vigente.
+    """
+
+    __tablename__ = "atributos_visuales_producto"
+    __table_args__ = (
+        UniqueConstraint("id_tenant", "id_producto", name="uq_atributos_visuales_producto"),
+        CheckConstraint("origen IN ('ia', 'manual')", name="chk_atributos_visuales_origen"),
+        CheckConstraint("estado IN ('indexado', 'fallido')", name="chk_atributos_visuales_estado"),
+        {"schema": "fashionstore"},
+    )
+
+    id_atributos: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id_tenant: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=FetchedValue())
+    id_producto: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("fashionstore.productos.id_producto"), nullable=False
+    )
+    tipo_prenda: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    color_dominante: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    colores_secundarios: Mapped[List[str]] = mapped_column(
+        ARRAY(String(30)), nullable=False, server_default=text("'{}'")
+    )
+    estampado: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    largo: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    silueta: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    manga: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    escote: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    tejido: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    imagen_url_indexada: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    origen: Mapped[str] = mapped_column(String(10), nullable=False)
+    estado: Mapped[str] = mapped_column(String(10), nullable=False)
+    motivo_fallo: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    actualizado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
 
 from modules.comercial.cu27_promociones.modelos import PromocionORM, PromocionProductoORM

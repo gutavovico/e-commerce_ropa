@@ -21,11 +21,12 @@ import {
   ProductoItem,
 } from '../../modelos/catalogo.modelos';
 import { ImportePipe, SimboloMonedaPipe } from '../../../../core/tenant/moneda';
+import { BusquedaVisualComponent } from '../../cu_i01_busqueda_visual/componentes/busqueda-visual.component';
 
 @Component({
   selector: 'app-buscar-productos',
   standalone: true,
-  imports: [ImportePipe, SimboloMonedaPipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive],
+  imports: [ImportePipe, SimboloMonedaPipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, BusquedaVisualComponent],
   templateUrl: './buscar-productos.component.html',
   styleUrls: ['./buscar-productos.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -292,6 +293,12 @@ export class BuscarProductosComponent implements OnInit, OnDestroy {
    * limpia la barra de búsqueda y aplica los filtros seleccionados.
    * Se ejecuta al presionar Enter o al hacer clic en el botón BUSCAR.
    */
+  /** CU-I01 AC-4: la búsqueda por foto no encontró parecidos y propone buscar por texto. */
+  protected buscarPorTextoSugerido(texto: string): void {
+    this.searchControl.setValue(texto, { emitEvent: false });
+    this.confirmarBusqueda();
+  }
+
   protected confirmarBusqueda(): void {
     const inputVal = this.searchControl.value.trim();
     if (inputVal) {

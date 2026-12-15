@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET: str = ""
     IA_API_KEY: str = ""
 
+    # --- Búsqueda visual (CU-I01) ---
+    # Origen público de la web: completa las `imagen_url` relativas (`/ar/...`, servidas por Vercel)
+    # para poder descargarlas al indexar.
+    URL_WEB_PUBLICA: str = "https://fashionstorefront.vercel.app"
+
     # --- Vestidor Virtual Realista Decart (CU10) ---
     DECART_API_KEY: str = ""
     DECART_API_URL: str = "https://api.decart.ai"

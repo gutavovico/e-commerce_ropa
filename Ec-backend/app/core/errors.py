@@ -64,6 +64,25 @@ class PaymentRequiredError(DomainError):
         super().__init__(message, code=code)
 
 
+class BadGatewayError(DomainError):
+    """Un servicio externo respondió mal o no respondió a tiempo (HTTP 502).
+
+    Se distingue de `ServiceUnavailableError` (503): este dice que el servicio está configurado y
+    falló esta vez, así que reintentar tiene sentido; el 503 dice que no está disponible (p. ej. sin
+    clave configurada).
+    """
+
+    def __init__(self, message: str = "El servicio externo falló", code: str = "SERVICIO_EXTERNO_FALLO"):
+        super().__init__(message, code=code)
+
+
+class TooManyRequestsError(DomainError):
+    """Se superó el límite de peticiones por minuto (HTTP 429)."""
+
+    def __init__(self, message: str = "Demasiadas peticiones", code: str = "DEMASIADAS_PETICIONES"):
+        super().__init__(message, code=code)
+
+
 class ServiceUnavailableError(DomainError):
     """Servicio externo no disponible o falla de integración técnica (HTTP 503)."""
 

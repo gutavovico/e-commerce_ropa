@@ -1,0 +1,145 @@
+<div class="min-h-screen bg-[#F9F6F0] text-black font-sans">
+  <header class="bg-black text-[#F9F6F0] border-b border-black/15">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <span class="px-2 py-1 bg-[#D4AF37] text-black text-xs uppercase tracking-widest font-semibold">
+          Plan Profesional · CU-I01
+        </span>
+        <h1 class="text-2xl md:text-3xl font-serif tracking-wide mt-2">Búsqueda visual por foto</h1>
+        <p class="text-xs text-white/75 mt-1">
+          Prepara el catálogo para que tus clientes encuentren prendas con una foto. Una prenda entra en la
+          búsqueda cuando su imagen está indexada; si cambias la imagen, vuelve a quedar pendiente.
+        </p>
+      </div>
+      <a
+        routerLink="/admin/dashboard"
+        class="px-4 py-2 text-xs uppercase tracking-widest bg-[#D4AF37] text-black font-semibold hover:bg-[#e3be42] transition-colors"
+      >
+        Volver al Dashboard
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+    @if (error(); as mensaje) {
+      <div class="border border-red-800 bg-red-50 text-red-950 px-5 py-3 flex items-center justify-between text-sm" role="alert">
+        <span>{{ mensaje }}</span>
+        <button type="button" (click)="error.set(null)" class="text-xs uppercase tracking-widest underline">Cerrar</button>
+      </div>
+    }
+
+    <section class="bg-white border border-black/15 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" (click)="filtro.set(null)" class="px-3 py-1 text-xs border"
+          [class.bg-black]="filtro() === null" [class.text-white]="filtro() === null">
+          Todas ({{ prendas().length }})
+        </button>
+        <button type="button" (click)="filtro.set('indexado')" class="px-3 py-1 text-xs border"
+          [class.bg-black]="filtro() === 'indexado'" [class.text-white]="filtro() === 'indexado'">
+          Indexadas ({{ conteo().indexado }})
+        </button>
+        <button type="button" (click)="filtro.set('pendiente')" class="px-3 py-1 text-xs border"
+          [class.bg-black]="filtro() === 'pendiente'" [class.text-white]="filtro() === 'pendiente'">
+          Pendientes ({{ conteo().pendiente }})
+        </button>
+        <button type="button" (click)="filtro.set('fallido')" class="px-3 py-1 text-xs border"
+          [class.bg-black]="filtro() === 'fallido'" [class.text-white]="filtro() === 'fallido'">
+          Con error ({{ conteo().fallido }})
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        @if (progreso(); as texto) {
+          <span class="text-xs text-black/70" role="status">{{ texto }}</span>
+        }
+        @if (conteo().fallido > 0) {
+          <button type="button" id="btn-reintentar-fallidas" (click)="indexar(true)" [disabled]="indexando()"
+            class="px-4 py-2 text-xs uppercase tracking-widest border border-black disabled:opacity-50">
+            Reintentar las con error
+          </button>
+        }
+        <button type="button" id="btn-indexar" (click)="indexar()" [disabled]="indexando() || conteo().pendiente === 0"
+          class="px-4 py-2 text-xs uppercase tracking-widest bg-black text-white font-semibold disabled:opacity-50">
+          {{ indexando() ? 'Indexando…' : 'Indexar pendientes' }}
+        </button>
+      </div>
+    </section>
+
+    @if (fallosLote().length > 0) {
+      <section class="bg-amber-50 border border-amber-300 px-5 py-3 text-xs text-amber-950">
+        <p class="font-semibold">Prendas que no se pudieron indexar en esta pasada:</p>
+        <ul class="mt-1 list-disc pl-5">
+          @for (f of fallosLote(); track $index) {
+            <li>#{{ f.id_producto }}: {{ f.motivo }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (cargando()) {
+      <p class="text-sm text-black/60">Cargando catálogo…</p>
+    } @else {
+      <section class="bg-white border border-black/15 divide-y divide-black/10">
+        @for (p of visibles(); track p.id_producto) {
+          <article class="p-4 flex flex-col md:flex-row gap-4">
+            <div class="w-20 h-24 flex-shrink-0 bg-[#F5F5F5]">
+              @if (p.imagen_url) {
+                <img [src]="p.imagen_url" [alt]="p.nombre" class="h-full w-full object-cover" loading="lazy" />
+              }
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-sm font-semibold truncate">#{{ p.id_producto }} · {{ p.nombre }}</p>
+                <span class="px-2 py-1 text-xs uppercase tracking-widest"
+                  [class.bg-emerald-100]="p.estado === 'indexado'"
+                  [class.bg-amber-100]="p.estado === 'pendiente'"
+                  [class.bg-red-100]="p.estado === 'fallido'">
+                  {{ p.estado === 'fallido' ? 'con error' : p.estado }}
+                </span>
+                @if (p.origen === 'manual') {
+                  <span class="px-2 py-1 text-xs uppercase tracking-widest bg-[#F9F6F0] border border-black/15">corregida a mano</span>
+                }
+              </div>
+              @if (p.atributos) {
+                <p class="mt-2 text-xs text-black/70">{{ chips(p.atributos).join(' · ') }}</p>
+              }
+              @if (p.motivo_fallo) {
+                <p class="mt-2 text-xs text-red-800">{{ p.motivo_fallo }}</p>
+              }
+
+              @if (editando() === p.id_producto) {
+                <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3">
+                  @for (a of atributos; track a) {
+                    <label class="text-xs">
+                      <span class="block uppercase tracking-widest text-black/60">{{ nombreAtributo[a] }}</span>
+                      <select class="mt-1 w-full border border-black/20 px-2 py-1 text-xs bg-white" (change)="cambiar(a, $event)">
+                        <option value="" [selected]="!borrador()[a]">—</option>
+                        @for (v of vocabulario[a]; track v) {
+                          <option [value]="v" [selected]="borrador()[a] === v">{{ textoValor(v) }}</option>
+                        }
+                      </select>
+                    </label>
+                  }
+                </div>
+                <div class="mt-3 flex gap-2">
+                  <button type="button" (click)="guardar()" [disabled]="guardando()"
+                    class="px-4 py-2 text-xs uppercase tracking-widest bg-black text-white disabled:opacity-50">
+                    Guardar corrección
+                  </button>
+                  <button type="button" (click)="editando.set(null)" class="px-4 py-2 text-xs uppercase tracking-widest border border-black">
+                    Cancelar
+                  </button>
+                </div>
+              } @else {
+                <button type="button" (click)="editar(p)" class="mt-2 text-xs uppercase tracking-widest underline">
+                  Corregir atributos
+                </button>
+              }
+            </div>
+          </article>
+        } @empty {
+          <p class="p-6 text-sm text-black/60">No hay prendas en este estado.</p>
+        }
+      </section>
+    }
+  </main>
+</div>

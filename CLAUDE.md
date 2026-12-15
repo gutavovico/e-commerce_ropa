@@ -95,6 +95,12 @@ voz) y CU35 «Exportar». En el código conviven los dos nombres:
 
 Cuando el usuario diga «CU31», aclara a cuál se refiere.
 
+**CU de innovación (`CU-I01`…`CU-I06`).** Casos de uso propios del proyecto, fuera de los documentos de
+los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla, CU-I03 outfits con IA,
+CU-I04 reposición y transferencias, CU-I05 lista de deseos con alertas, CU-I06 salud de empresas SaaS. Al
+no tener flujo en ningún documento, su `spec.md` lo define y la implementación es *Ask First*. Paquetes y
+carpetas usan el prefijo `cu_i01_…`.
+
 **Flujo de gate:** el usuario aprueba la especificación antes de que se escriba código, y aprueba
 cada bloque (Backend → Web → Mobile) antes de pasar al siguiente. No cruces ese límite sin permiso
 explícito.
@@ -129,17 +135,25 @@ Cuando el nombre real difiera del término de dominio, pásalo como primer argum
 conserva el atributo Python: `mapped_column("estado_activo", Boolean, ...)`.
 
 `tests/test_esquema_bd.py` es la guardia permanente: compara `Base.metadata` contra
-`information_schema` y falla ante columnas inexistentes o familias de tipo incompatibles. Se salta
-sola cuando no hay `DATABASE_URL` en `Ec-backend/.env`.
+`information_schema` y falla ante columnas inexistentes, familias de tipo incompatibles o **valores
+de enum del ORM que no existen en la base** (al enum `rol_usuario` del ORM le faltó
+`super_administrador` y el super administrador no podía iniciar sesión). Se salta sola cuando no hay
+`DATABASE_URL` en `Ec-backend/.env`.
+
+Al comparar una columna enum declarada en una tabla ligera (`table(...)`, sin tipo) con un literal,
+usa `CAST(col AS VARCHAR) = '...'`: psycopg 3 envía el literal como `VARCHAR` y PostgreSQL no compara
+un enum con `varchar` (el panel del super administrador daba 500 por eso).
 
 **La cadena de Alembic es lineal desde el defecto 45 del `CHANGELOG.md`:**
 `0001 → … → 0008 → 0009 → 0009a → 0010 → 0010a → 0011`. `0009a` (CU28) y `0010a` (CU29) son
 marcadores vacíos; los IDs llevan sufijo porque `0009` y `0010` ya pertenecían a migraciones con DDL
 real. Desde la fundación multitenant la cadena sigue `0011 → 0012 → 0013 → 0014 → 0015 → 0016 → 0017
-→ 0018 → 0019 → 0020 → 0021` (`0017`–`0019`: superadmin, reportes IA y ML; `0020`: operación sin conexión;
-`0021`: cambios de prenda, P2-CU18). Producción y la rama `pruebas-multitenant` están en `0021` (2026-11-10).
-**Nueva migración:** `down_revision = "0021"` e ID nuevo y único (`0022`);
-avisa al resto del equipo del número antes de crearla y comprueba `alembic heads` antes de enviarla.
+→ 0018 → 0019 → 0020 → 0021 → 0022 → 0023` (`0017`–`0019`: superadmin, reportes IA y ML; `0020`: operación
+sin conexión; `0021`: cambios de prenda, P2-CU18; `0022`: `dispositivos.token_push`, notificaciones push RF37;
+`0023`: búsqueda visual, CU-I01). Comprueba con `alembic current` en qué revisión están producción y
+`pruebas-multitenant` antes de asumirlo.
+**Nueva migración:** `down_revision = "0023"` e ID nuevo y único (`0024`); comprueba `alembic heads` antes
+de enviarla.
 Una migración que añade una columna `NOT NULL` a una tabla que el código desplegado ya escribe necesita
 un valor por defecto: entre la migración y el push sigue corriendo el código anterior.
 
@@ -274,8 +288,36 @@ Paquetes actuales: `autenticacion_seguridad`, `catalogo`, `reservas`, `compras_p
 `seguridad` (CU30 bitácora), `plataforma` (modelo SaaS: empresas, planes, suscripciones; P2-CU12) y
 `sincronizacion` (operación sin conexión: dispositivos, catálogo local, sincronización, conflictos con
 reembolso y avisos al cliente; P2-CU14, CU19 y CU20).
-Las integraciones externas viven en `app/integrations/` (`stripe_service.py` y `gemini_service.py`,
-ambos con simulador/fallback determinista cuando falta la clave).
+Las integraciones externas viven en `app/integrations/`: `stripe_service.py`, `gemini_service.py`,
+`decart_service.py` (CU10) y `fcm_service.py` (push, RF37), todas con simulador/fallback determinista
+cuando falta la clave (salvo la búsqueda visual, que sin clave no se ofrece: un parecido inventado sería un
+dato inventado). `core/` añade a lo anterior `tenant.py`, `tiempo.py`, `moneda.py`, `email_service.py` y
+`limite_frecuencia.py`.
+
+**Notificaciones push (RF37, spec `.specs/changes/P2-cierre-sesion-respaldos-push/`).** Un servicio
+avisa al cliente con `fcm_service.notificar_cliente(db, id_cliente, titulo, cuerpo, datos)`, importado
+dentro de la función. Solo **encola** el envío en `db.info`: un listener `after_commit` lo despacha y
+`after_rollback` lo descarta, así que nunca se avisa de algo que no se confirmó. El push es de mejor
+esfuerzo: sin `FIREBASE_CREDENCIALES` (ruta o JSON de la cuenta de servicio) funciona en modo
+simulador y un fallo de FCM no tumba la operación. Los tokens viven en `dispositivos.token_push`
+(por empresa, bajo RLS); el móvil los registra con `POST /api/v1/sin-conexion/dispositivos/token-push`
+y prueba con `.../dispositivos/probar-push`. Hoy notifican reserva (crear, cancelar, vencer), pago, asistente,
+sincronización y avisos de conflictos.
+
+**Límite de frecuencia (CU-I01).** `core/limite_frecuencia.LimiteFrecuencia` es una ventana deslizante
+**en memoria**: vale mientras el backend corra en una sola instancia de Render. La IP del cliente sale de
+la primera entrada de `X-Forwarded-For` (Render arranca sin `--proxy-headers` y la web llega por Vercel), que
+se puede falsificar: acompaña siempre un límite por IP con uno por empresa. Los errores 429 y 502 son
+`TooManyRequestsError` y `BadGatewayError` de `core/errors.py`.
+
+**Búsqueda visual (CU-I01).** El índice (`atributos_visuales_producto`) lo llena el administrador desde
+`/admin/busqueda-visual`; una prenda cuya `imagen_url` cambia sale de la búsqueda hasta reindexarse. Tras
+desplegar en una empresa nueva del plan Profesional hay que indexar su catálogo. Para probar en local,
+levanta el backend con `DATABASE_URL` = `DATABASE_URL_PRUEBAS_APP`: arrancado sin ella usa producción.
+
+**Tareas programadas.** `.github/workflows/tareas-programadas.yml` llama cada hora a
+`POST /api/v1/reservas/vencer-expiradas` con la cabecera `X-Tareas-Token` (`TAREAS_TOKEN`, secreto en
+GitHub y en Render), que recorre las empresas disponibles y vence sus reservas expiradas.
 
 - **Router:** solo HTTP. Sin lógica de negocio ni consultas ORM.
 - **Servicio:** negocio y transacción; una unidad de trabajo por caso de uso. No importa `fastapi`;
@@ -380,7 +422,15 @@ lib/src/{core,navegacion}/
   `CajaBloc` (sucursal, red, `api`), como `PantallaCambioPrenda` (P2-CU18).
 - **Sin conexión (P2-CU14/CU19):** SQLite (`core/sin_conexion/almacen_local.dart`) y
   `SinConexionServicio.instancia`, que crea el hub solo para clientes; en el resto del código usa
-  `instanciaSiExiste`. Las pruebas usan `sqflite_common_ffi` con `inMemoryDatabasePath`.
+  `instanciaSiExiste`. Las pruebas usan `sqflite_common_ffi` con `inMemoryDatabasePath`. La sesión
+  (token, usuario y tienda) se guarda en la base local: mientras el token no vence, la app entra
+  directa al hub o a la caja, con o sin conexión; un 401 o el cierre de sesión la borran sin tocar
+  las operaciones pendientes.
+- **Push (RF37):** `ServicioPush.instancia` (`core/push/servicio_push.dart`, `firebase_messaging`) se
+  inicializa en `main.dart`; el cliente activa o desactiva los avisos desde Perfil, y pulsar una
+  notificación navega a su pantalla (reservas, asistente, sincronización). Android solo aplica el
+  plugin de Google Services si existe `android/app/google-services.json`, que **no se versiona**: sin
+  él la app compila y el push queda inactivo.
 - `RenderFlex overflowed` ha reaparecido siete veces. Usa `Expanded`/`Flexible` con
   `overflow: TextOverflow.ellipsis` en lugar de reducir tamaños de fuente; para un precio, que no debe
   truncarse, un `Wrap`.
@@ -397,7 +447,9 @@ lib/src/{core,navegacion}/
   - `integracion` (contra `pruebas-multitenant` con el secreto `DATABASE_URL_PRUEBAS_APP`; falla si
     falta);
   - `web` (`tsc`, `ng test`, `ng build`) y `movil` (`dart analyze --fatal-infos`, `flutter test`);
-  - `guardas` (`.github/scripts/guardas.sh` y gitleaks).
+  - `guardas` (`.github/scripts/guardas.sh` y gitleaks). Los falsos positivos de gitleaks van en
+    `.gitleaksignore` con la huella que imprime gitleaks (hoy, la clave **publicable** `pk_test_` de
+    Stripe en `environment.prod.ts`; la secreta `sk_` solo vive en Render y en `Ec-backend/.env`).
 - **Las guardas** rechazan hashes y contraseñas escritos en el código o en migraciones, archivos `.env`
   versionados, «€» o `'EUR'` en web y móvil, `date.today()`/`datetime.now()` fuera de
   `core/tiempo.py` y `cleanUrls`. Se ejecutan en local con `bash .github/scripts/guardas.sh`.
