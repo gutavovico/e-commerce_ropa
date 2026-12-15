@@ -1432,3 +1432,84 @@ def test_panel_del_super_administrador_responde_contra_la_base_real(mundo):
     respaldo = cliente.get(f"/api/v1/plataforma/respaldos?id_tenant={mundo['id_b']}", headers=cabeceras)
     assert respaldo.status_code == 200, respaldo.text
     assert respaldo.headers["content-disposition"].startswith('attachment; filename="respaldo-pruebas-b-')
+
+
+# --------------------------------------------------------------------------------- CU-I01 búsqueda visual
+
+JPEG_PRUEBA = b"\xff\xd8\xff\xe0" + b"0" * 64
+VESTIDO_ROJO_IA = {"es_prenda": True, "tipo_prenda": "vestido", "color_dominante": "rojo", "estampado": "floral",
+                   "largo": "midi", "colores_secundarios": []}
+
+
+class _GeminiPrueba:
+    api_key = "clave-de-prueba"
+
+    def extraer_atributos_visuales(self, imagen, mime, vocabulario, maximo):
+        return dict(VESTIDO_ROJO_IA)
+
+
+@pytest.fixture
+def busqueda_visual(monkeypatch):
+    import modules.catalogo.cu_i01_busqueda_visual.servicio as servicio_visual
+    from core.limite_frecuencia import LimiteFrecuencia
+
+    monkeypatch.setattr(servicio_visual, "_gemini", lambda: _GeminiPrueba())
+    monkeypatch.setattr(servicio_visual, "limite_por_cliente", LimiteFrecuencia(100, 60))
+    monkeypatch.setattr(servicio_visual, "limite_por_empresa", LimiteFrecuencia(100, 60))
+
+
+def _buscar_por_foto(mundo, codigo):
+    return mundo["cliente"].post(
+        "/api/v1/busqueda-visual",
+        headers={CABECERA_TENANT: codigo},
+        files={"foto": ("foto.jpg", JPEG_PRUEBA, "image/jpeg")},
+        data={"canal": "web"},
+    )
+
+
+def test_cu_i01_plan_basico_rechaza_tambien_al_visitante(mundo, busqueda_visual):
+    """D1: `requiere_funcionalidad` no valida sin usuario; el servicio sí, con la empresa de la cabecera."""
+    respuesta = _buscar_por_foto(mundo, "pruebas-b")   # B está en plan Básico, sin token
+    assert respuesta.status_code == 403, respuesta.text
+    assert respuesta.json()["code"] == "FUNCIONALIDAD_NO_INCLUIDA"
+    estado = mundo["cliente"].get("/api/v1/busqueda-visual/estado", headers={CABECERA_TENANT: "pruebas-b"})
+    assert estado.json() == {"disponible": False, "motivo": "PLAN"}
+
+
+def test_cu_i01_solo_devuelve_prendas_de_la_empresa_del_portal(mundo, busqueda_visual):
+    """AC-8: una prenda indexada de B nunca aparece al buscar en FASHION STORE, y sí en el portal de B."""
+    d = _catalogo_b(mundo, unidades=3)
+    c = mundo["conexion"]
+    _contexto(c, plataforma=True)
+    c.execute(text("UPDATE fashionstore.suscripciones SET id_plan = "
+                   "(SELECT id_plan FROM fashionstore.planes WHERE nombre = 'Profesional') WHERE id_tenant = :t"),
+              {"t": mundo["id_b"]})
+    c.execute(text("UPDATE fashionstore.productos SET imagen_url = 'https://img.prueba/b.jpg' WHERE id_producto = :p"),
+              {"p": d["producto"]})
+    c.execute(text("INSERT INTO fashionstore.atributos_visuales_producto (id_tenant, id_producto, tipo_prenda, "
+                   "color_dominante, estampado, largo, imagen_url_indexada, origen, estado) VALUES "
+                   "(:t, :p, 'vestido', 'rojo', 'floral', 'midi', 'https://img.prueba/b.jpg', 'ia', 'indexado')"),
+              {"t": mundo["id_b"], "p": d["producto"]})
+    _contexto(c, tenant=1)
+    assert c.execute(text("SELECT count(*) FROM fashionstore.atributos_visuales_producto "
+                          "WHERE id_producto = :p"), {"p": d["producto"]}).scalar() == 0   # RLS
+    _contexto(c)
+
+    en_fashion_store = _buscar_por_foto(mundo, "fashionstore")
+    assert en_fashion_store.status_code == 200, en_fashion_store.text
+    assert d["producto"] not in [r["id_producto"] for r in en_fashion_store.json()["resultados"]]
+
+    en_b = _buscar_por_foto(mundo, "pruebas-b")
+    assert en_b.status_code == 200, en_b.text
+    (resultado,) = en_b.json()["resultados"]
+    assert resultado["id_producto"] == d["producto"]
+    assert resultado["puntuacion"] == 80   # tipo 30 + color 25 + estampado 15 + largo 10
+    assert resultado["disponible"] is True
+    assert [(s["id_sucursal"], s["cantidad"]) for s in resultado["sucursales"]] == [(d["s1"], 3)]
+
+    # AC-12: si la imagen cambia, la prenda sale de la búsqueda hasta reindexarse
+    _contexto(c, plataforma=True)
+    c.execute(text("UPDATE fashionstore.productos SET imagen_url = 'https://img.prueba/b2.jpg' WHERE id_producto = :p"),
+              {"p": d["producto"]})
+    _contexto(c)
+    assert _buscar_por_foto(mundo, "pruebas-b").json()["resultados"] == []

@@ -238,6 +238,15 @@ export const routes: Routes = [
       ).then((m) => m.AprendizajeMlAdminComponent),
     title: 'FASHION STORE | Aprendizaje Automático y Segmentación ML (CU23–CU25)',
   },
+  {
+    path: 'admin/busqueda-visual',
+    canActivate: [authGuard, roleGuard(['administrador', 'admin'])],
+    loadComponent: () =>
+      import(
+        './modules/catalogo/cu_i01_busqueda_visual/paginas/indice-visual-admin.component'
+      ).then((m) => m.IndiceVisualAdminComponent),
+    title: 'FASHION STORE | Búsqueda visual por foto (CU-I01)',
+  },
 
   // =========================================================================
   // 5. RUTAS ANTIGUAS DEL CLIENTE → DIRECTORIO (P2-CU02, decisión A14)

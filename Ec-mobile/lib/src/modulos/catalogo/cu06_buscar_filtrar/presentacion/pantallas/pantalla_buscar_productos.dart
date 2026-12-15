@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i01_busqueda_visual/datos/fuentes_datos/busqueda_visual_remoto_datasource.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i01_busqueda_visual/dominio/busqueda_visual_repositorio.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i01_busqueda_visual/presentacion/pantallas/pantalla_busqueda_visual.dart';
 import '../../datos/modelos/producto_item_dto.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu07_detalle_producto/presentacion/pantallas/pantalla_producto_detalle.dart';
 import '../bloc/catalogo_bloc.dart';
@@ -45,6 +50,9 @@ class PantallaBuscarProductos extends StatefulWidget {
   final bool mostrarBottomNav;
   final bool habilitarImagenesRed;
 
+  /// CU-I01: búsqueda por foto. Inyectable para las pruebas.
+  final BusquedaVisualRepositorio? busquedaVisual;
+
   const PantallaBuscarProductos({
     super.key,
     this.token,
@@ -54,6 +62,7 @@ class PantallaBuscarProductos extends StatefulWidget {
     this.alIrACatalogo,
     this.mostrarBottomNav = true,
     this.habilitarImagenesRed = true,
+    this.busquedaVisual,
   });
 
   @override
@@ -92,6 +101,79 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
     super.initState();
     _bloc = widget.bloc ?? CatalogoBloc();
     _bloc.inicializar();
+    _consultarBusquedaVisual();
+  }
+
+  // --- CU-I01 · Búsqueda por foto -------------------------------------------------------------
+
+  late final BusquedaVisualRepositorio _busquedaVisual =
+      widget.busquedaVisual ?? BusquedaVisualRemotoDatasource();
+  bool _busquedaVisualDisponible = false;
+
+  /// AC-7: el botón solo aparece si la tienda tiene la funcionalidad y hay IA configurada.
+  Future<void> _consultarBusquedaVisual() async {
+    final estado = await _busquedaVisual.estado(token: widget.token);
+    if (mounted && estado.disponible) {
+      setState(() => _busquedaVisualDisponible = true);
+    }
+  }
+
+  Future<void> _elegirFotoParaBuscar() async {
+    final origen = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (contexto) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Tomar una foto'),
+              onTap: () => Navigator.pop(contexto, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Elegir de la galería'),
+              onTap: () => Navigator.pop(contexto, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (origen == null || !mounted) return;
+
+    final XFile? archivo;
+    try {
+      // Reducida en el teléfono: muy por debajo de 5 MB y más rápida de subir.
+      archivo = await ImagePicker().pickImage(source: origen, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No pudimos abrir la cámara. Revisa el permiso en Ajustes o elige una foto de la galería.'),
+        ),
+      );
+      return;
+    }
+    if (archivo == null || !mounted) return;
+
+    final foto = await archivo.readAsBytes();
+    if (!mounted) return;
+    final texto = await Navigator.push<String>(
+      context,
+      MaterialPageRoute<String>(
+        builder: (_) => PantallaBusquedaVisual(
+          foto: foto,
+          nombreArchivo: archivo!.name.isNotEmpty ? archivo.name : 'foto.jpg',
+          token: widget.token,
+          habilitarImagenesRed: widget.habilitarImagenesRed,
+        ),
+      ),
+    );
+    // AC-4: sin parecidos, el cliente aceptó buscar por texto con lo reconocido.
+    if (texto != null && texto.isNotEmpty && mounted) {
+      _searchController.text = texto;
+      _ejecutarConfirmacion();
+    }
   }
 
   @override
@@ -464,6 +546,13 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
               ),
             ),
             const SizedBox(width: 6),
+            if (_busquedaVisualDisponible)
+              IconButton(
+                key: const Key('btn-busqueda-visual'),
+                tooltip: 'Buscar por foto',
+                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                onPressed: _elegirFotoParaBuscar,
+              ),
             // Botón modal de filtros avanzados
             IconButton(
               icon: Stack(

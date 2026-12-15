@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>FASHION STORE usa la cámara para el vestidor virtual: probarte las prendas en tiempo real.</string>
+	<string>FASHION STORE usa la cámara para el vestidor virtual y para buscar prendas parecidas a una foto.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FASHION STORE usa una foto de tu galería para buscar prendas parecidas. La foto no se guarda.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

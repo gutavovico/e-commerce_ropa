@@ -7,15 +7,21 @@ conmuta de forma automática y transparente a una síntesis determinista de alta
 sin costo y sin interrupción del servicio.
 """
 
+import base64
 import json
 import logging
+import time
 import urllib.error
 import urllib.request
-from typing import Optional
+from typing import Any, Dict, Optional, Sequence
 
 from core.config import settings
 
 logger = logging.getLogger("fashionstore.gemini_service")
+
+
+class IANoDisponibleError(Exception):
+    """Ningún modelo de Gemini respondió a tiempo o con un formato válido."""
 
 
 class GeminiService:
@@ -183,6 +189,91 @@ class GeminiService:
                             return texto.strip('"').strip("'")
 
         return None
+
+    # --- CU-I01 · Búsqueda visual por foto ---------------------------------------------------------
+
+    PRESUPUESTO_VISION_SEGUNDOS = 15.0  # AC-6: entre el modelo principal y el de respaldo
+
+    def extraer_atributos_visuales(
+        self,
+        imagen: bytes,
+        mime: str,
+        vocabulario: Dict[str, Sequence[str]],
+        max_colores_secundarios: int = 3,
+    ) -> Optional[Dict[str, Any]]:
+        """Describe la prenda más visible de la imagen con el vocabulario cerrado.
+
+        Devuelve el JSON del modelo (`es_prenda` y un valor por atributo, sin revalidar: lo hace el
+        servicio), `None` si no hay clave, o lanza `IANoDisponibleError` si ningún modelo respondió a
+        tiempo. La imagen nunca se escribe en los logs (CU-I01 V3).
+        """
+        if not self.api_key:
+            return None
+
+        propiedades: Dict[str, Any] = {"es_prenda": {"type": "BOOLEAN"}}
+        for atributo, valores in vocabulario.items():
+            propiedades[atributo] = {"type": "STRING", "enum": list(valores), "nullable": True}
+        propiedades["colores_secundarios"] = {
+            "type": "ARRAY",
+            "items": {"type": "STRING", "enum": list(vocabulario["color_dominante"])},
+        }
+
+        instrucciones = (
+            "Analiza la prenda de vestir más visible de la imagen. Si no hay ninguna prenda de vestir, "
+            "responde es_prenda=false y deja el resto nulo. Si la hay, responde es_prenda=true y describe "
+            "solo esa prenda con los valores permitidos; usa null cuando un atributo no se vea con claridad. "
+            f"colores_secundarios: hasta {max_colores_secundarios} colores distintos del dominante."
+        )
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"inline_data": {"mime_type": mime, "data": base64.b64encode(imagen).decode("ascii")}},
+                    {"text": instrucciones},
+                ]
+            }],
+            "generationConfig": {
+                "temperature": 0.1,
+                "maxOutputTokens": 400,
+                "responseMimeType": "application/json",
+                "responseSchema": {"type": "OBJECT", "properties": propiedades, "required": ["es_prenda"]},
+                "thinkingConfig": {"thinkingBudget": 0},
+            },
+        }
+        cuerpo = json.dumps(payload).encode("utf-8")
+
+        inicio = time.monotonic()
+        for url in (self.GEMINI_API_URL, self.GEMINI_FALLBACK_API_URL):
+            restante = self.PRESUPUESTO_VISION_SEGUNDOS - (time.monotonic() - inicio)
+            if restante <= 1:
+                break
+            try:
+                texto = self._post_json(url, cuerpo, timeout=restante)
+                resultado = json.loads(texto)
+                if isinstance(resultado, dict) and isinstance(resultado.get("es_prenda"), bool):
+                    return resultado
+                logger.warning("Gemini devolvió atributos visuales con formato inesperado.")
+            except Exception as exc:  # noqa: BLE001 - se prueba el modelo de respaldo
+                logger.warning(
+                    "Fallo de Gemini al extraer atributos visuales (%s %s) con %s.",
+                    type(exc).__name__, getattr(exc, "code", ""), url.rsplit("/", 1)[-1].split(":")[0],
+                )
+
+        raise IANoDisponibleError("El servicio de IA no respondió a tiempo.")
+
+    def _post_json(self, url: str, cuerpo: bytes, timeout: float) -> str:
+        """POST a `generateContent` con la clave en cabecera; devuelve el texto de la primera parte."""
+        req = urllib.request.Request(
+            url,
+            data=cuerpo,
+            headers={"Content-Type": "application/json", "x-goog-api-key": self.api_key},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            body = json.loads(response.read().decode("utf-8"))
+        partes = (body.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        if not partes or "text" not in partes[0]:
+            raise ValueError("respuesta sin texto")
+        return partes[0]["text"]
 
     @staticmethod
     def generar_motivo_fallback(

@@ -4,6 +4,14 @@ Todas las modificaciones notables, correcciones de errores de infraestructura y 
 
 ## [Unreleased] - 2026-11-09 (Parcial 2)
 
+### Búsqueda visual por foto — CU-I01 (innovación)
+- **Qué:** el cliente o visitante sube una foto de una prenda y recibe hasta 12 prendas parecidas de la tienda, con su puntuación (0–100), qué atributos coinciden y el stock por sucursal. Gemini describe la foto con un vocabulario cerrado (tipo, color, estampado, largo, silueta, manga, escote, tejido) y el servidor puntúa contra los atributos guardados de cada prenda; un tipo distinto nunca supera el mínimo. La foto no se guarda. Solo en el plan Profesional; sin clave de IA no se ofrece. El administrador indexa el catálogo por lotes y corrige atributos a mano; una prenda cuya imagen cambia vuelve a quedar pendiente sola.
+- **Backend:** módulo `catalogo/cu_i01_busqueda_visual` (`/api/v1/busqueda-visual`: estado, buscar, índice, indexar, corregir) y migración `0023_busqueda_visual` (tabla `atributos_visuales_producto` con RLS y FK compuesta; funcionalidad `busqueda_visual` en el plan Profesional; no toca tablas existentes). Nuevos en `core/`: `limite_frecuencia.py` (10 búsquedas/min por cliente o IP y 60 por empresa, en memoria), `BadGatewayError` (502) y `TooManyRequestsError` (429). Descarga de imágenes con protección SSRF; `URL_WEB_PUBLICA` completa las imágenes relativas `/ar/...`. `GeminiService.extraer_atributos_visuales` envía la clave en cabecera.
+- **Web:** botón «Buscar por foto» en Buscar (`app-busqueda-visual`) y panel `/admin/busqueda-visual`. **Móvil:** icono de cámara en Buscar (`image_picker`, cámara o galería) y hoja de resultados.
+- **Pruebas:** backend 926 unitarias y 63 de integración/esquema (2 nuevas de aislamiento y plan), web 742, móvil 365.
+- **Despliegue:** requiere aplicar `0023` en producción antes del push; tras desplegar, el administrador de cada empresa Profesional indexa su catálogo desde el panel.
+- **Spec:** `.specs/modules/catalogo_productos/CU-I01-busqueda-visual.md` · historial en `.specs/finalized/CU-I01-busqueda-visual/`.
+
 ### Fix · El formulario de tarjeta desaparecía al cambiar de método de pago y volver (defecto sin numerar: se numera al fusionar)
 - **Causa:** el panel de la tarjeta vive dentro de un `@if` en `checkout-pago.component.html`. Al elegir otro método, Angular destruye el contenedor `#stripe-payment-element` donde Stripe montó el formulario; al volver crea uno nuevo y vacío, pero `stripeListo` seguía en `true` y nadie lo montaba otra vez. Al pagar, Stripe respondía `IntegrationError: We could not retrieve data from the specified Element`.
 - **Solución:** `seleccionarMetodo` desmonta el Payment Element al salir de la tarjeta y lo monta de nuevo en el contenedor recién creado al volver, sin crear otra sesión de Elements.

@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { BuscarProductosComponent } from './buscar-productos.component';
 import { CatalogoService } from '../../servicios/catalogo.service';
+import { BusquedaVisualService } from '../../cu_i01_busqueda_visual/servicios/busqueda-visual.service';
 import {
   ProductoItem,
   ProductoPaginado,
@@ -105,6 +106,8 @@ describe('BuscarProductosComponent (CU06)', () => {
       providers: [
         provideRouter([]),
         { provide: CatalogoService, useValue: mockCatalogoService },
+        // CU-I01: el botón de búsqueda por foto consulta su estado al iniciarse
+        { provide: BusquedaVisualService, useValue: { estado: () => of({ disponible: false, motivo: 'PLAN' }) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -340,6 +343,18 @@ describe('BuscarProductosComponent (CU06)', () => {
       expect.objectContaining({
         queryParams: expect.objectContaining({ q: 'Blazers camel' }),
       })
+    );
+  });
+
+  it('CU-I01 AC-4: aplica como búsqueda por texto lo que sugiere la búsqueda por foto', () => {
+    const fixture = TestBed.createComponent(BuscarProductosComponent);
+    const comp = fixture.componentInstance;
+
+    comp['buscarPorTextoSugerido']('vestido rojo floral');
+    expect(comp['terminoBusquedaActivo']()).toBe('vestido rojo floral');
+    expect(router.navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: expect.objectContaining({ q: 'vestido rojo floral' }) }),
     );
   });
 
