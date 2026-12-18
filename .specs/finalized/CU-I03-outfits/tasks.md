@@ -1,4 +1,4 @@
-# Tareas · CU-I03 — Armado de outfits («Completa el look»)   Estado: borrador
+# Tareas · CU-I03 — Armado de outfits («Completa el look»)   Estado: terminado
 
 **Fase SDD:** 3 de 4. Spec y diseño aprobados (2026-12-18). Cada tarea se marca al terminarla, con sus
 desviaciones. Aprobación por bloque: Backend → Web → Móvil.
@@ -95,8 +95,11 @@ desviaciones. Aprobación por bloque: Backend → Web → Móvil.
 - [x] **T-17 · Guía de prueba** paso a paso (web y móvil) y usuarios con acceso.
   - Hecho (2026-12-18): guía paso a paso (web y móvil) y usuarios con acceso entregados en la conversación; el
     usuario aprobó el móvil tras probar.
-- [ ] **T-18 · Producción:** rama `respaldo-pre-0025` (usuario), `alembic upgrade head`, `alembic current` = `0025`,
+- [x] **T-18 · Producción:** rama `respaldo-pre-0025` (usuario), `alembic upgrade head`, `alembic current` = `0025`,
   verificación de solo lectura; luego push y PR.
+  - Hecho (2026-12-18): `respaldo-pre-0025` creada por el usuario; producción estaba en `0024`; `alembic upgrade head`
+    → `0025`. Verificado con el rol de la app (solo lectura): 8 categorías sin rol y ningún look (se asignan tras
+    desplegar).
 - [x] **T-19 · Documentación:** `CHANGELOG.md`, spec permanente `.specs/modules/catalogo_productos/CU-I03-outfits.md`,
   `CLAUDE.md` (cadena hasta `0025`) y promoción a `.specs/finalized/`.
   - Hecho (2026-12-18): `CHANGELOG.md` (CU-I03 y enlace roto del dashboard), spec permanente, `CLAUDE.md` (cadena
