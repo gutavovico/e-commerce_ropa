@@ -268,6 +268,15 @@ export const routes: Routes = [
       ).then((m) => m.OutfitsAdminComponent),
     title: 'FASHION STORE | Outfits (CU-I03)',
   },
+  {
+    path: 'admin/reposicion',
+    canActivate: [authGuard, roleGuard(['administrador', 'admin', 'encargado_sucursal'])],
+    loadComponent: () =>
+      import(
+        './modules/gestion_operativa/cu_i04_reposicion/paginas/reposicion-admin.component'
+      ).then((m) => m.ReposicionAdminComponent),
+    title: 'FASHION STORE | Reposición (CU-I04)',
+  },
 
   // =========================================================================
   // 5. RUTAS ANTIGUAS DEL CLIENTE → DIRECTORIO (P2-CU02, decisión A14)

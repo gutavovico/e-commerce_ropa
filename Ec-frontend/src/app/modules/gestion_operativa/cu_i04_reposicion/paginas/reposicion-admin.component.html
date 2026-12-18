@@ -1,0 +1,153 @@
+<div class="min-h-screen bg-[#F9F6F0] text-black font-sans">
+  <header class="bg-black text-[#F9F6F0] border-b border-black/15">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <span class="px-2 py-1 bg-[#D4AF37] text-black text-xs uppercase tracking-widest font-semibold">CU-I04</span>
+        <h1 class="text-2xl md:text-3xl font-serif tracking-wide mt-2">Reposición y transferencias</h1>
+        <p class="text-xs text-white/75 mt-1">
+          Prendas en riesgo de agotarse según las ventas reales, y stock parado de otra sucursal que puede cubrirlas.
+        </p>
+      </div>
+      <a routerLink="/admin"
+        class="px-4 py-2 text-xs uppercase tracking-widest bg-[#D4AF37] text-black font-semibold hover:bg-[#e3be42] transition-colors">
+        Volver al Dashboard
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+    <section class="bg-white border border-black/15 p-6 flex flex-wrap items-end gap-4">
+      <label class="text-xs uppercase tracking-widest text-black/60">
+        Ventas de los últimos (días)
+        <input id="ventana" type="number" [min]="VENTANA.min" [max]="VENTANA.max" [value]="ventana()"
+          (change)="cambiarVentana($event)" class="mt-1 block w-28 border border-black/20 px-2 py-1 text-sm text-black" />
+      </label>
+      <label class="text-xs uppercase tracking-widest text-black/60">
+        Cobertura objetivo (días)
+        <input id="objetivo" type="number" [min]="OBJETIVO.min" [max]="OBJETIVO.max" [value]="objetivo()"
+          (change)="cambiarObjetivo($event)" class="mt-1 block w-28 border border-black/20 px-2 py-1 text-sm text-black" />
+      </label>
+      <button id="btn-recalcular" type="button" (click)="cargar()" [disabled]="cargando()"
+        class="px-4 py-2 text-xs uppercase tracking-widest bg-black text-white font-semibold disabled:opacity-50">
+        Recalcular
+      </button>
+      <button id="btn-exportar" type="button" (click)="exportar()"
+        [disabled]="cargando() || !resultado()?.reposicion?.length"
+        class="px-4 py-2 text-xs uppercase tracking-widest border border-black font-semibold disabled:opacity-40">
+        Exportar CSV
+      </button>
+    </section>
+
+    @if (error(); as e) {
+      <div class="border border-red-800 bg-red-50 text-red-950 px-5 py-3 text-sm" role="alert">{{ e }}</div>
+    }
+    @if (mensaje(); as m) {
+      <div class="border border-emerald-800 bg-emerald-50 text-emerald-950 px-5 py-3 text-sm" role="status">{{ m }}</div>
+    }
+
+    @if (cargando()) {
+      <p class="text-sm text-black/60">Calculando…</p>
+    } @else if (resultado(); as r) {
+      <section class="bg-white border border-black/15 p-6">
+        <h2 class="text-xs uppercase tracking-[0.2em] font-semibold">Transferencias sugeridas</h2>
+        @if (r.transferencias.length === 0) {
+          <p class="mt-3 text-sm text-black/60" id="vacio-transferencias">
+            Ninguna sucursal tiene stock parado de las prendas en riesgo. Si hace falta, repón al proveedor.
+          </p>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="mt-4 w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-black/10 uppercase text-black/50">
+                  <th class="py-2 pr-3">Prenda</th><th class="py-2 pr-3">De</th><th class="py-2 pr-3">A</th>
+                  <th class="py-2 pr-3 text-right">Uds</th><th class="py-2 pr-3">Motivo</th><th class="py-2"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (t of r.transferencias; track clave(t)) {
+                  <tr class="border-b border-black/5 align-top">
+                    <td class="py-2 pr-3">
+                      <div class="font-semibold">{{ t.producto }}</div>
+                      <div class="text-black/50">{{ t.sku }} · {{ variante(t) }}</div>
+                    </td>
+                    <td class="py-2 pr-3">{{ t.origen }}</td>
+                    <td class="py-2 pr-3">{{ t.destino }}</td>
+                    <td class="py-2 pr-3 text-right font-semibold">{{ t.cantidad }}</td>
+                    <td class="py-2 pr-3 text-black/60 max-w-md">{{ t.motivo }}</td>
+                    <td class="py-2 whitespace-nowrap">
+                      @if (confirmando() === clave(t)) {
+                        <span class="text-black/70 mr-2">¿Mover {{ t.cantidad }} uds?</span>
+                        <button type="button" class="btn-confirmar px-3 py-1 bg-black text-white uppercase tracking-widest"
+                          [disabled]="enviando() === clave(t)" (click)="aprobar(t)">Confirmar</button>
+                        <button type="button" class="ml-1 px-3 py-1 border border-black/30 uppercase tracking-widest"
+                          (click)="cancelar()">Cancelar</button>
+                      } @else if (!t.puede_aprobar) {
+                        <span class="aviso-origen text-black/50">La aprueba {{ t.origen }}</span>
+                      } @else {
+                        <button type="button" class="btn-aprobar px-3 py-1 border border-black uppercase tracking-widest"
+                          (click)="pedirConfirmacion(t)">Aprobar</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="bg-white border border-black/15 p-6">
+        <h2 class="text-xs uppercase tracking-[0.2em] font-semibold">Reposición sugerida al proveedor</h2>
+        <p class="mt-1 text-xs text-black/50">
+          Informativa: el ingreso de mercadería se registra en Inventario cuando llega. Ordenada por urgencia.
+        </p>
+        @if (r.reposicion.length === 0) {
+          <p class="mt-3 text-sm text-black/60" id="vacio-reposicion">
+            Ninguna prenda está en o bajo su stock mínimo ni se agotaría antes de {{ r.objetivo }} días con las ventas
+            de los últimos {{ r.ventana }} días.
+          </p>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="mt-4 w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-black/10 uppercase text-black/50">
+                  <th class="py-2 pr-3">Sucursal</th><th class="py-2 pr-3">Prenda</th>
+                  <th class="py-2 pr-3 text-right">Disponible</th><th class="py-2 pr-3 text-right">Mínimo</th>
+                  <th class="py-2 pr-3 text-right">Vendidas</th><th class="py-2 pr-3 text-right">Cobertura</th>
+                  <th class="py-2 pr-3 text-right">Sugerido</th><th class="py-2">Modelo de ML</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of r.reposicion; track f.id_sucursal + '-' + f.id_variante + '-' + f.id_temporada) {
+                  <tr class="border-b border-black/5 fila-reposicion">
+                    <td class="py-2 pr-3">{{ f.sucursal }}</td>
+                    <td class="py-2 pr-3">
+                      <div class="font-semibold">{{ f.producto }}</div>
+                      <div class="text-black/50">{{ f.sku }} · {{ variante(f) }}</div>
+                    </td>
+                    <td class="py-2 pr-3 text-right">{{ f.disponible }}</td>
+                    <td class="py-2 pr-3 text-right">{{ f.stock_minimo }}</td>
+                    <td class="py-2 pr-3 text-right">{{ f.vendidas }}</td>
+                    <td class="py-2 pr-3 text-right">
+                      @if (f.cobertura_dias === null) {
+                        <span class="text-black/50">Sin movimiento</span>
+                      } @else {
+                        {{ dias(f.cobertura_dias) }} días
+                      }
+                    </td>
+                    <td class="py-2 pr-3 text-right font-semibold">{{ f.sugerido }}</td>
+                    <td class="py-2 text-black/60">
+                      @if (f.prediccion_ml; as p) {
+                        {{ p.demanda_esperada }} uds ({{ p.periodo }})
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  </main>
+</div>

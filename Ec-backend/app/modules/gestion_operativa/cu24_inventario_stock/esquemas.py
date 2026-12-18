@@ -62,6 +62,10 @@ class TransferenciaInterSucursalIn(BaseModel):
     id_sucursal_origen: int = Field(..., gt=0, description="Sede que remite la mercaderia")
     id_sucursal_destino: int = Field(..., gt=0, description="Sede receptora de la mercaderia")
     id_variante: int = Field(..., gt=0, description="Variante fisica a transferir")
+    id_temporada: Optional[int] = Field(
+        None, gt=0,
+        description="Temporada del inventario a mover; sin ella, la fila de origen con mas existencias",
+    )
     cantidad: int = Field(..., gt=0, description="Numero de prendas a trasladar")
     motivo: str = Field(..., min_length=5, max_length=500, description="Motivo del traslado inter-sedes")
 

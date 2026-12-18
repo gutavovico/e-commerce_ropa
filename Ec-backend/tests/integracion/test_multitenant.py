@@ -1625,3 +1625,118 @@ def test_cu_i03_looks_y_compras_conjuntas_no_cruzan_empresas(mundo):
     fs = _sesion_empresa(mundo, 1)
     assert Repo.compras_conjuntas(fs, [d["producto"], pant]) == {}
     assert all(l.nombre != "Look B" for l in Repo.looks(fs))
+
+
+# --------------------------------------------------------------------------------- CU-I04 reposición
+
+def test_cu_i04_sugerencias_aprobacion_y_dos_temporadas_sin_cruzar_empresas(mundo):
+    """AC-3/AC-4/AC-8 y defecto de CU24: con dos temporadas en origen la transferencia ya no da 500."""
+    from modules.gestion_operativa.cu_i04_reposicion.repositorio import ReposicionRepositorio as Repo
+
+    d = _catalogo_b(mundo, unidades=2)
+    c, t = mundo["conexion"], mundo["id_b"]
+    _contexto(c, plataforma=True)
+    q = lambda sql, **p: c.execute(text(sql), p).scalar()
+    temp1 = q("SELECT id_temporada FROM fashionstore.inventario_sucursal WHERE id_inventario = :i", i=d["inventario"])
+    temp2 = q("INSERT INTO fashionstore.temporadas (id_tenant, nombre, fecha_inicio, fecha_fin) "
+              "VALUES (:t, 'Temporada 2', current_date, current_date + 90) RETURNING id_temporada", t=t)
+    # s1: dos temporadas sin ventas (excedente); s2: sin stock y mínimo 1 (déficit)
+    q("INSERT INTO fashionstore.inventario_sucursal (id_tenant, id_variante, id_sucursal, id_temporada, cantidad_disponible, "
+      "stock_minimo) VALUES (:t, :v, :s, :tp, 8, 1) RETURNING id_inventario", t=t, v=d["variante"], s=d["s1"], tp=temp2)
+    q("INSERT INTO fashionstore.inventario_sucursal (id_tenant, id_variante, id_sucursal, id_temporada, cantidad_disponible, "
+      "stock_minimo) VALUES (:t, :v, :s, :tp, 0, 1) RETURNING id_inventario", t=t, v=d["variante"], s=d["s2"], tp=temp1)
+    _contexto(c)
+
+    admin = _token(mundo["admin_b"], "administrador", t)
+    r = mundo["cliente"].get("/api/v1/reposicion", headers=admin)
+    assert r.status_code == 200, r.text
+    cuerpo = r.json()
+    assert [(x["id_sucursal"], x["sugerido"]) for x in cuerpo["reposicion"]] == [(d["s2"], 2)]
+    (sug,) = cuerpo["transferencias"]
+    assert (sug["id_sucursal_origen"], sug["id_sucursal_destino"], sug["id_temporada"], sug["cantidad"]) == (
+        d["s1"], d["s2"], temp2, 2)
+
+    # Aprobar: mueve con CU24, kardex doble y bitácora
+    campos = {k: sug[k] for k in ("id_sucursal_origen", "id_sucursal_destino", "id_variante", "id_temporada", "cantidad")}
+    r = mundo["cliente"].post("/api/v1/reposicion/transferencias", json=campos, headers=admin)
+    assert r.status_code == 200, r.text
+    assert r.json()["saldo_origen_nuevo"] == 6 and r.json()["saldo_destino_nuevo"] == 2
+    kardex = _fila(c, "SELECT count(*) AS n FROM fashionstore.movimientos_inventario m JOIN fashionstore.inventario_sucursal i "
+                      "ON i.id_inventario = m.id_inventario WHERE i.id_variante = :v AND CAST(m.tipo_movimiento AS VARCHAR) "
+                      "LIKE 'transferencia%'", v=d["variante"]).n
+    assert kardex == 2
+    assert _fila(c, "SELECT count(*) AS n FROM fashionstore.bitacora WHERE id_tenant = :t "
+                    "AND accion = 'TRANSFERENCIA_SUGERIDA_APROBADA'", t=t).n == 1
+
+    # CU24 sin temporada, con dos filas en origen: toma la de más stock (antes, MultipleResultsFound)
+    r = mundo["cliente"].post("/api/v1/admin/inventario/transferencia", headers=admin, json={
+        "id_sucursal_origen": d["s1"], "id_sucursal_destino": d["s2"], "id_variante": d["variante"],
+        "cantidad": 1, "motivo": "Prueba de dos temporadas"})
+    assert r.status_code == 200, r.text
+    assert r.json()["saldo_origen_nuevo"] == 5
+
+    # Aprobar de nuevo dejando el origen bajo su mínimo: 409 y nada se mueve
+    r = mundo["cliente"].post("/api/v1/reposicion/transferencias", headers=admin, json={**campos, "cantidad": 5})
+    assert r.status_code == 409 and r.json()["code"] == "ORIGEN_BAJO_MINIMO", r.text
+
+    # FASHION STORE no ve el inventario de B
+    fs = _sesion_empresa(mundo, 1)
+    assert all(f.id_variante != d["variante"] for f in Repo.inventario(fs))
+    assert all(v != d["variante"] for _, v in Repo.vendidas(fs, 90))
+
+
+def test_cu_i04_dos_aprobaciones_a_la_vez_no_dejan_el_origen_bajo_su_minimo(motor, empresa_confirmada):
+    """R5: 5 unidades y mínimo 2; dos aprobaciones de 2 a la vez → solo una pasa (la otra dejaría 1)."""
+    from core.errors import DomainError
+    from modules.autenticacion_seguridad.modelos import UsuarioORM
+    from modules.gestion_operativa.cu_i04_reposicion.esquemas import AprobarTransferenciaIn
+    from modules.gestion_operativa.cu_i04_reposicion.servicio import ReposicionServicio
+
+    e = empresa_confirmada
+    with motor.connect() as c:
+        with c.begin():
+            _contexto(c, plataforma=True)
+            q = lambda sql, **p: c.execute(text(sql), p).scalar()
+            s2 = q("INSERT INTO fashionstore.sucursales (id_tenant, nombre, direccion, id_ciudad) VALUES "
+                   "(:t, 'Sucursal C2', 'Calle de prueba 2', (SELECT min(id_ciudad) FROM fashionstore.ciudades)) "
+                   "RETURNING id_sucursal", t=e["tenant"])
+            temp = q("UPDATE fashionstore.inventario_sucursal SET cantidad_disponible = 5, stock_minimo = 2 "
+                     "WHERE id_inventario = :i RETURNING id_temporada", i=e["inventario"])
+            admin = q("INSERT INTO fashionstore.usuarios (email, password_hash, nombres, apellidos, rol, activo, id_tenant) "
+                      "VALUES (:m, :h, 'Admin', 'C', 'administrador', true, :t) RETURNING id_usuario",
+                      m=f"admin.repo.{e['tenant']}@ejemplo.com", h=hash_password(CLAVE_PRUEBA), t=e["tenant"])
+
+    datos = AprobarTransferenciaIn(id_sucursal_origen=e["sucursal"], id_sucursal_destino=s2,
+                                   id_variante=e["variante"], id_temporada=temp, cantidad=2)
+    barrera = threading.Barrier(2)
+    resultados = [None, None]
+
+    def trabajar(i):
+        sesion = Session(bind=motor)
+        sesion.info.update({"id_tenant": e["tenant"], "id_usuario": admin, "modo_plataforma": False})
+        try:
+            usuario = sesion.get(UsuarioORM, admin)
+            sesion.commit()
+            barrera.wait(timeout=30)
+            resultados[i] = ReposicionServicio.aprobar(sesion, usuario, datos).saldo_origen_nuevo
+        except DomainError as exc:
+            sesion.rollback()
+            resultados[i] = exc.code
+        finally:
+            sesion.close()
+
+    hilos = [threading.Thread(target=trabajar, args=(i,)) for i in (0, 1)]
+    for h in hilos:
+        h.start()
+    for h in hilos:
+        h.join(timeout=120)
+
+    assert sorted(resultados, key=str) == [3, "ORIGEN_BAJO_MINIMO"], resultados
+    with motor.connect() as c:
+        with c.begin():
+            _contexto(c, plataforma=True)
+            origen = c.execute(text("SELECT cantidad_disponible FROM fashionstore.inventario_sucursal WHERE id_inventario = :i"),
+                               {"i": e["inventario"]}).scalar()
+            destino = c.execute(text("SELECT sum(cantidad_disponible) FROM fashionstore.inventario_sucursal "
+                                     "WHERE id_sucursal = :s"), {"s": s2}).scalar()
+    assert (origen, destino) == (3, 2)

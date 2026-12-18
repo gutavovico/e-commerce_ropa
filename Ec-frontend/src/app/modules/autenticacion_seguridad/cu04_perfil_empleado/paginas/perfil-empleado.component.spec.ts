@@ -3,7 +3,9 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PerfilEmpleadoComponent } from './perfil-empleado.component';
 import { LoginService } from '../../cu02_iniciar_sesion/servicios/login.service';
 
@@ -29,6 +31,8 @@ const CAJERO = {
   sucursales: [{ id_sucursal: 7, nombre: 'Menshopping Santa Cruz', es_principal: true }],
 };
 
+const cerrarSesion = vi.fn(() => of(void 0));
+
 describe('PerfilEmpleadoComponent', () => {
   let fixture: ComponentFixture<PerfilEmpleadoComponent>;
   let http: HttpTestingController;
@@ -42,7 +46,7 @@ describe('PerfilEmpleadoComponent', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: LoginService, useValue: { usuarioActual: signal(null) } },
+        { provide: LoginService, useValue: { usuarioActual: signal(null), cerrarSesion } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(PerfilEmpleadoComponent);
@@ -126,5 +130,13 @@ describe('PerfilEmpleadoComponent', () => {
     );
     fixture.detectChanges();
     expect(texto('#perfil-error')).toContain('La contraseña actual no es correcta');
+  });
+
+  it('el administrador puede cerrar sesión desde su perfil y vuelve al login', async () => {
+    await crear(ADMIN);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    (raiz().querySelector('#btn-cerrar-sesion-perfil') as HTMLButtonElement).click();
+    expect(cerrarSesion).toHaveBeenCalled();
+    expect(navegar).toHaveBeenCalledWith(['/login']);
   });
 });

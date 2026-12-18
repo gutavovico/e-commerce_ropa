@@ -678,3 +678,98 @@ def test_ac15_disponibilidad_publica_variante_inactiva_422():
         servicio.consultar_disponibilidad_publica(mock_db, 100)
     assert exc_info.value.status_code == 422
     assert exc_info.value.code == "ENTIDAD_INACTIVA_PARA_INVENTARIO"
+
+
+# -----------------------------------------------------------------------------
+# CU-I04: temporada opcional y respeto del stock minimo en la transferencia
+# -----------------------------------------------------------------------------
+
+def _db_transferencia(inv_origen, inv_destino):
+    mock_db = MagicMock()
+    mock_db.get.side_effect = lambda model, pk: (
+        mock_entidad_sucursal(id_sucursal=pk, activa=True) if model == SucursalORM
+        else mock_entidad_variante(id_variante=pk)
+    )
+    mock_db.scalar.side_effect = [inv_origen, inv_destino]
+    return mock_db
+
+
+def _sql(consulta) -> str:
+    from sqlalchemy.dialects import postgresql
+    return str(consulta.compile(dialect=postgresql.dialect()))
+
+
+def test_cu_i04_sin_temporada_elige_la_fila_con_mas_stock_y_destino_de_esa_temporada():
+    """Dos temporadas en origen ya no dan MultipleResultsFound: se toma una sola fila."""
+    inv_origen = mock_entidad_inventario(id_inventario=1, id_sucursal=10, disponible=20)
+    inv_origen.id_temporada = 7
+    inv_destino = mock_entidad_inventario(id_inventario=2, id_sucursal=20, disponible=0)
+    mock_db = _db_transferencia(inv_origen, inv_destino)
+    payload = TransferenciaInterSucursalIn(
+        id_sucursal_origen=10, id_sucursal_destino=20, id_variante=100, cantidad=4,
+        motivo="Reposicion sugerida",
+    )
+    ServicioGestionInventario().transferir_mercaderia(mock_db, payload, crear_usuario_admin_mock())
+
+    sql_origen = _sql(mock_db.scalar.call_args_list[0].args[0])
+    assert "ORDER BY" in sql_origen and "LIMIT" in sql_origen and "FOR UPDATE" in sql_origen
+    assert "id_temporada" not in sql_origen.split("WHERE")[1].split("ORDER BY")[0]
+    sql_destino = _sql(mock_db.scalar.call_args_list[1].args[0])
+    assert "id_temporada" in sql_destino
+
+
+def test_cu_i04_con_temporada_filtra_el_origen_por_ella():
+    inv_origen = mock_entidad_inventario(id_inventario=1, id_sucursal=10, disponible=20)
+    mock_db = _db_transferencia(inv_origen, None)
+    payload = TransferenciaInterSucursalIn(
+        id_sucursal_origen=10, id_sucursal_destino=20, id_variante=100, id_temporada=1,
+        cantidad=4, motivo="Reposicion sugerida",
+    )
+    ServicioGestionInventario().transferir_mercaderia(mock_db, payload, crear_usuario_admin_mock())
+    sql_origen = _sql(mock_db.scalar.call_args_list[0].args[0])
+    assert "id_temporada" in sql_origen.split("WHERE")[1]
+
+
+def test_cu_i04_respetar_minimo_rechaza_si_el_origen_queda_bajo_minimo_409():
+    from modules.gestion_operativa.cu24_inventario_stock.errores import OrigenBajoMinimoError
+
+    inv_origen = mock_entidad_inventario(id_inventario=1, id_sucursal=10, disponible=10, stock_minimo=5)
+    mock_db = _db_transferencia(inv_origen, None)
+    payload = TransferenciaInterSucursalIn(
+        id_sucursal_origen=10, id_sucursal_destino=20, id_variante=100, cantidad=6,
+        motivo="Reposicion sugerida",
+    )
+    with pytest.raises(OrigenBajoMinimoError) as exc:
+        ServicioGestionInventario().transferir_mercaderia(
+            mock_db, payload, crear_usuario_admin_mock(), respetar_minimo=True
+        )
+    assert exc.value.status_code == 409 and exc.value.code == "ORIGEN_BAJO_MINIMO"
+    assert inv_origen.cantidad_disponible == 10
+    assert not mock_db.commit.called
+
+
+def test_cu_i04_respetar_minimo_permite_quedar_justo_en_el_minimo_y_sin_confirmar():
+    inv_origen = mock_entidad_inventario(id_inventario=1, id_sucursal=10, disponible=10, stock_minimo=5)
+    inv_destino = mock_entidad_inventario(id_inventario=2, id_sucursal=20, disponible=1)
+    mock_db = _db_transferencia(inv_origen, inv_destino)
+    payload = TransferenciaInterSucursalIn(
+        id_sucursal_origen=10, id_sucursal_destino=20, id_variante=100, cantidad=5,
+        motivo="Reposicion sugerida",
+    )
+    comprobante = ServicioGestionInventario().transferir_mercaderia(
+        mock_db, payload, crear_usuario_admin_mock(), respetar_minimo=True, confirmar=False
+    )
+    assert comprobante.saldo_origen_nuevo == 5
+    assert not mock_db.commit.called and mock_db.flush.called
+
+
+def test_cu_i04_sin_respetar_minimo_conserva_el_comportamiento_anterior():
+    inv_origen = mock_entidad_inventario(id_inventario=1, id_sucursal=10, disponible=10, stock_minimo=5)
+    inv_destino = mock_entidad_inventario(id_inventario=2, id_sucursal=20, disponible=1)
+    mock_db = _db_transferencia(inv_origen, inv_destino)
+    payload = TransferenciaInterSucursalIn(
+        id_sucursal_origen=10, id_sucursal_destino=20, id_variante=100, cantidad=9,
+        motivo="Traslado de vitrina",
+    )
+    comprobante = ServicioGestionInventario().transferir_mercaderia(mock_db, payload, crear_usuario_admin_mock())
+    assert comprobante.saldo_origen_nuevo == 1 and mock_db.commit.called

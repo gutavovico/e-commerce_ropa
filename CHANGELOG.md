@@ -4,6 +4,25 @@ Todas las modificaciones notables, correcciones de errores de infraestructura y 
 
 ## [Unreleased] - 2026-11-09 (Parcial 2)
 
+### Reposición inteligente y transferencias entre sucursales — CU-I04 (innovación)
+- **Qué:** el administrador y el encargado ven qué prendas se agotarían antes de la cobertura objetivo según las ventas reales (con la predicción del modelo de ML activo como referencia) y qué sucursal tiene stock parado para cubrirlas; aprueban la transferencia con un clic y la reposición al proveedor se exporta a CSV.
+- **Backend:** módulo `gestion_operativa/cu_i04_reposicion` (`/api/v1/reposicion`: sugerencias, aprobar, CSV) con un motor puro. Sin migración. La aprobación reutiliza la transferencia de CU24 con `respetar_minimo` (409 `ORIGEN_BAJO_MINIMO`, comprobado tras el bloqueo) y confirma kardex y bitácora juntos.
+- **Web:** página `/admin/reposicion` (administrador y encargado), con confirmación en línea; el encargado del destino ve lo que le llega sin poder aprobarlo. **Móvil:** no aplica.
+- **Pruebas:** backend 1104 unitarias y 62 de integración (incluidas dos aprobaciones simultáneas contra Neon), web 802.
+- **Spec:** `.specs/modules/gestion_operativa/CU-I04-reposicion.md` · historial en `.specs/finalized/CU-I04-reposicion/`.
+
+### Fix · La transferencia entre sucursales (CU24) daba 500 si la prenda tenía stock en dos temporadas (defecto sin numerar: se numera al fusionar)
+- **Causa:** `transferir_mercaderia` buscaba el inventario solo por (sucursal, variante) con `scalar()`, pero la clave única real incluye `id_temporada`: con dos filas, `MultipleResultsFound`.
+- **Solución:** `id_temporada` opcional en la petición; sin ella, sale de la fila de origen con más stock (`ORDER BY … LIMIT 1 FOR UPDATE`) y entra en la de destino de la misma temporada.
+- **Pruebas:** dos nuevas en `test_cu24_inventario_stock.py` y una de integración contra el endpoint real.
+
+### Fix · Reposición: una transferencia ya aprobada se seguía sugiriendo (hallado en la prueba manual de CU-I04)
+- **Causa:** el motor medía cada temporada por separado; el destino tenía una fila vacía en la temporada 1 y el stock llegó a la temporada del origen.
+- **Solución:** el riesgo se mide por (sucursal, prenda) sumando temporadas; el excedente se acota a lo que puede ceder la fila de origen.
+
+### Fix · Administrador y encargado no tenían «Cerrar sesión» en la web
+- **Solución:** botón «Cerrar sesión» en «Mi perfil» del empleado (`/admin/perfil`), con el mismo cierre que la caja del cajero (invalida el token y vuelve al login). Una prueba nueva en `perfil-empleado.component.spec.ts`.
+
 ### Armado de outfits «Completa el look» — CU-I03 (innovación)
 - **Qué:** en el detalle de cada prenda, hasta 3 looks que la incluyen (`superior + inferior` o `completa`, con abrigo y accesorio opcionales), con el total y por qué se proponen: comprados juntos por otros clientes, misma colección o colores que combinan (atributos visuales de CU-I01). Los looks curados por la tienda salen primero. Reglas: un rol por look, como máximo una prenda estampada y nada sin stock. «Añadir el look a la bolsa» preselecciona la talla del asesor (CU-I02) y añade prenda por prenda con la bolsa existente, informando de las que no entraron. Sin llamada a una IA por visita. Todos los planes.
 - **Backend:** módulo `catalogo/cu_i03_outfits` (`/api/v1/outfits`: looks de una prenda, roles de categoría y looks curados) con un motor de afinidad puro (ordena por afinidad media por par). Migración `0025_outfits`: `categorias.rol_outfit` nula y tablas `looks` / `look_prendas` con RLS. Las compras conjuntas se leen con SQL de solo lectura.
