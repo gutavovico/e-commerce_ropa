@@ -7,6 +7,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ProductoDetalleComponent } from './producto-detalle.component';
 import { ProductoDetalleService } from '../servicios/producto-detalle.service';
 import { CatalogoService } from '../../servicios/catalogo.service';
+import { AsesorTallaService } from '../../cu_i02_asesor_talla/servicios/asesor-talla.service';
+import { ASESOR_CLIENTE_LITERAL } from '../../cu_i02_asesor_talla/servicios/asesor-talla.fixtures';
 import {
   DisponibilidadSucursales,
   ProductoDetalle,
@@ -158,6 +160,8 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
         provideRouter([]),
         { provide: ProductoDetalleService, useValue: mockDetalleService },
         { provide: Location, useValue: mockLocation },
+        // CU-I02: el asesor de talla pide su recomendación al cargar la prenda
+        { provide: AsesorTallaService, useValue: { recomendar: () => of(ASESOR_CLIENTE_LITERAL) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -258,5 +262,18 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
 
     comp.cerrarModalAR();
     expect(comp['modalARAbierto']()).toBe(false);
+  });
+
+  it('CU-I02: muestra el asesor de talla y el enlace a la guía de tallas cuando la categoría la tiene', () => {
+    const fixture = TestBed.createComponent(ProductoDetalleComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const dom = fixture.nativeElement as HTMLElement;
+    expect(dom.querySelector('#btn-talla-recomendada')?.textContent?.trim()).toBe('38');
+    const enlace = dom.querySelector('#btn-guia-tallas') as HTMLButtonElement;
+    expect(enlace).not.toBeNull();
+    enlace.click();
+    fixture.detectChanges();
+    expect(dom.textContent).toContain('Guía de tallas · Vestidos');
   });
 });

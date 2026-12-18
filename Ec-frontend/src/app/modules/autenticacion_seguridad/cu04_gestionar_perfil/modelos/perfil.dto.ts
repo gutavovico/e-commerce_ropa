@@ -32,6 +32,12 @@ export interface PerfilCliente {
   ciudad_preferida?: number | null;
   acepta_marketing: boolean;
 
+  // CU-I02: medidas opcionales en cm (solo las ve el propio cliente)
+  altura_cm?: number | null;
+  busto_cm?: number | null;
+  cintura_cm?: number | null;
+  cadera_cm?: number | null;
+
   // Resumen Haute Couture
   resumen_atelier: ResumenAtelier;
 }
@@ -45,6 +51,11 @@ export interface PerfilClienteActualizar {
   talla_preferida?: string | null;
   ciudad_preferida?: number | null;
   acepta_marketing?: boolean;
+  // CU-I02: para quitarlas se usa DELETE /perfil/medidas
+  altura_cm?: number;
+  busto_cm?: number;
+  cintura_cm?: number;
+  cadera_cm?: number;
 }
 
 export interface ItemHistorialCompra {

@@ -96,7 +96,7 @@ voz) y CU35 «Exportar». En el código conviven los dos nombres:
 Cuando el usuario diga «CU31», aclara a cuál se refiere.
 
 **CU de innovación (`CU-I01`…`CU-I06`).** Casos de uso propios del proyecto, fuera de los documentos de
-los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla, CU-I03 outfits con IA,
+los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla (hecho), CU-I03 outfits con IA,
 CU-I04 reposición y transferencias, CU-I05 lista de deseos con alertas, CU-I06 salud de empresas SaaS. Al
 no tener flujo en ningún documento, su `spec.md` lo define y la implementación es *Ask First*. Paquetes y
 carpetas usan el prefijo `cu_i01_…`.
@@ -148,11 +148,11 @@ un enum con `varchar` (el panel del super administrador daba 500 por eso).
 `0001 → … → 0008 → 0009 → 0009a → 0010 → 0010a → 0011`. `0009a` (CU28) y `0010a` (CU29) son
 marcadores vacíos; los IDs llevan sufijo porque `0009` y `0010` ya pertenecían a migraciones con DDL
 real. Desde la fundación multitenant la cadena sigue `0011 → 0012 → 0013 → 0014 → 0015 → 0016 → 0017
-→ 0018 → 0019 → 0020 → 0021 → 0022 → 0023` (`0017`–`0019`: superadmin, reportes IA y ML; `0020`: operación
-sin conexión; `0021`: cambios de prenda, P2-CU18; `0022`: `dispositivos.token_push`, notificaciones push RF37;
-`0023`: búsqueda visual, CU-I01). Comprueba con `alembic current` en qué revisión están producción y
+→ 0018 → 0019 → 0020 → 0021 → 0022 → 0023 → 0024` (`0017`–`0019`: superadmin, reportes IA y ML; `0020`:
+operación sin conexión; `0021`: cambios de prenda, P2-CU18; `0022`: `dispositivos.token_push`, notificaciones push
+RF37; `0023`: búsqueda visual, CU-I01; `0024`: medidas en `clientes` y `guia_tallas`, CU-I02). Comprueba con `alembic current` en qué revisión están producción y
 `pruebas-multitenant` antes de asumirlo.
-**Nueva migración:** `down_revision = "0023"` e ID nuevo y único (`0024`); comprueba `alembic heads` antes
+**Nueva migración:** `down_revision = "0024"` e ID nuevo y único (`0025`); comprueba `alembic heads` antes
 de enviarla.
 Una migración que añade una columna `NOT NULL` a una tabla que el código desplegado ya escribe necesita
 un valor por defecto: entre la migración y el push sigue corriendo el código anterior.
@@ -312,8 +312,17 @@ se puede falsificar: acompaña siempre un límite por IP con uno por empresa. Lo
 
 **Búsqueda visual (CU-I01).** El índice (`atributos_visuales_producto`) lo llena el administrador desde
 `/admin/busqueda-visual`; una prenda cuya `imagen_url` cambia sale de la búsqueda hasta reindexarse. Tras
-desplegar en una empresa nueva del plan Profesional hay que indexar su catálogo. Para probar en local,
-levanta el backend con `DATABASE_URL` = `DATABASE_URL_PRUEBAS_APP`: arrancado sin ella usa producción.
+desplegar en una empresa nueva del plan Profesional hay que indexar su catálogo.
+
+**Asesor de talla (CU-I02).** Motor de reglas puro en `cu_i02_asesor_talla/motor.py` (medidas + guía → historial
+sin cambios → talla preferida, y ajuste por calce). Lee ventas y cambios de otros paquetes con SQL de solo lectura.
+Las medidas viven en `clientes` (global) y se editan por el perfil (CU04).
+
+**Probar en local contra la rama de pruebas:** `powershell -ExecutionPolicy Bypass -File scripts\levantar_pruebas.ps1`
+(desde `Ec-backend`; `-Recarga` añade `--reload`). Arrancado con el `uvicorn` de siempre, el backend usa la
+`DATABASE_URL` de `.env`, que es **producción**: con una migración aún no aplicada allí, falla (p. ej. el login tras
+`0024`). Para el móvil, el APK de pruebas lleva la IP del PC (`--dart-define=API_URL=http://<IP>:8000`); si la IP
+cambia, el botón de servidor del login permite cambiarla sin recompilar (solo hasta cerrar la app).
 
 **Tareas programadas.** `.github/workflows/tareas-programadas.yml` llama cada hora a
 `POST /api/v1/reservas/vencer-expiradas` con la cabecera `X-Tareas-Token` (`TAREAS_TOKEN`, secreto en
@@ -326,7 +335,7 @@ GitHub y en Render), que recorre las empresas disponibles y vence sus reservas e
 - El acceso entre paquetes va por el **servicio** del otro paquete, nunca por sus modelos.
 
 Cuidado con dónde vive un modelo antes de declararlo: `VentaORM` y `VentaDetalleORM` están en
-`modules/catalogo/modelos.py` (los introdujo CU18). Redeclararlos en otro paquete produce
+`modules/comercial/cu28_ventas_reservas/modelos.py`. Redeclararlos en otro paquete produce
 `InvalidRequestError` por tabla duplicada; extiéndelos donde ya están y reexpórtalos.
 
 **Inventario y dinero:**

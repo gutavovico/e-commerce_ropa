@@ -7,7 +7,7 @@ al esquema de base de datos definido en SI2-Parcial1.md.
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, SmallInteger, String
 from sqlalchemy.dialects.postgresql import ENUM as PG_ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -97,6 +97,11 @@ class ClienteORM(Base):
     talla_preferida: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)
     ciudad_preferida: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     acepta_marketing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # CU-I02 (migración 0024): medidas opcionales en cm, solo del propio cliente.
+    altura_cm: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    busto_cm: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    cintura_cm: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    cadera_cm: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
 
     # Relacion inversa con UsuarioORM
     usuario: Mapped["UsuarioORM"] = relationship(

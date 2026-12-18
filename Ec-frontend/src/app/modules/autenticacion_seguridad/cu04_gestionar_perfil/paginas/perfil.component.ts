@@ -1,6 +1,7 @@
 import { TenantService } from '../../../../core/tenant/tenant.service';
 import { MarcaTiendaComponent } from '../../../../core/tenant/marca-tienda.component';
 import { RutaPortalPipe } from '../../../../core/tenant/ruta-portal.pipe';
+import { MisMedidasComponent } from '../../../catalogo/cu_i02_asesor_talla/componentes/mis-medidas.component';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -28,7 +29,7 @@ import { SinConexionService } from '../../../../core/sin-conexion/sin-conexion.s
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive],
+  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, MisMedidasComponent],
   templateUrl: './perfil.component.html',
   styleUrls: ['./perfil.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -134,7 +135,8 @@ export class PerfilComponent implements OnInit {
       nombres: p.nombres || '',
       apellidos: p.apellidos || '',
       telefono: p.telefono || '',
-      talla_preferida: p.talla_preferida || '38',
+      // Sin talla preferida el control queda vacío: un «38» por defecto se guardaba como dato inventado.
+      talla_preferida: p.talla_preferida || '',
       acepta_marketing: p.acepta_marketing ?? true,
     });
   }

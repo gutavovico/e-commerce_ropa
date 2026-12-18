@@ -1,6 +1,8 @@
 import 'package:ec_mobile/src/core/sin_conexion/franjas_cita.dart';
 import 'package:ec_mobile/src/core/sin_conexion/sin_conexion_servicio.dart';
 import 'package:flutter/material.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i02_asesor_talla/dominio/asesor_talla_repositorio.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i02_asesor_talla/presentacion/widgets/tarjeta_asesor_talla.dart';
 import '../../datos/modelos/producto_detalle_dto.dart';
 import '../../../../compras_pagos/cu11_gestionar_carrito/presentacion/pantallas/shopping_bag_screen.dart';
 import '../bloc/producto_detalle_bloc.dart';
@@ -26,12 +28,16 @@ class PantallaProductoDetalle extends StatefulWidget {
   final bool habilitarImagenesRed;
   final ProductoDetalleBloc? bloc;
 
+  /// CU-I02: asesor de talla. Inyectable para las pruebas.
+  final AsesorTallaRepositorio? asesorTalla;
+
   const PantallaProductoDetalle({
     super.key,
     required this.idProducto,
     this.token,
     this.habilitarImagenesRed = true,
     this.bloc,
+    this.asesorTalla,
   });
 
   @override
@@ -163,6 +169,18 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
 
                               // 4. Selector de Tallas en Cascada (CU08)
                               _construirSelectorTallas(estado),
+
+                              // CU-I02 · Asesor de talla y guía de la categoría
+                              TarjetaAsesorTalla(
+                                idProducto: widget.idProducto,
+                                token: widget.token,
+                                repositorio: widget.asesorTalla,
+                                alElegirTalla: (idTalla) {
+                                  final talla = estado.producto.tallasDisponibles
+                                      .where((t) => t.idTalla == idTalla);
+                                  if (talla.isNotEmpty) _bloc.seleccionarTalla(talla.first);
+                                },
+                              ),
                               const SizedBox(height: 12),
 
                               // 5. Píldora de stock en tiempo real

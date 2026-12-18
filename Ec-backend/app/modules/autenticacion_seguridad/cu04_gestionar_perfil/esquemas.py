@@ -41,6 +41,12 @@ class PerfilClienteOut(BaseModel):
     ciudad_preferida: Optional[int] = Field(None, description="ID de ciudad preferida")
     acepta_marketing: bool = Field(default=True, description="Preferencia de notificaciones y cápsulas privadas")
 
+    # CU-I02: medidas opcionales en cm (solo las ve el propio cliente)
+    altura_cm: Optional[int] = None
+    busto_cm: Optional[int] = None
+    cintura_cm: Optional[int] = None
+    cadera_cm: Optional[int] = None
+
     # Resumen Haute Couture
     resumen_atelier: ResumenAtelierOut = Field(default_factory=ResumenAtelierOut)
 
@@ -64,3 +70,8 @@ class PerfilClienteUpdateIn(BaseModel):
     )
     ciudad_preferida: Optional[int] = Field(None, description="ID de ciudad preferida")
     acepta_marketing: Optional[bool] = Field(None, description="Preferencia de comunicaciones de marketing")
+    # CU-I02 (AC-6): medidas en cm, enteras; para quitarlas, DELETE /perfil/medidas
+    altura_cm: Optional[int] = Field(None, ge=120, le=220, description="Altura en cm")
+    busto_cm: Optional[int] = Field(None, ge=50, le=200, description="Contorno de busto en cm")
+    cintura_cm: Optional[int] = Field(None, ge=50, le=200, description="Contorno de cintura en cm")
+    cadera_cm: Optional[int] = Field(None, ge=50, le=200, description="Contorno de cadera en cm")

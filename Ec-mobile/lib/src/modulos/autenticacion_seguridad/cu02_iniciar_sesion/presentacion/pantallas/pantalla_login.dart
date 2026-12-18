@@ -307,20 +307,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
             ),
           ),
 
-          // 2.1 Boton de Configuracion de Servidor (Discreto)
-          Positioned(
-            top: 40,
-            right: 16,
-            child: SafeArea(
-              child: IconButton(
-                key: const Key('login_server_settings_button'),
-                icon: const Icon(Icons.dns_outlined, color: Colors.white70),
-                tooltip: 'Configurar Servidor',
-                onPressed: _mostrarConfiguracionServidor,
-              ),
-            ),
-          ),
-
           // 3. Contenido Principal Desplazable
           SafeArea(
             child: Center(
@@ -735,6 +721,21 @@ class _PantallaLoginState extends State<PantallaLogin> {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+
+          // 4. Boton de Configuracion de Servidor (Discreto). Va el ULTIMO del Stack: el contenido
+          // principal ocupa toda la pantalla y, declarado antes, lo tapaba y no recibia los toques.
+          Positioned(
+            top: 40,
+            right: 16,
+            child: SafeArea(
+              child: IconButton(
+                key: const Key('login_server_settings_button'),
+                icon: const Icon(Icons.dns_outlined, color: Colors.white70),
+                tooltip: 'Configurar Servidor',
+                onPressed: _mostrarConfiguracionServidor,
               ),
             ),
           ),

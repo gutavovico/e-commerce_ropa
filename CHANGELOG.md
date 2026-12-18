@@ -4,6 +4,24 @@ Todas las modificaciones notables, correcciones de errores de infraestructura y 
 
 ## [Unreleased] - 2026-11-09 (Parcial 2)
 
+### Asesor de talla inteligente — CU-I02 (innovación)
+- **Qué:** en el detalle de cada prenda, el cliente ve su talla recomendada con la confianza (alta, media o baja) y el motivo. Sale, por orden, de sus medidas y la guía de tallas de la categoría, de las tallas que compró y no cambió en esa categoría, o de su talla preferida; después se ajusta una talla si la prenda «talla pequeño» o «grande» según los cambios de otros clientes (mínimo 3 y dos tercios hacia un lado). Solo se recomienda una talla que la prenda tenga y de su mismo sistema (letras o números). Reglas explicables, sin ML ni porcentajes inventados. El cliente guarda o borra sus medidas en el perfil; el administrador define la guía de tallas por categoría y ve las prendas cambiadas por talla. En todos los planes.
+- **Backend:** módulo `catalogo/cu_i02_asesor_talla` (`/api/v1/asesor-talla`: recomendación por prenda, guías, informe de calce) con un motor de reglas puro; medidas en el perfil (CU04, campos nuevos y `DELETE /perfil/medidas`). Migración `0024_asesor_talla`: columnas **nulas** de medidas en `clientes` y tabla `guia_tallas` con RLS. Ventas y cambios se leen con SQL de solo lectura (sin importar modelos de otros paquetes).
+- **Web:** asesor y guía en el detalle de prenda (los dos enlaces «Guía de tallas» que no llevaban a ningún sitio), «Mis medidas» en el perfil y panel `/admin/asesor-talla`. **Móvil:** tarjeta del asesor y guía en el detalle, y hoja «Mis medidas» desde Perfil.
+- **Pruebas:** backend 1056 (unitarias, integración y esquema), web 769, móvil 381.
+- **Despliegue:** requiere aplicar `0024` en producción **antes** del push: el código nuevo lee las medidas al cargar el usuario y, sin la migración, el login falla (`column clientes.altura_cm does not exist`).
+- **Spec:** `.specs/modules/catalogo_productos/CU-I02-asesor-talla.md` · historial en `.specs/finalized/CU-I02-asesor-talla/`.
+
+### Fix · El perfil guardaba una talla preferida «38» inventada (defecto sin numerar: se numera al fusionar)
+- **Causa:** en la web (`perfil.component.ts`) y en el móvil (`pantalla_perfil.dart`), el editor del perfil rellenaba `talla_preferida` con «38» cuando el cliente no tenía ninguna; al guardar cualquier otro cambio, ese 38 quedaba grabado como dato real. Además la web mostraba «Talla 38» en el resumen. Lo destapó CU-I02, que usa la talla preferida como fuente de recomendación.
+- **Solución:** sin talla preferida el selector queda vacío, con la opción «Sin talla preferida», y el resumen lo dice. En el móvil, una talla fuera de la lista del selector tampoco se preselecciona.
+- **Pruebas:** dos nuevas en `perfil.component.spec.ts`.
+
+### Fix · El botón «Configurar servidor» del login móvil no respondía (defecto sin numerar: se numera al fusionar)
+- **Causa:** en `pantalla_login.dart`, el botón estaba declarado antes que el contenido principal dentro del mismo `Stack`. El contenido ocupa toda la pantalla y se pinta encima, así que se quedaba con los toques: el botón se veía pero no hacía nada.
+- **Solución:** el botón pasa al final del `Stack`.
+- **Pruebas:** una nueva en `test/pantalla_login_test.dart` que pulsa el botón y espera el diálogo (falla sin la corrección).
+
 ### Búsqueda visual por foto — CU-I01 (innovación)
 - **Qué:** el cliente o visitante sube una foto de una prenda y recibe hasta 12 prendas parecidas de la tienda, con su puntuación (0–100), qué atributos coinciden y el stock por sucursal. Gemini describe la foto con un vocabulario cerrado (tipo, color, estampado, largo, silueta, manga, escote, tejido) y el servidor puntúa contra los atributos guardados de cada prenda; un tipo distinto nunca supera el mínimo. La foto no se guarda. Solo en el plan Profesional; sin clave de IA no se ofrece. El administrador indexa el catálogo por lotes y corrige atributos a mano; una prenda cuya imagen cambia vuelve a quedar pendiente sola.
 - **Backend:** módulo `catalogo/cu_i01_busqueda_visual` (`/api/v1/busqueda-visual`: estado, buscar, índice, indexar, corregir) y migración `0023_busqueda_visual` (tabla `atributos_visuales_producto` con RLS y FK compuesta; funcionalidad `busqueda_visual` en el plan Profesional; no toca tablas existentes). Nuevos en `core/`: `limite_frecuencia.py` (10 búsquedas/min por cliente o IP y 60 por empresa, en memoria), `BadGatewayError` (502) y `TooManyRequestsError` (429). Descarga de imágenes con protección SSRF; `URL_WEB_PUBLICA` completa las imágenes relativas `/ar/...`. `GeminiService.extraer_atributos_visuales` envía la clave en cabecera.
