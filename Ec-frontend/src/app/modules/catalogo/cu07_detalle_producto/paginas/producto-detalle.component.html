@@ -494,6 +494,11 @@
   }
 
   <!-- 5. FOOTER DE ALTA COSTURA FASHION STORE -->
+  <!-- CU-I03 · Completa el look (se oculta si no hay looks) -->
+  @if (producto(); as prodLook) {
+    <app-completa-el-look [idProducto]="prodLook.id_producto" />
+  }
+
   <footer class="bg-stone-50 border-t border-stone-200 mt-20 pt-16 pb-12 px-6 lg:px-12 text-stone-600 text-xs">
     <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
       <div class="space-y-3">

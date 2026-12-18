@@ -1575,3 +1575,53 @@ def test_cu_i02_historial_cambios_y_guia_no_cruzan_empresas(mundo):
     # 4. Y en B el informe de calce sí recoge el cambio
     b = _sesion_empresa(mundo, t)
     assert [p for p, _, _ in Repo.cambios_de_talla(b)] == [d["producto"]]
+
+
+# --------------------------------------------------------------------------------- CU-I03 outfits
+
+def test_cu_i03_looks_y_compras_conjuntas_no_cruzan_empresas(mundo):
+    """AC-11: la venta conjunta y el look curado de B solo existen en B. Ejercita el guardado real del look."""
+    from modules.catalogo.cu_i03_outfits.esquemas import LookCuradoIn
+    from modules.catalogo.cu_i03_outfits.repositorio import OutfitsRepositorio as Repo
+    from modules.catalogo.cu_i03_outfits.servicio import OutfitsServicio
+
+    d = _catalogo_b(mundo, unidades=3)          # «Camisa B» en la categoría «Camisas B»
+    c, t = mundo["conexion"], mundo["id_b"]
+    _contexto(c, plataforma=True)
+    q = lambda sql, **p: c.execute(text(sql), p).scalar()
+    cat_camisas = q("SELECT id_categoria FROM fashionstore.productos WHERE id_producto = :p", p=d["producto"])
+    c.execute(text("UPDATE fashionstore.categorias SET rol_outfit = 'superior' WHERE id_categoria = :c"), {"c": cat_camisas})
+    cat_pant = q("INSERT INTO fashionstore.categorias (id_tenant, nombre, rol_outfit) VALUES (:t, 'Pantalones B', 'inferior') "
+                 "RETURNING id_categoria", t=t)
+    pant = q("INSERT INTO fashionstore.productos (id_tenant, id_categoria, nombre, precio_base) VALUES (:t, :c, 'Pantalón B', 150) "
+             "RETURNING id_producto", t=t, c=cat_pant)
+    var_p = q("INSERT INTO fashionstore.variantes_producto (id_tenant, id_producto, id_talla, id_color, sku) VALUES "
+              "(:t, :p, (SELECT min(id_talla) FROM fashionstore.tallas), (SELECT min(id_color) FROM fashionstore.colores), "
+              "'LOOK-B-1') RETURNING id_variante", t=t, p=pant)
+    temp = q("SELECT id_temporada FROM fashionstore.inventario_sucursal WHERE id_inventario = :i", i=d["inventario"])
+    q("INSERT INTO fashionstore.inventario_sucursal (id_tenant, id_variante, id_sucursal, id_temporada, cantidad_disponible) "
+      "VALUES (:t, :v, :s, :tp, 2) RETURNING id_inventario", t=t, v=var_p, s=d["s1"], tp=temp)
+    venta = q("INSERT INTO fashionstore.ventas (id_tenant, id_cliente, id_sucursal, tipo_venta, numero_comprobante, estado, "
+              "subtotal, descuento, total, fecha_venta) VALUES (:t, :c, :s, 'presencial', 'B-LOOK-0001', 'pagada', 250, 0, 250, "
+              "now()) RETURNING id_venta", t=t, c=d["cliente"], s=d["s1"])
+    for var, precio in ((d["variante"], 100), (var_p, 150)):
+        q("INSERT INTO fashionstore.venta_detalle (id_tenant, id_venta, id_variante, cantidad, precio_unitario, id_sucursal) "
+          "VALUES (:t, :v, :var, 1, :pr, :s) RETURNING id_venta_detalle", t=t, v=venta, var=var, pr=precio, s=d["s1"])
+    _contexto(c)
+
+    # En B: el look sale con la compra conjunta como motivo
+    r = mundo["cliente"].get(f"/api/v1/outfits/productos/{d['producto']}", headers=d["auth"])
+    assert r.status_code == 200, r.text
+    (look,) = r.json()["looks"]
+    assert [p["id_producto"] for p in look["prendas"]] == [d["producto"], pant]
+    assert look["motivos"][0] == "Otros clientes las compraron juntas"
+
+    # Guardado real de un look curado en B
+    b = _sesion_empresa(mundo, t)
+    guardado = OutfitsServicio.guardar_look(b, LookCuradoIn(nombre="Look B", ids_producto=[d["producto"], pant]), None)
+    assert [p.id_producto for p in guardado.prendas] == [d["producto"], pant]
+
+    # Desde FASHION STORE no se ven ni la compra conjunta ni el look de B
+    fs = _sesion_empresa(mundo, 1)
+    assert Repo.compras_conjuntas(fs, [d["producto"], pant]) == {}
+    assert all(l.nombre != "Look B" for l in Repo.looks(fs))

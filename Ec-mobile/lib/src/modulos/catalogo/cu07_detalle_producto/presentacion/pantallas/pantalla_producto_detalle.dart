@@ -3,6 +3,8 @@ import 'package:ec_mobile/src/core/sin_conexion/sin_conexion_servicio.dart';
 import 'package:flutter/material.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu_i02_asesor_talla/dominio/asesor_talla_repositorio.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu_i02_asesor_talla/presentacion/widgets/tarjeta_asesor_talla.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i03_outfits/presentacion/outfits_bloc.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i03_outfits/presentacion/seccion_completa_el_look.dart';
 import '../../datos/modelos/producto_detalle_dto.dart';
 import '../../../../compras_pagos/cu11_gestionar_carrito/presentacion/pantallas/shopping_bag_screen.dart';
 import '../bloc/producto_detalle_bloc.dart';
@@ -31,6 +33,9 @@ class PantallaProductoDetalle extends StatefulWidget {
   /// CU-I02: asesor de talla. Inyectable para las pruebas.
   final AsesorTallaRepositorio? asesorTalla;
 
+  /// CU-I03: «Completa el look». Inyectable para las pruebas.
+  final OutfitsBloc? outfits;
+
   const PantallaProductoDetalle({
     super.key,
     required this.idProducto,
@@ -38,6 +43,7 @@ class PantallaProductoDetalle extends StatefulWidget {
     this.habilitarImagenesRed = true,
     this.bloc,
     this.asesorTalla,
+    this.outfits,
   });
 
   @override
@@ -46,6 +52,7 @@ class PantallaProductoDetalle extends StatefulWidget {
 
 class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
   late final ProductoDetalleBloc _bloc;
+  late final OutfitsBloc _outfits;
 
   // Estado de acordeones expandibles
   bool _acordeonComposicionAbierto = true;
@@ -56,11 +63,18 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
   void initState() {
     super.initState();
     _bloc = widget.bloc ?? ProductoDetalleBloc();
+    _outfits = widget.outfits ?? OutfitsBloc(token: widget.token);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _bloc.cargarDetalle(widget.idProducto);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    if (widget.outfits == null) _outfits.dispose();
+    super.dispose();
   }
 
   void _mostrarSnackBar(String mensaje, {bool esError = false}) {
@@ -189,6 +203,23 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
 
                               // 6. Sección de Especificaciones & Acordeones
                               _construirSeccionAcordeones(estado),
+
+                              // CU-I03 · Completa el look (se oculta si no hay looks)
+                              SeccionCompletaElLook(
+                                idProducto: widget.idProducto,
+                                bloc: _outfits,
+                                habilitarImagenesRed: widget.habilitarImagenesRed,
+                                alAbrirPrenda: (id) => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => PantallaProductoDetalle(
+                                      idProducto: id,
+                                      token: widget.token,
+                                      habilitarImagenesRed: widget.habilitarImagenesRed,
+                                    ),
+                                  ),
+                                ),
+                              ),
                               const SizedBox(height: 24),
                             ],
                           ),

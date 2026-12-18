@@ -9,6 +9,8 @@ import { ProductoDetalleService } from '../servicios/producto-detalle.service';
 import { CatalogoService } from '../../servicios/catalogo.service';
 import { AsesorTallaService } from '../../cu_i02_asesor_talla/servicios/asesor-talla.service';
 import { ASESOR_CLIENTE_LITERAL } from '../../cu_i02_asesor_talla/servicios/asesor-talla.fixtures';
+import { OutfitsService } from '../../cu_i03_outfits/servicios/outfits.service';
+import { LOOKS_LITERAL } from '../../cu_i03_outfits/servicios/outfits.fixtures';
 import {
   DisponibilidadSucursales,
   ProductoDetalle,
@@ -162,6 +164,8 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
         { provide: Location, useValue: mockLocation },
         // CU-I02: el asesor de talla pide su recomendación al cargar la prenda
         { provide: AsesorTallaService, useValue: { recomendar: () => of(ASESOR_CLIENTE_LITERAL) } },
+        // CU-I03: «Completa el look» pide los looks de la prenda
+        { provide: OutfitsService, useValue: { looksDe: () => of(LOOKS_LITERAL) } },
         {
           provide: ActivatedRoute,
           useValue: {

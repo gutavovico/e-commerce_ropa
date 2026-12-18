@@ -96,7 +96,7 @@ voz) y CU35 «Exportar». En el código conviven los dos nombres:
 Cuando el usuario diga «CU31», aclara a cuál se refiere.
 
 **CU de innovación (`CU-I01`…`CU-I06`).** Casos de uso propios del proyecto, fuera de los documentos de
-los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla (hecho), CU-I03 outfits con IA,
+los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla (hecho), CU-I03 outfits (hecho),
 CU-I04 reposición y transferencias, CU-I05 lista de deseos con alertas, CU-I06 salud de empresas SaaS. Al
 no tener flujo en ningún documento, su `spec.md` lo define y la implementación es *Ask First*. Paquetes y
 carpetas usan el prefijo `cu_i01_…`.
@@ -148,11 +148,11 @@ un enum con `varchar` (el panel del super administrador daba 500 por eso).
 `0001 → … → 0008 → 0009 → 0009a → 0010 → 0010a → 0011`. `0009a` (CU28) y `0010a` (CU29) son
 marcadores vacíos; los IDs llevan sufijo porque `0009` y `0010` ya pertenecían a migraciones con DDL
 real. Desde la fundación multitenant la cadena sigue `0011 → 0012 → 0013 → 0014 → 0015 → 0016 → 0017
-→ 0018 → 0019 → 0020 → 0021 → 0022 → 0023 → 0024` (`0017`–`0019`: superadmin, reportes IA y ML; `0020`:
+→ 0018 → 0019 → 0020 → 0021 → 0022 → 0023 → 0024 → 0025` (`0017`–`0019`: superadmin, reportes IA y ML; `0020`:
 operación sin conexión; `0021`: cambios de prenda, P2-CU18; `0022`: `dispositivos.token_push`, notificaciones push
-RF37; `0023`: búsqueda visual, CU-I01; `0024`: medidas en `clientes` y `guia_tallas`, CU-I02). Comprueba con `alembic current` en qué revisión están producción y
+RF37; `0023`: búsqueda visual, CU-I01; `0024`: medidas en `clientes` y `guia_tallas`, CU-I02; `0025`: `categorias.rol_outfit`, `looks` y `look_prendas`, CU-I03). Comprueba con `alembic current` en qué revisión están producción y
 `pruebas-multitenant` antes de asumirlo.
-**Nueva migración:** `down_revision = "0024"` e ID nuevo y único (`0025`); comprueba `alembic heads` antes
+**Nueva migración:** `down_revision = "0025"` e ID nuevo y único (`0026`); comprueba `alembic heads` antes
 de enviarla.
 Una migración que añade una columna `NOT NULL` a una tabla que el código desplegado ya escribe necesita
 un valor por defecto: entre la migración y el push sigue corriendo el código anterior.
@@ -317,6 +317,13 @@ desplegar en una empresa nueva del plan Profesional hay que indexar su catálogo
 **Asesor de talla (CU-I02).** Motor de reglas puro en `cu_i02_asesor_talla/motor.py` (medidas + guía → historial
 sin cambios → talla preferida, y ajuste por calce). Lee ventas y cambios de otros paquetes con SQL de solo lectura.
 Las medidas viven en `clientes` (global) y se editan por el perfil (CU04).
+
+**Outfits (CU-I03).** Motor de afinidad puro en `cu_i03_outfits/motor.py` (compras conjuntas, colección y color; ordena
+por afinidad media por par). Una tienda solo muestra looks cuando su administrador asigna el rol de sus categorías en
+`/admin/outfits`. «Añadir el look» no tiene endpoint propio: web y móvil llaman a la bolsa (CU11) por cada prenda.
+
+**El dashboard del panel es `/admin`** (no `/admin/dashboard`, que solo redirige): un enlace a una ruta inexistente cae
+en el comodín `**` y manda al directorio de tiendas.
 
 **Probar en local contra la rama de pruebas:** `powershell -ExecutionPolicy Bypass -File scripts\levantar_pruebas.ps1`
 (desde `Ec-backend`; `-Recarga` añade `--reload`). Arrancado con el `uvicorn` de siempre, el backend usa la

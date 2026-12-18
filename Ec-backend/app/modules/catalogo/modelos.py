@@ -96,6 +96,8 @@ class CategoriaORM(Base):
     id_categoria_padre: Mapped[Optional[int]] = mapped_column(
         Integer, ForeignKey("fashionstore.categorias.id_categoria"), nullable=True
     )
+    # CU-I03 (migración 0025): rol en un look; nulo = la categoría no entra en looks (o hereda el del padre).
+    rol_outfit: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)
 
     categoria_padre: Mapped[Optional["CategoriaORM"]] = relationship(
         "CategoriaORM", remote_side=[id_categoria], back_populates="subcategorias"
@@ -451,6 +453,40 @@ class GuiaTallaORM(Base):
     cintura_max: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
     cadera_min: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
     cadera_max: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+
+
+class LookORM(Base):
+    """Look curado por el administrador (CU-I03, migración `0025`)."""
+
+    __tablename__ = "looks"
+    __table_args__ = (UniqueConstraint("id_tenant", "nombre", name="uq_looks_nombre"), {"schema": "fashionstore"})
+
+    id_look: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id_tenant: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=FetchedValue())
+    nombre: Mapped[str] = mapped_column(String(120), nullable=False)
+    activo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    prendas: Mapped[List["LookPrendaORM"]] = relationship(
+        "LookPrendaORM", cascade="all, delete-orphan", order_by="LookPrendaORM.id_look_prenda"
+    )
+
+
+class LookPrendaORM(Base):
+    """Prenda de un look curado (CU-I03)."""
+
+    __tablename__ = "look_prendas"
+    __table_args__ = (
+        UniqueConstraint("id_tenant", "id_look", "id_producto", name="uq_look_prendas"),
+        {"schema": "fashionstore"},
+    )
+
+    id_look_prenda: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id_tenant: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=FetchedValue())
+    id_look: Mapped[int] = mapped_column(BigInteger, ForeignKey("fashionstore.looks.id_look"), nullable=False)
+    id_producto: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("fashionstore.productos.id_producto"), nullable=False
+    )
 
 
 from modules.comercial.cu27_promociones.modelos import PromocionORM, PromocionProductoORM

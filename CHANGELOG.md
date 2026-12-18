@@ -4,6 +4,19 @@ Todas las modificaciones notables, correcciones de errores de infraestructura y 
 
 ## [Unreleased] - 2026-11-09 (Parcial 2)
 
+### Armado de outfits «Completa el look» — CU-I03 (innovación)
+- **Qué:** en el detalle de cada prenda, hasta 3 looks que la incluyen (`superior + inferior` o `completa`, con abrigo y accesorio opcionales), con el total y por qué se proponen: comprados juntos por otros clientes, misma colección o colores que combinan (atributos visuales de CU-I01). Los looks curados por la tienda salen primero. Reglas: un rol por look, como máximo una prenda estampada y nada sin stock. «Añadir el look a la bolsa» preselecciona la talla del asesor (CU-I02) y añade prenda por prenda con la bolsa existente, informando de las que no entraron. Sin llamada a una IA por visita. Todos los planes.
+- **Backend:** módulo `catalogo/cu_i03_outfits` (`/api/v1/outfits`: looks de una prenda, roles de categoría y looks curados) con un motor de afinidad puro (ordena por afinidad media por par). Migración `0025_outfits`: `categorias.rol_outfit` nula y tablas `looks` / `look_prendas` con RLS. Las compras conjuntas se leen con SQL de solo lectura.
+- **Web:** «Completa el look» en el detalle de prenda y panel `/admin/outfits` (roles con herencia del padre y looks curados). **Móvil:** sección en el detalle y hoja «Añadir el look a la bolsa».
+- **Pruebas:** backend 1123 (unitarias, integración y esquema), web 790, móvil 395.
+- **Despliegue:** requiere aplicar `0025` en producción antes del push. Tras desplegar, el administrador de cada tienda debe asignar el rol de sus categorías en `/admin/outfits`: sin roles no se muestran looks.
+- **Spec:** `.specs/modules/catalogo_productos/CU-I03-outfits.md` · historial en `.specs/finalized/CU-I03-outfits/`.
+
+### Fix · «Volver al Dashboard» llevaba al directorio de tiendas (defecto sin numerar: se numera al fusionar)
+- **Causa:** los paneles de Reportes IA (CU21), Aprendizaje ML (CU23–CU25) y los de CU-I01, CU-I02 y CU-I03 enlazaban `/admin/dashboard`, ruta que no existe (el dashboard es `/admin`). Ninguna ruta coincidía y el comodín `**` redirigía a `''`: el administrador acababa en el directorio de tiendas del cliente.
+- **Solución:** los 5 enlaces apuntan a `/admin` y se añade la redirección `admin/dashboard → admin` (antes del portal), para que enlaces o marcadores antiguos lleven al dashboard.
+- **Pruebas:** una nueva en `app.routes.spec.ts`.
+
 ### Fix · El perfil del cliente mostraba datos inventados (defecto sin numerar: se numera al fusionar)
 - **Causa:** el «resumen atelier» de CU04 tenía en el backend valores por defecto ficticios (32 visitas, 4 boutiques, «100% Seda & Lana», «Nivel Platino») y el servicio lo devolvía siempre así, sin calcular nada: toda clienta veía esas cifras como suyas. La web repetía los mismos valores como respaldo (`|| 32`…) y escribía «Madrid, París, Milán, Londres»; el DTO del móvil los ponía si faltaban; y ambas pantallas tenían fijas una dirección («Paseo de la Castellana 112»), una tarjeta («Mastercard Privée •••• 9214») y un personal shopper («Lucía M.»). Además, la pantalla de perfil del móvil pintaba un perfil completo de demostración («Ana Valenzuela») mientras cargaba o si fallaba. Incumplía la regla «cero datos inventados».
 - **Solución:** el backend calcula las métricas reales en la tienda del portal: visitas = reservas atendidas; boutiques = sucursales distintas con una reserva atendida o una compra pagada. «Preferencia textil» y «nivel de membresía» se eliminan del contrato (no hay datos de los que calcularlas). Web y móvil muestran solo esas dos cifras, sin respaldos inventados; se quitan la dirección, la tarjeta y el personal shopper fijos; el móvil muestra «cargando» o el error con «Reintentar» en vez del perfil de demostración.
