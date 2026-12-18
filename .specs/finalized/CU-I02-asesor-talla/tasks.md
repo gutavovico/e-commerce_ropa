@@ -1,4 +1,4 @@
-# Tareas · CU-I02 — Asesor de talla inteligente   Estado: borrador
+# Tareas · CU-I02 — Asesor de talla inteligente   Estado: terminado
 
 **Fase SDD:** 3 de 4. Spec y diseño aprobados (2026-12-14). Cada tarea se marca al terminarla, con sus
 desviaciones. Aprobación por bloque: Backend → Web → Móvil.
@@ -118,8 +118,13 @@ desviaciones. Aprobación por bloque: Backend → Web → Móvil.
 
 - [x] **T-20 · Guía de prueba** paso a paso (web y móvil) y usuarios con acceso, para el usuario.
   - Hecho (2026-12-14): guía paso a paso (web y móvil) y usuarios con acceso entregados al usuario en la conversación.
-- [ ] **T-21 · Producción:** rama `respaldo-pre-0024` (usuario), `alembic upgrade head`, `alembic current` =
+- [x] **T-21 · Producción:** rama `respaldo-pre-0024` (usuario), `alembic upgrade head`, `alembic current` =
   `0024`, verificación de solo lectura; luego push y PR.
-- [ ] **T-22 · Documentación:** `CHANGELOG.md`, spec permanente
+  - Hecho (2026-12-18): `respaldo-pre-0024` creada por el usuario; producción estaba en `0023`; `alembic upgrade head`
+    → `0024`. Verificado con el rol de la app (solo lectura): la consulta del login carga usuario y cliente con las
+    columnas nuevas, el asesor recomienda para una clienta real y no hay guías todavía.
+- [x] **T-22 · Documentación:** `CHANGELOG.md`, spec permanente
   `.specs/modules/catalogo_productos/CU-I02-asesor-talla.md`, `CLAUDE.md` (cadena hasta `0024`; ubicación real de
   `VentaORM`) y promoción a `.specs/finalized/`.
+  - Hecho (2026-12-18): `CHANGELOG.md` (CU y dos defectos), spec permanente, `CLAUDE.md` (cadena hasta `0024`,
+    siguiente `0025`; `VentaORM` en `comercial/cu28_ventas_reservas`; `levantar_pruebas.ps1`) y promoción a `finalized/`.
