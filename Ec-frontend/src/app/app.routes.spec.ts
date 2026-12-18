@@ -174,6 +174,21 @@ describe('app.routes', () => {
     expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
   });
 
+  it('CU-I03: /admin/outfits es una ruta fija, perezosa y con guard de autenticación y rol, antes del portal', () => {
+    const indice = routes.findIndex((r) => r.path === 'admin/outfits');
+    const ruta = routes[indice];
+    expect(ruta?.loadComponent).toBeDefined();
+    expect(ruta?.canActivate).toContain(authGuard);
+    expect(ruta?.canActivate?.length).toBe(2);
+    expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
+  });
+
+  it('/admin/dashboard lleva al dashboard (/admin), no al directorio de tiendas', async () => {
+    const indice = routes.findIndex((r) => r.path === 'admin/dashboard');
+    expect(routes[indice]?.redirectTo).toBe('admin');
+    expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
+  });
+
   it('/admin/perfil es el perfil del empleado (cajero incluido), no el del cliente', async () => {
     const ruta = routes.find((r) => r.path === 'admin/perfil');
     expect(ruta?.canActivate?.length).toBe(2);

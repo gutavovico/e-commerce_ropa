@@ -1,0 +1,97 @@
+@if (looks().length > 0) {
+  <section class="max-w-7xl mx-auto px-6 lg:px-12 mt-16" id="completa-el-look" aria-labelledby="titulo-completa-el-look">
+    <h2 id="titulo-completa-el-look" class="font-mono text-xs font-bold uppercase tracking-widest text-stone-900">
+      Completa el look
+    </h2>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+      @for (look of looks(); track $index; let i = $index) {
+        <article class="rounded-lg border border-stone-200 bg-white p-4">
+          @if (look.curado) {
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#AD8C63]">
+              Propuesto por la tienda{{ look.nombre ? ' · ' + look.nombre : '' }}
+            </p>
+          }
+          <div class="mt-2 grid grid-cols-3 gap-2">
+            @for (p of look.prendas; track p.id_producto) {
+              <a [routerLink]="['/productos', p.id_producto] | rutaPortal" class="group block" [title]="p.nombre">
+                <div class="aspect-[3/4] overflow-hidden rounded bg-stone-100">
+                  @if (p.imagen_url) {
+                    <img [src]="p.imagen_url" [alt]="p.nombre" class="h-full w-full object-cover" loading="lazy" />
+                  }
+                </div>
+                <p class="mt-1 text-xs text-stone-500">{{ textoRol[p.rol] }}</p>
+                <p class="text-xs text-stone-900 line-clamp-2 group-hover:underline">{{ p.nombre }}</p>
+                <p class="text-xs text-stone-700">{{ p.precio | importe: look.moneda }}</p>
+              </a>
+            }
+          </div>
+
+          @for (m of look.motivos; track m) {
+            <p class="mt-2 text-xs text-stone-600">· {{ m }}</p>
+          }
+          <p class="mt-3 text-sm font-semibold text-stone-900">Total del look: {{ look.total | importe: look.moneda }}</p>
+
+          @if (abierto() === i) {
+            <div class="mt-3 space-y-2 border-t border-stone-200 pt-3">
+              @for (p of look.prendas; track p.id_producto) {
+                <label class="block text-xs">
+                  <span class="text-stone-600">{{ p.nombre }}</span>
+                  @if (disponibles(p).length > 0) {
+                    <select
+                      class="mt-1 w-full rounded border border-stone-300 bg-white px-2 py-1 text-xs"
+                      [attr.aria-label]="'Talla y color de ' + p.nombre"
+                      (change)="elegir(p.id_producto, $event)"
+                    >
+                      <option value="">No añadir esta prenda</option>
+                      @for (v of disponibles(p); track v.id_variante) {
+                        <option [value]="v.id_variante" [selected]="elecciones()[p.id_producto] === v.id_variante">
+                          {{ v.talla }} · {{ v.color }}{{ v.id_talla === p.id_talla_recomendada ? ' (tu talla)' : '' }}
+                        </option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="mt-1 block text-stone-400">Sin tallas disponibles</span>
+                  }
+                </label>
+              }
+
+              @if (resultado(); as r) {
+                <div class="rounded bg-stone-50 p-2 text-xs" role="status">
+                  <p class="font-semibold">{{ anadidas() }} de {{ r.length }} prendas añadidas a la bolsa.</p>
+                  @for (fallo of r; track fallo.id_producto) {
+                    @if (!fallo.ok) {
+                      <p class="text-red-800">{{ fallo.nombre }}: {{ fallo.mensaje }}</p>
+                    }
+                  }
+                  @if (anadidas() > 0) {
+                    <a [routerLink]="'/bolsa' | rutaPortal" class="mt-1 inline-block underline">Ver la bolsa</a>
+                  }
+                </div>
+              } @else {
+                <div class="flex gap-2">
+                  <button type="button" id="btn-confirmar-look" (click)="confirmar()" [disabled]="anadiendo()"
+                    class="rounded bg-black px-3 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50">
+                    {{ anadiendo() ? 'Añadiendo…' : 'Confirmar' }}
+                  </button>
+                  <button type="button" (click)="cerrar()" class="rounded border border-stone-300 px-3 py-2 text-xs uppercase">
+                    Cancelar
+                  </button>
+                </div>
+              }
+            </div>
+          } @else if (haySesion()) {
+            <button type="button" [attr.id]="'btn-anadir-look-' + i" (click)="abrir(i)"
+              class="mt-3 w-full rounded border border-black px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-black hover:text-white">
+              Añadir el look a la bolsa
+            </button>
+          } @else {
+            <p class="mt-3 text-xs text-stone-600">
+              <a [routerLink]="'/login' | rutaPortal" class="underline">Inicia sesión</a> para añadir el look a la bolsa.
+            </p>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

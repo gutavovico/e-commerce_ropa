@@ -58,6 +58,9 @@ export const routes: Routes = [
         './modules/admin/dashboard/admin-dashboard.component'
       ).then((m) => m.AdminDashboardComponent),
   },
+  // El dashboard vive en /admin. Varios paneles enlazaban /admin/dashboard, que no existía: el comodín `**` mandaba al
+  // administrador al directorio de tiendas del cliente. La redirección protege enlaces y marcadores antiguos.
+  { path: 'admin/dashboard', redirectTo: 'admin', pathMatch: 'full' },
   {
     path: 'admin/usuarios',
     canActivate: [authGuard, adminOnlyGuard],
@@ -255,6 +258,15 @@ export const routes: Routes = [
         './modules/catalogo/cu_i02_asesor_talla/paginas/asesor-talla-admin.component'
       ).then((m) => m.AsesorTallaAdminComponent),
     title: 'FASHION STORE | Asesor de talla (CU-I02)',
+  },
+  {
+    path: 'admin/outfits',
+    canActivate: [authGuard, roleGuard(['administrador', 'admin'])],
+    loadComponent: () =>
+      import(
+        './modules/catalogo/cu_i03_outfits/paginas/outfits-admin.component'
+      ).then((m) => m.OutfitsAdminComponent),
+    title: 'FASHION STORE | Outfits (CU-I03)',
   },
 
   // =========================================================================

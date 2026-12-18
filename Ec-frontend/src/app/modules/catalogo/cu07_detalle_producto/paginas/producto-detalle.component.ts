@@ -26,11 +26,12 @@ import { CatalogoService } from '../../servicios/catalogo.service';
 import { CarritoService } from '../../../compras_pagos/cu11_gestionar_carrito/servicios/carrito.service';
 import { ImportePipe } from '../../../../core/tenant/moneda';
 import { AsesorTallaComponent } from '../../cu_i02_asesor_talla/componentes/asesor-talla.component';
+import { CompletaElLookComponent } from '../../cu_i03_outfits/componentes/completa-el-look.component';
 
 @Component({
   selector: 'app-producto-detalle',
   standalone: true,
-  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink, ModalReservaBoutiqueComponent, ModalVestidorArComponent, AsesorTallaComponent],
+  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink, ModalReservaBoutiqueComponent, ModalVestidorArComponent, AsesorTallaComponent, CompletaElLookComponent],
   templateUrl: './producto-detalle.component.html',
   styleUrls: ['./producto-detalle.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -35,6 +35,9 @@ from modules.catalogo.cu_i01_busqueda_visual.router import (
 from modules.catalogo.cu_i02_asesor_talla.router import (
     router as cu_i02_router,
 )
+from modules.catalogo.cu_i03_outfits.router import (
+    router as cu_i03_router,
+)
 
 router = APIRouter()
 
@@ -50,3 +53,4 @@ router.include_router(cu24_temporadas_colecciones_router)
 router.include_router(cu36_router)
 router.include_router(cu_i01_router)
 router.include_router(cu_i02_router)
+router.include_router(cu_i03_router)
