@@ -148,18 +148,22 @@ class _PantallaLoginState extends State<PantallaLogin> {
                       });
                     },
                   ),
-                  ActionChip(
-                    label: const Text('Wi-Fi Laptop (10.13.137.254)', style: TextStyle(fontSize: 11)),
-                    backgroundColor: controller.text == 'http://10.13.137.254:8000'
-                        ? const Color(0xFFE8E0D5)
-                        : const Color(0xFFF5F5F5),
-                    onPressed: () {
-                      setModalState(() {
-                        controller.text = 'http://10.13.137.254:8000';
-                        estadoConexion = '';
-                      });
-                    },
-                  ),
+                  // URL con la que se compiló el APK de pruebas (la del PC). En el de producción no hay y
+                  // el botón no aparece. Antes era una IP fija de otro equipo (10.13.137.254).
+                  if (ApiConfig.urlCompilada.isNotEmpty)
+                    ActionChip(
+                      key: const Key('chip_url_compilada'),
+                      label: Text('Este PC (${ApiConfig.urlCompilada})', style: const TextStyle(fontSize: 11)),
+                      backgroundColor: controller.text == ApiConfig.urlCompilada
+                          ? const Color(0xFFE8E0D5)
+                          : const Color(0xFFF5F5F5),
+                      onPressed: () {
+                        setModalState(() {
+                          controller.text = ApiConfig.urlCompilada;
+                          estadoConexion = '';
+                        });
+                      },
+                    ),
                   ActionChip(
                     label: const Text('Emulador Android (10.0.2.2)', style: TextStyle(fontSize: 11)),
                     backgroundColor: controller.text == 'http://10.0.2.2:8000'

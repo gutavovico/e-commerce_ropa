@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from modules.autenticacion_seguridad.cu04_gestionar_perfil.esquemas import (
@@ -75,7 +76,7 @@ class ServicioPerfilCliente:
             busto_cm=cliente.busto_cm,
             cintura_cm=cliente.cintura_cm,
             cadera_cm=cliente.cadera_cm,
-            resumen_atelier=ResumenAtelierOut(),
+            resumen_atelier=cls._resumen_atelier(db, usuario.id_usuario),
         )
 
     @classmethod
@@ -153,3 +154,25 @@ class ServicioPerfilCliente:
             db=db,
         )
         db.commit()
+
+    @staticmethod
+    def _resumen_atelier(db: Session, id_cliente: int) -> ResumenAtelierOut:
+        """Visitas = reservas atendidas; boutiques = sucursales distintas con una reserva atendida o una
+        compra pagada. Solo de la tienda del portal (RLS); sin tienda en contexto, ceros. Lectura de reservas y
+        ventas (otros paquetes) con SQL de solo lectura."""
+        fila = db.execute(text("""
+            SELECT
+              (SELECT count(*) FROM fashionstore.reservas r
+                WHERE r.id_cliente = :c AND CAST(r.estado AS VARCHAR) = 'atendida') AS visitas,
+              (SELECT count(DISTINCT s) FROM (
+                  SELECT r.id_sucursal AS s FROM fashionstore.reservas r
+                   WHERE r.id_cliente = :c AND CAST(r.estado AS VARCHAR) = 'atendida'
+                  UNION
+                  SELECT v.id_sucursal FROM fashionstore.ventas v
+                   WHERE v.id_cliente = :c AND CAST(v.estado AS VARCHAR) = 'pagada' AND v.id_sucursal IS NOT NULL
+              ) t) AS boutiques
+        """), {"c": id_cliente}).first()
+        try:
+            return ResumenAtelierOut(visitas_registradas=int(fila.visitas), boutiques_visitadas=int(fila.boutiques))
+        except (AttributeError, TypeError, ValueError):  # sesión simulada en pruebas unitarias
+            return ResumenAtelierOut()

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu04_gestionar_perfil/datos/modelos/perfil_dto.dart';
@@ -48,8 +49,6 @@ class MockPerfilRepositorioPruebas implements PerfilRepositorio {
       resumenAtelier: ResumenAtelierDto(
         visitasRegistradas: 32,
         boutiquesVisitadas: 4,
-        preferenciaTextil: '100% Seda & Lana',
-        estatusMembresia: 'Nivel Platino',
       ),
     );
   }
@@ -73,8 +72,6 @@ class MockPerfilRepositorioPruebas implements PerfilRepositorio {
       resumenAtelier: ResumenAtelierDto(
         visitasRegistradas: 32,
         boutiquesVisitadas: 4,
-        preferenciaTextil: '100% Seda & Lana',
-        estatusMembresia: 'Nivel Platino',
       ),
     );
   }
@@ -121,8 +118,6 @@ void main() {
     expect(find.text('VISITAS'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('BOUTIQUES'), findsOneWidget);
-    expect(find.text('100%'), findsOneWidget);
-    expect(find.text('SEDA & LANA'), findsOneWidget);
 
     // 4. Tarjetas gemelas Wishlist y Reservas (CU13/CU14)
     expect(find.text('WISHLIST'), findsOneWidget);
@@ -137,9 +132,10 @@ void main() {
     expect(find.text('Sin compras registradas'), findsOneWidget);
     expect(find.text('REF: MAD-77894'), findsNothing);
     expect(find.text('Preferencias y Configuración'), findsOneWidget);
-    expect(find.text('Direcciones de entrega'), findsOneWidget);
-    expect(find.text('Métodos de pago'), findsOneWidget);
-    expect(find.text('Personal Shopper Asignado'), findsOneWidget);
+    // Opciones sin datos reales detrás (dirección, tarjeta, personal shopper): ya no existen.
+    expect(find.text('Direcciones de entrega'), findsNothing);
+    expect(find.text('Métodos de pago'), findsNothing);
+    expect(find.text('Personal Shopper Asignado'), findsNothing);
 
     // 6. Botón de cierre y BottomNavigationBar
     expect(find.text('CERRAR SESIÓN'), findsOneWidget);
@@ -240,4 +236,35 @@ void main() {
 
     expect(cerrado, true);
   });
+
+  testWidgets('sin datos inventados: ni dirección, tarjeta, personal shopper ni «Seda & Lana»', (tester) async {
+    final bloc = PerfilBloc(repositorio: MockPerfilRepositorioPruebas());
+    final reservasBloc = MisReservasBloc(api: MockReservasApiVacio(), token: 'token_prueba');
+    await tester.pumpWidget(MaterialApp(
+      home: PantallaPerfil(bloc: bloc, misReservasBloc: reservasBloc, habilitarImagenesRed: false),
+    ));
+    await tester.pumpAndSettle();
+
+    for (final inventado in ['Castellana', '9214', 'Lucía', 'SEDA & LANA', 'Nivel Platino']) {
+      expect(find.textContaining(inventado), findsNothing, reason: inventado);
+    }
+  });
+
+  testWidgets('mientras el perfil no llega muestra cargando, nunca un perfil de demostración', (tester) async {
+    final bloc = PerfilBloc(repositorio: _PerfilQueNoLlega());
+    final reservasBloc = MisReservasBloc(api: MockReservasApiVacio(), token: 'token_prueba');
+    await tester.pumpWidget(MaterialApp(
+      home: PantallaPerfil(bloc: bloc, misReservasBloc: reservasBloc, habilitarImagenesRed: false),
+    ));
+    await tester.pump();
+
+    expect(find.byKey(const Key('perfil-cargando')), findsOneWidget);
+    expect(find.textContaining('Ana Valenzuela'), findsNothing);
+  });
+}
+
+/// Repositorio cuyo perfil nunca termina de cargar (para ver el estado intermedio).
+class _PerfilQueNoLlega extends MockPerfilRepositorioPruebas {
+  @override
+  Future<PerfilClienteDto> obtenerPerfil(String token) => Completer<PerfilClienteDto>().future;
 }

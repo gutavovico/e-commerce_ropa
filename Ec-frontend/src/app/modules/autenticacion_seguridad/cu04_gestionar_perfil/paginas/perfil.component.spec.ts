@@ -29,8 +29,6 @@ describe('PerfilComponent (CU04 + CU17)', () => {
     resumen_atelier: {
       visitas_registradas: 32,
       boutiques_visitadas: 4,
-      preferencia_textil: '100% Seda & Lana',
-      estatus_membresia: 'Nivel Platino',
     },
   };
 
@@ -154,6 +152,17 @@ describe('PerfilComponent (CU04 + CU17)', () => {
     const comp = fixture.componentInstance;
     comp.abrirModal();
     expect(comp['formularioPerfil'].value.talla_preferida).toBe('');
+  });
+
+  it('sin datos inventados: métricas reales y sin dirección, tarjeta ni personal shopper fijos', () => {
+    const fixture = TestBed.createComponent(PerfilComponent);
+    fixture.detectChanges();
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    for (const inventado of ['Castellana', '9214', 'Lucía', 'Nivel Platino', 'Seda & Lana', 'Madrid, París']) {
+      expect(texto).not.toContain(inventado);
+    }
+    const resumen = (fixture.nativeElement as HTMLElement).querySelector('#resumen-atelier');
+    expect(resumen?.textContent).toContain('Visitas registradas');
   });
 
   it('CU-I02: muestra la sección «Mis medidas»', () => {

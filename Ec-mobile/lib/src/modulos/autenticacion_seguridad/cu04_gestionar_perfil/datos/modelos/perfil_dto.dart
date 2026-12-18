@@ -4,33 +4,25 @@ library;
 
 import '../../../../../core/url_recurso.dart';
 
+/// Métricas reales del cliente en la tienda (calculadas en el backend): reservas atendidas y boutiques
+/// distintas donde compró o fue atendido. Sin valores inventados: si faltan, cero.
 class ResumenAtelierDto {
   final int visitasRegistradas;
   final int boutiquesVisitadas;
-  final String preferenciaTextil;
-  final String estatusMembresia;
 
-  const ResumenAtelierDto({
-    required this.visitasRegistradas,
-    required this.boutiquesVisitadas,
-    required this.preferenciaTextil,
-    required this.estatusMembresia,
-  });
+  const ResumenAtelierDto({this.visitasRegistradas = 0, this.boutiquesVisitadas = 0});
 
   factory ResumenAtelierDto.fromJson(Map<String, dynamic> json) {
+    int n(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
     return ResumenAtelierDto(
-      visitasRegistradas: json['visitas_registradas'] as int? ?? 32,
-      boutiquesVisitadas: json['boutiques_visitadas'] as int? ?? 4,
-      preferenciaTextil: json['preferencia_textil'] as String? ?? '100% Seda & Lana',
-      estatusMembresia: json['estatus_membresia'] as String? ?? 'Nivel Platino',
+      visitasRegistradas: n(json['visitas_registradas']),
+      boutiquesVisitadas: n(json['boutiques_visitadas']),
     );
   }
 
   Map<String, dynamic> toJson() => {
     'visitas_registradas': visitasRegistradas,
     'boutiques_visitadas': boutiquesVisitadas,
-    'preferencia_textil': preferenciaTextil,
-    'estatus_membresia': estatusMembresia,
   };
 }
 
@@ -90,12 +82,7 @@ class PerfilClienteDto {
       aceptaMarketing: json['acepta_marketing'] as bool? ?? true,
       resumenAtelier: json['resumen_atelier'] != null
           ? ResumenAtelierDto.fromJson(json['resumen_atelier'] as Map<String, dynamic>)
-          : const ResumenAtelierDto(
-              visitasRegistradas: 32,
-              boutiquesVisitadas: 4,
-              preferenciaTextil: '100% Seda & Lana',
-              estatusMembresia: 'Nivel Platino',
-            ),
+          : const ResumenAtelierDto(),
     );
   }
 

@@ -10,6 +10,9 @@ class ApiConfig {
   /// Permite sobreescribir la URL base mediante `--dart-define=API_URL=http://...`
   static const String _envApiUrl = String.fromEnvironment('API_URL', defaultValue: '');
 
+  /// URL con la que se compiló el APK (`--dart-define=API_URL`), o vacía en el de producción.
+  static String get urlCompilada => _envApiUrl;
+
   /// Clave publicable de Stripe (`pk_test_...`/`pk_live_...`), vía
   /// `--dart-define=STRIPE_PUBLISHABLE_KEY=pk_test_...`. No es secreta —Stripe la diseña para
   /// vivir en el cliente—, por eso vive aquí y no en el backend, que solo conoce

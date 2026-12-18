@@ -112,5 +112,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('URL Base del Backend'), findsOneWidget);
     });
+
+    testWidgets('sin URL de compilación (como el APK de producción) no hay botón de IP fija', (tester) async {
+      final bloc = LoginBloc(repositorio: MockLoginRepositorio());
+      await tester.pumpWidget(crearAppDePrueba(bloc));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('login_server_settings_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('chip_url_compilada')), findsNothing);
+      expect(find.textContaining('10.13.137.254'), findsNothing);
+      expect(find.text('Nube (Render - Autonomo)'), findsOneWidget);
+      expect(find.text('Emulador Android (10.0.2.2)'), findsOneWidget);
+    });
   });
 }
