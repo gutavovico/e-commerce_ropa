@@ -3,29 +3,25 @@ import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu04_gestionar_per
 
 void main() {
   group('ResumenAtelierDto Tests', () {
-    test('deserializa correctamente desde JSON', () {
-      final json = {
-        'visitas_registradas': 32,
-        'boutiques_visitadas': 4,
-        'preferencia_textil': '100% Seda & Lana',
-        'estatus_membresia': 'Nivel Platino',
-      };
-
-      final dto = ResumenAtelierDto.fromJson(json);
-
-      expect(dto.visitasRegistradas, 32);
-      expect(dto.boutiquesVisitadas, 4);
-      expect(dto.preferenciaTextil, '100% Seda & Lana');
-      expect(dto.estatusMembresia, 'Nivel Platino');
+    test('deserializa las métricas reales del backend', () {
+      final dto = ResumenAtelierDto.fromJson(const {'visitas_registradas': 3, 'boutiques_visitadas': 2});
+      expect(dto.visitasRegistradas, 3);
+      expect(dto.boutiquesVisitadas, 2);
     });
 
-    test('aplica valores por defecto ante campos nulos', () {
+    test('sin datos no inventa nada: ceros', () {
       final dto = ResumenAtelierDto.fromJson(const {});
+      expect(dto.visitasRegistradas, 0);
+      expect(dto.boutiquesVisitadas, 0);
+    });
 
-      expect(dto.visitasRegistradas, 32);
-      expect(dto.boutiquesVisitadas, 4);
-      expect(dto.preferenciaTextil, '100% Seda & Lana');
-      expect(dto.estatusMembresia, 'Nivel Platino');
+    test('un perfil sin resumen tampoco inventa métricas', () {
+      final dto = PerfilClienteDto.fromJson(const {
+        'id_usuario': 7, 'numero_socio': '#0007', 'email': 'a@b.com', 'rol': 'cliente',
+        'fecha_registro': '2026-01-01', 'miembro_desde': 'Enero 2026', 'nombres': 'A', 'apellidos': 'B',
+      });
+      expect(dto.resumenAtelier.visitasRegistradas, 0);
+      expect(dto.resumenAtelier.boutiquesVisitadas, 0);
     });
   });
 
@@ -47,8 +43,6 @@ void main() {
         'resumen_atelier': {
           'visitas_registradas': 32,
           'boutiques_visitadas': 4,
-          'preferencia_textil': '100% Seda & Lana',
-          'estatus_membresia': 'Nivel Platino',
         },
       };
 

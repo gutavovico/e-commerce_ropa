@@ -7,12 +7,15 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class ResumenAtelierOut(BaseModel):
-    """Métricas y resumen de alta costura para el panel Mi Cuenta."""
+    """Métricas reales del cliente en la tienda del portal (calculadas, nunca inventadas).
 
-    visitas_registradas: int = Field(default=32, description="Visitas privadas registradas en ateliers")
-    boutiques_visitadas: int = Field(default=4, description="Número de boutiques exclusivas frecuentadas")
-    preferencia_textil: str = Field(default="100% Seda & Lana", description="Preferencia de fibras textiles puras")
-    estatus_membresia: str = Field(default="Nivel Platino", description="Nivel de membresía de alta costura")
+    Antes llevaba valores por defecto ficticios (32 visitas, 4 boutiques, «100% Seda & Lana», «Nivel
+    Platino») que veían todas las clientas. «Preferencia textil» y «nivel de membresía» se quitaron: no hay
+    datos de los que calcularlas.
+    """
+
+    visitas_registradas: int = Field(default=0, description="Reservas atendidas en boutique")
+    boutiques_visitadas: int = Field(default=0, description="Sucursales distintas con una reserva atendida o una compra pagada")
 
 
 class PerfilClienteOut(BaseModel):

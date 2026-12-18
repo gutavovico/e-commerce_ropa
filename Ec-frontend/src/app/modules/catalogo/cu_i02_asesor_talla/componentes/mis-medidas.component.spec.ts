@@ -11,7 +11,7 @@ const PERFIL = {
   id_usuario: 7, numero_socio: '#0007', email: 'madame.perfil@fashionstore.com', rol: 'cliente',
   fecha_registro: '2026-01-01T00:00:00Z', miembro_desde: 'Enero 2026', nombres: 'Madame', apellidos: 'Perfil',
   acepta_marketing: true, altura_cm: null, busto_cm: 90, cintura_cm: 70, cadera_cm: 96,
-  resumen_atelier: { visitas_registradas: 0, boutiques_visitadas: 0, preferencia_textil: '', estatus_membresia: '' },
+  resumen_atelier: { visitas_registradas: 0, boutiques_visitadas: 0 },
 } as PerfilCliente;
 
 describe('MisMedidasComponent (CU-I02, AC-6)', () => {

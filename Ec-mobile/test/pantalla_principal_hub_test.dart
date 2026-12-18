@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ec_mobile/src/navegacion/pantalla_principal_hub.dart';
+import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu04_gestionar_perfil/presentacion/pantallas/pantalla_perfil.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu05_consultar_catalogo/presentacion/pantallas/pantalla_catalogo.dart';
 
 void main() {
@@ -65,7 +66,8 @@ void main() {
       await tester.pumpAndSettle();
       final stackPerfil = tester.widget<IndexedStack>(indexedStackFinder);
       expect(stackPerfil.index, 3);
-      expect(find.text('Mi Cuenta'), findsOneWidget);
+      // Sin backend el perfil no carga: se comprueba la pantalla, no datos (antes salía un perfil inventado).
+      expect(find.byType(PantallaPerfil), findsOneWidget);
 
       // Retorno a INICIO (índice 0) desde Perfil
       await tester.tap(find.text('Inicio'));

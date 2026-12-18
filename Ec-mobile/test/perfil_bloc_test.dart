@@ -86,8 +86,6 @@ void main() {
     resumenAtelier: ResumenAtelierDto(
       visitasRegistradas: 32,
       boutiquesVisitadas: 4,
-      preferenciaTextil: '100% Seda & Lana',
-      estatusMembresia: 'Nivel Platino',
     ),
   );
 

@@ -28,11 +28,11 @@ from modules.autenticacion_seguridad.modelos import ClienteORM, UsuarioORM
 
 def test_esquema_resumen_atelier_defaults():
     """Valida los valores por defecto del resumen atelier de alta costura."""
+    # Sin datos inventados: los valores por defecto son ceros y no hay textil ni membresía ficticios.
     resumen = ResumenAtelierOut()
-    assert resumen.visitas_registradas == 32
-    assert resumen.boutiques_visitadas == 4
-    assert resumen.preferencia_textil == "100% Seda & Lana"
-    assert resumen.estatus_membresia == "Nivel Platino"
+    assert resumen.visitas_registradas == 0
+    assert resumen.boutiques_visitadas == 0
+    assert set(ResumenAtelierOut.model_fields) == {"visitas_registradas", "boutiques_visitadas"}
 
 
 def test_esquema_perfil_cliente_out_valido():
@@ -57,7 +57,7 @@ def test_esquema_perfil_cliente_out_valido():
     assert perfil.numero_socio == "#8402"
     assert perfil.email == "madame.dubois@fashionstore.com"
     assert perfil.talla_preferida == "M"
-    assert perfil.resumen_atelier.visitas_registradas == 32
+    assert perfil.resumen_atelier.visitas_registradas == 0  # sin datos inventados
 
 
 def test_esquema_perfil_cliente_update_in_valido():
@@ -277,7 +277,7 @@ def test_endpoint_get_perfil_200_ok():
             assert datos["talla_preferida"] == "M"
             assert datos["miembro_desde"] == "Octubre 2021"
             assert "resumen_atelier" in datos
-            assert datos["resumen_atelier"]["visitas_registradas"] == 32
+            assert set(datos["resumen_atelier"]) == {"visitas_registradas", "boutiques_visitadas"}
     finally:
         app.dependency_overrides.clear()
 

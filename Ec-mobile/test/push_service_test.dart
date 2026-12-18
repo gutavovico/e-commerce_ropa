@@ -3,10 +3,13 @@ import 'package:ec_mobile/src/core/sin_conexion/sin_conexion_api.dart';
 import 'package:ec_mobile/src/modulos/reservas/cu13_consultar_cancelar_reservas/presentacion/pantallas/pantalla_mis_reservas.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu19_asistente_chatbot/presentacion/pantallas/pantalla_asistente_estilo.dart';
 import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu04_gestionar_perfil/presentacion/pantallas/pantalla_perfil.dart';
+import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu04_gestionar_perfil/presentacion/bloc/perfil_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import 'pantalla_perfil_test.dart' show MockPerfilRepositorioPruebas;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -202,8 +205,10 @@ void main() {
       );
 
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
           home: PantallaPerfil(
+            // Con un perfil cargado: sin él la pantalla muestra «cargando», no las opciones.
+            bloc: PerfilBloc(repositorio: MockPerfilRepositorioPruebas()),
             token: 'token_jwt_prueba',
             habilitarImagenesRed: false,
             mostrarBottomNav: false,

@@ -3,11 +3,10 @@
  * Mapeo estricto 1:1 con los esquemas Pydantic del backend de FastAPI.
  */
 
+/** Métricas reales del cliente en la tienda del portal (calculadas en el backend). */
 export interface ResumenAtelier {
   visitas_registradas: number;
   boutiques_visitadas: number;
-  preferencia_textil: string;
-  estatus_membresia: string;
 }
 
 export interface PerfilCliente {

@@ -53,27 +53,8 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
   late final MisReservasBloc _reservasBloc;
   int _tabSeleccionado = 3; // Pestaña 'PERFIL' activa por defecto
 
-  // Datos mock iniciales en caso de carga o demo sin conexión directa
-  PerfilClienteDto _perfilMock = const PerfilClienteDto(
-    idUsuario: 8402,
-    numeroSocio: '#8402',
-    email: 'ana.valenzuela@studio.es',
-    rol: 'cliente',
-    fechaRegistro: '2021-10-15',
-    miembroDesde: 'Octubre 2021',
-    nombres: 'Ana',
-    apellidos: 'Valenzuela',
-    telefono: '+34 612 884 901',
-    tallaPreferida: '38',
-    genero: 'femenino',
-    aceptaMarketing: true,
-    resumenAtelier: ResumenAtelierDto(
-      visitasRegistradas: 32,
-      boutiquesVisitadas: 4,
-      preferenciaTextil: '100% Seda & Lana',
-      estatusMembresia: 'Nivel Platino',
-    ),
-  );
+  // Perfil real del backend; null mientras carga o si falló (nunca un perfil de demostración).
+  PerfilClienteDto? _perfilMock;
 
   @override
   void initState() {
@@ -344,15 +325,17 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
   }
 
   void _abrirModalEdicion() {
-    final nombresController = TextEditingController(text: _perfilMock.nombres);
-    final apellidosController = TextEditingController(text: _perfilMock.apellidos);
-    final telefonoController = TextEditingController(text: _perfilMock.telefono ?? '');
+    final perfilActual = _perfilMock;
+    if (perfilActual == null) return;
+    final nombresController = TextEditingController(text: perfilActual.nombres);
+    final apellidosController = TextEditingController(text: perfilActual.apellidos);
+    final telefonoController = TextEditingController(text: perfilActual.telefono ?? '');
     // Sin talla preferida el selector queda vacío: un «38» por defecto se guardaba como dato inventado
     // (y el asesor de talla, CU-I02, lo usaría). Una talla fuera de la lista tampoco se preselecciona.
     const tallasEditables = ['XS', 'S', 'M', 'L', 'XL', '36', '38', '40', '42'];
     String? tallaSeleccionada =
-        tallasEditables.contains(_perfilMock.tallaPreferida) ? _perfilMock.tallaPreferida : null;
-    bool aceptaMarketing = _perfilMock.aceptaMarketing;
+        tallasEditables.contains(perfilActual.tallaPreferida) ? perfilActual.tallaPreferida : null;
+    bool aceptaMarketing = perfilActual.aceptaMarketing;
 
     showModalBottomSheet(
       context: context,
@@ -584,7 +567,9 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: perfil == null
+          ? _construirSinPerfil()
+          : SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -803,19 +788,6 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                               ),
                               const SizedBox(height: 2),
                               const Text('BOUTIQUES', style: TextStyle(fontSize: 9, color: Colors.grey, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        ),
-                        Container(height: 24, width: 1, color: Colors.grey.shade300),
-                        const Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                '100%',
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                              ),
-                              SizedBox(height: 2),
-                              Text('SEDA & LANA', style: TextStyle(fontSize: 9, color: Colors.grey, fontWeight: FontWeight.w600)),
                             ],
                           ),
                         ),
@@ -1167,21 +1139,6 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                   MaterialPageRoute(builder: (_) => PantallaMisMedidas(token: widget.token)),
                 );
               },
-            ),
-            _construirOpcionConfiguracion(
-              icono: Icons.location_on_outlined,
-              titulo: 'Direcciones de entrega',
-              subtitulo: 'Paseo de la Castellana 112, Madrid',
-            ),
-            _construirOpcionConfiguracion(
-              icono: Icons.credit_card_outlined,
-              titulo: 'Métodos de pago',
-              subtitulo: 'Mastercard Privée •••• 9214',
-            ),
-            _construirOpcionConfiguracion(
-              icono: Icons.support_agent_outlined,
-              titulo: 'Personal Shopper Asignado',
-              subtitulo: 'Lucía M. · Boutique Serrano',
             ),
             _construirOpcionConfiguracion(
               icono: Icons.insights_outlined,
@@ -1620,6 +1577,30 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
         );
       },
     );
+  }
+
+  /// Mientras el perfil no ha llegado: cargando, o el error con reintento. Nunca datos de demostración.
+  Widget _construirSinPerfil() {
+    final estado = _bloc.estado;
+    if (estado is PerfilError) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(estado.mensaje, key: const Key('perfil-error'), textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => _bloc.cargarPerfil(widget.token),
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return const Center(child: CircularProgressIndicator(key: Key('perfil-cargando')));
   }
 
   Widget _construirOpcionConfiguracion({
