@@ -25,11 +25,12 @@ import { ModalVestidorArComponent } from '../../cu10_vestidor_virtual/componente
 import { CatalogoService } from '../../servicios/catalogo.service';
 import { CarritoService } from '../../../compras_pagos/cu11_gestionar_carrito/servicios/carrito.service';
 import { ImportePipe } from '../../../../core/tenant/moneda';
+import { AsesorTallaComponent } from '../../cu_i02_asesor_talla/componentes/asesor-talla.component';
 
 @Component({
   selector: 'app-producto-detalle',
   standalone: true,
-  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink, ModalReservaBoutiqueComponent, ModalVestidorArComponent],
+  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink, ModalReservaBoutiqueComponent, ModalVestidorArComponent, AsesorTallaComponent],
   templateUrl: './producto-detalle.component.html',
   styleUrls: ['./producto-detalle.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +59,9 @@ export class ProductoDetalleComponent implements OnInit {
   protected readonly disponibilidad = signal<DisponibilidadSucursales | null>(null);
   protected readonly modalReservaAbierto = signal<boolean>(false);
   protected readonly modalARAbierto = signal<boolean>(false);
+  // CU-I02 · guía de tallas de la categoría (la carga el asesor)
+  protected readonly guiaTallasAbierta = signal<boolean>(false);
+  protected readonly hayGuiaTallas = signal<boolean>(false);
 
   protected readonly esFavorito = signal<boolean>(false);
   protected readonly totalGuardados = signal<number>(142);

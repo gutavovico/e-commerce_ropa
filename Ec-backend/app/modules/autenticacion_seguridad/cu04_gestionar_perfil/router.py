@@ -70,3 +70,15 @@ def actualizar_perfil(
 ) -> PerfilClienteOut:
     """Aplica y persiste cambios en los datos personales y preferencias del cliente."""
     return ServicioPerfilCliente.actualizar_perfil(db, usuario, datos)
+
+
+@router.delete(
+    "/medidas",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Borrar las medidas del cliente (CU-I02)",
+)
+def borrar_medidas(
+    usuario: UsuarioORM = Depends(require_roles(["cliente"])),
+    db: Session = Depends(get_db),
+) -> None:
+    ServicioPerfilCliente.borrar_medidas(db, usuario)

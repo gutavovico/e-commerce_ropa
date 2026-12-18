@@ -148,6 +148,20 @@ describe('PerfilComponent (CU04 + CU17)', () => {
     expect(mockPerfilService.cerrarModalEdicion).toHaveBeenCalled();
   });
 
+  it('CU-I02: sin talla preferida el formulario queda vacío, no con un «38» inventado', () => {
+    mockPerfilService.perfil.set({ ...mockPerfilService.perfil(), talla_preferida: null });
+    const fixture = TestBed.createComponent(PerfilComponent);
+    const comp = fixture.componentInstance;
+    comp.abrirModal();
+    expect(comp['formularioPerfil'].value.talla_preferida).toBe('');
+  });
+
+  it('CU-I02: muestra la sección «Mis medidas»', () => {
+    const fixture = TestBed.createComponent(PerfilComponent);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('#mis-medidas')).not.toBeNull();
+  });
+
   it('debe llamar a cerrarSesion y redirigir a /login', () => {
     const fixture = TestBed.createComponent(PerfilComponent);
     const comp = fixture.componentInstance;

@@ -1513,3 +1513,65 @@ def test_cu_i01_solo_devuelve_prendas_de_la_empresa_del_portal(mundo, busqueda_v
               {"p": d["producto"]})
     _contexto(c)
     assert _buscar_por_foto(mundo, "pruebas-b").json()["resultados"] == []
+
+
+# --------------------------------------------------------------------------------- CU-I02 asesor de talla
+
+def _sesion_empresa(mundo, id_tenant):
+    sesion = Session(bind=mundo["conexion"], join_transaction_mode="create_savepoint")
+    sesion.info.update({"id_tenant": id_tenant, "id_usuario": None, "modo_plataforma": False})
+    return sesion
+
+
+def test_cu_i02_historial_cambios_y_guia_no_cruzan_empresas(mundo):
+    """AC-13: la venta, el cambio de talla y la guía de B solo cuentan en B; las medidas valen en todas."""
+    from modules.catalogo.cu_i02_asesor_talla.repositorio import AsesorTallaRepositorio as Repo
+
+    d = _catalogo_b(mundo, unidades=3)
+    v = _venta_pagada_b(mundo, d)               # el cliente compró la talla mínima (XS) en B
+    c, t = mundo["conexion"], mundo["id_b"]
+    _contexto(c, plataforma=True)
+    q = lambda sql, **p: c.execute(text(sql), p).scalar()
+    talla_s = q("SELECT id_talla FROM fashionstore.tallas WHERE codigo = 'S'")
+    var_s = q("INSERT INTO fashionstore.variantes_producto (id_tenant, id_producto, id_talla, id_color, sku) VALUES "
+              "(:t, :p, :ts, (SELECT min(id_color) FROM fashionstore.colores), 'TALLA-B-S') RETURNING id_variante",
+              t=t, p=d["producto"], ts=talla_s)
+    # Cambio de talla en B: devuelve la XS comprada y se lleva la S de la misma prenda
+    cajero = q("SELECT id_usuario FROM fashionstore.usuarios WHERE email = 'cajero.cambio@empresa-b.com'")
+    cambio = q("INSERT INTO fashionstore.cambios_prenda (id_tenant, numero_comprobante, id_venta, id_sucursal, id_usuario, "
+               "valor_devuelto, valor_nuevo, diferencia) VALUES (:t, 'CAM-B-0001', :v, :s, :u, 100, 100, 0) "
+               "RETURNING id_cambio", t=t, v=v["venta"], s=d["s1"], u=cajero)
+    q("INSERT INTO fashionstore.cambio_prenda_detalle (id_tenant, id_cambio, tipo, id_venta_detalle, id_variante, cantidad, "
+      "precio_unitario, subtotal) VALUES (:t, :c, 'devuelta', :l, :var, 1, 100, 100) RETURNING id_cambio_detalle",
+      t=t, c=cambio, l=v["linea"], var=d["variante"])
+    q("INSERT INTO fashionstore.cambio_prenda_detalle (id_tenant, id_cambio, tipo, id_variante, cantidad, precio_unitario, "
+      "subtotal) VALUES (:t, :c, 'nueva', :var, 1, 100, 100) RETURNING id_cambio_detalle", t=t, c=cambio, var=var_s)
+    categoria_b = q("SELECT id_categoria FROM fashionstore.productos WHERE id_producto = :p", p=d["producto"])
+    _contexto(c)
+
+    # 1. En B, la recomendación sale del historial: la S que recibió en el cambio (la XS devuelta no cuenta)
+    r = mundo["cliente"].get(f"/api/v1/asesor-talla/productos/{d['producto']}", headers=d["auth"])
+    assert r.status_code == 200, r.text
+    assert r.json()["recomendacion"]["codigo"] == "S"
+    assert "no cambiaste" in r.json()["recomendacion"]["motivos"][0]
+
+    # 2. Guía en B y medidas del cliente: ahora manda la guía
+    _contexto(c, plataforma=True)
+    c.execute(text("INSERT INTO fashionstore.guia_tallas (id_tenant, id_categoria, id_talla, busto_min, busto_max) VALUES "
+                   "(:t, :cat, :ts, 88, 95)"), {"t": t, "cat": categoria_b, "ts": talla_s})
+    c.execute(text("UPDATE fashionstore.clientes SET busto_cm = 90 WHERE id_cliente = :c"), {"c": d["cliente"]})
+    _contexto(c)
+    r = mundo["cliente"].get(f"/api/v1/asesor-talla/productos/{d['producto']}", headers=d["auth"]).json()
+    assert r["recomendacion"]["codigo"] == "S" and "medidas" in r["recomendacion"]["motivos"][0]
+    assert r["guia"]["id_categoria"] == categoria_b
+
+    # 3. Desde FASHION STORE no se ven la guía, la venta ni el cambio de B; las medidas sí (son del cliente)
+    fs = _sesion_empresa(mundo, 1)
+    assert Repo.filas_guia(fs, categoria_b) == []
+    assert Repo.compras_conservadas(fs, d["cliente"], categoria_b) == []
+    assert all(id_producto != d["producto"] for id_producto, _, _ in Repo.cambios_de_talla(fs))
+    assert Repo.datos_cliente(fs, d["cliente"])[0]["busto"] == 90
+
+    # 4. Y en B el informe de calce sí recoge el cambio
+    b = _sesion_empresa(mundo, t)
+    assert [p for p, _, _ in Repo.cambios_de_talla(b)] == [d["producto"]]

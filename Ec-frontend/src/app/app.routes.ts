@@ -247,6 +247,15 @@ export const routes: Routes = [
       ).then((m) => m.IndiceVisualAdminComponent),
     title: 'FASHION STORE | Búsqueda visual por foto (CU-I01)',
   },
+  {
+    path: 'admin/asesor-talla',
+    canActivate: [authGuard, roleGuard(['administrador', 'admin'])],
+    loadComponent: () =>
+      import(
+        './modules/catalogo/cu_i02_asesor_talla/paginas/asesor-talla-admin.component'
+      ).then((m) => m.AsesorTallaAdminComponent),
+    title: 'FASHION STORE | Asesor de talla (CU-I02)',
+  },
 
   // =========================================================================
   // 5. RUTAS ANTIGUAS DEL CLIENTE → DIRECTORIO (P2-CU02, decisión A14)

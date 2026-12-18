@@ -10,6 +10,9 @@ from modules.autenticacion_seguridad.cu04_gestionar_perfil.esquemas import (
     ResumenAtelierOut,
 )
 from modules.autenticacion_seguridad.modelos import ClienteORM, UsuarioORM
+from modules.seguridad.cu30_bitacora.servicio import ServicioBitacoraAuditoria
+
+MEDIDAS_CLIENTE = ("altura_cm", "busto_cm", "cintura_cm", "cadera_cm")  # CU-I02
 
 _MESES_ES = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -68,6 +71,10 @@ class ServicioPerfilCliente:
             talla_preferida=cliente.talla_preferida,
             ciudad_preferida=cliente.ciudad_preferida,
             acepta_marketing=cliente.acepta_marketing,
+            altura_cm=cliente.altura_cm,
+            busto_cm=cliente.busto_cm,
+            cintura_cm=cliente.cintura_cm,
+            cadera_cm=cliente.cadera_cm,
             resumen_atelier=ResumenAtelierOut(),
         )
 
@@ -107,6 +114,19 @@ class ServicioPerfilCliente:
             cliente.ciudad_preferida = datos.ciudad_preferida
         if datos.acepta_marketing is not None:
             cliente.acepta_marketing = datos.acepta_marketing
+        medidas_cambiadas = False
+        for medida in MEDIDAS_CLIENTE:  # CU-I02 (AC-6)
+            valor = getattr(datos, medida)
+            if valor is not None:
+                setattr(cliente, medida, valor)
+                medidas_cambiadas = True
+        if medidas_cambiadas:  # AC-12: sin los valores
+            ServicioBitacoraAuditoria.registrar_evento_seguro(
+                id_usuario=usuario.id_usuario,
+                accion="MEDIDAS_ACTUALIZADAS",
+                tabla_modulo="autenticacion_seguridad.perfil",
+                db=db,
+            )
 
         db.add(usuario)
         if cliente is not None:
@@ -117,3 +137,19 @@ class ServicioPerfilCliente:
             db.refresh(usuario.cliente)
 
         return cls.obtener_perfil(db, usuario)
+
+    @classmethod
+    def borrar_medidas(cls, db: Session, usuario: UsuarioORM) -> None:
+        """CU-I02 (AC-6): el cliente borra sus medidas."""
+        cliente = usuario.cliente
+        if cliente is not None:
+            for medida in MEDIDAS_CLIENTE:
+                setattr(cliente, medida, None)
+            db.add(cliente)
+        ServicioBitacoraAuditoria.registrar_evento_seguro(
+            id_usuario=usuario.id_usuario,
+            accion="MEDIDAS_BORRADAS",
+            tabla_modulo="autenticacion_seguridad.perfil",
+            db=db,
+        )
+        db.commit()

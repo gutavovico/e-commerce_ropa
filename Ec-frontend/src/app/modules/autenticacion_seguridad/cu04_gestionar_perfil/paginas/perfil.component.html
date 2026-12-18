@@ -517,11 +517,16 @@
                   Preferencias y Tallas
                 </p>
                 <p class="text-[11px] text-neutral-400">
-                  Talla {{ perfil()?.talla_preferida || '38' }} / Patrón Sastrería
+                  {{ perfil()?.talla_preferida ? 'Talla ' + perfil()?.talla_preferida : 'Sin talla preferida' }} / Patrón Sastrería
                 </p>
               </div>
             </div>
             <span class="text-neutral-400 text-sm group-hover:text-black group-hover:translate-x-0.5 transition">›</span>
+          </div>
+
+          <!-- CU-I02 · Mis medidas para el asesor de talla -->
+          <div class="mt-4">
+            <app-mis-medidas />
           </div>
 
           <!-- Tarjeta Dorada de Cita Privada Haute Couture -->
@@ -671,6 +676,7 @@
               formControlName="talla_preferida"
               class="w-full px-4 py-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:outline-none focus:border-black transition"
             >
+              <option value="">Sin talla preferida</option>
               @for (talla of tallasDisponibles; track talla) {
                 <option [value]="talla">Talla {{ talla }}</option>
               }

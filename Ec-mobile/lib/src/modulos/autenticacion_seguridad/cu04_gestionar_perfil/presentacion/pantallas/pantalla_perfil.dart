@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i02_asesor_talla/presentacion/pantallas/pantalla_mis_medidas.dart';
 import '../../datos/modelos/perfil_dto.dart';
 import '../bloc/perfil_bloc.dart';
 import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu02_iniciar_sesion/dominio/repositorios/login_repositorio.dart';
@@ -346,7 +347,11 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
     final nombresController = TextEditingController(text: _perfilMock.nombres);
     final apellidosController = TextEditingController(text: _perfilMock.apellidos);
     final telefonoController = TextEditingController(text: _perfilMock.telefono ?? '');
-    String tallaSeleccionada = _perfilMock.tallaPreferida ?? '38';
+    // Sin talla preferida el selector queda vacío: un «38» por defecto se guardaba como dato inventado
+    // (y el asesor de talla, CU-I02, lo usaría). Una talla fuera de la lista tampoco se preselecciona.
+    const tallasEditables = ['XS', 'S', 'M', 'L', 'XL', '36', '38', '40', '42'];
+    String? tallaSeleccionada =
+        tallasEditables.contains(_perfilMock.tallaPreferida) ? _perfilMock.tallaPreferida : null;
     bool aceptaMarketing = _perfilMock.aceptaMarketing;
 
     showModalBottomSheet(
@@ -431,6 +436,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                     // Talla preferida
                     DropdownButtonFormField<String>(
                       initialValue: tallaSeleccionada,
+                      hint: const Text('Sin talla preferida'),
                       decoration: InputDecoration(
                         labelText: 'Talla de Alta Costura',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -1151,6 +1157,17 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
             const SizedBox(height: 10),
 
             _construirTarjetaNotificaciones(),
+            // CU-I02 · Mis medidas para el asesor de talla
+            _construirOpcionConfiguracion(
+              icono: Icons.straighten,
+              titulo: 'Mis medidas',
+              subtitulo: 'Para recomendarte tu talla en cada prenda',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => PantallaMisMedidas(token: widget.token)),
+                );
+              },
+            ),
             _construirOpcionConfiguracion(
               icono: Icons.location_on_outlined,
               titulo: 'Direcciones de entrega',

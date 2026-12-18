@@ -278,11 +278,28 @@
               <span class="font-mono tracking-wider font-semibold text-stone-800 uppercase">
                 TALLA (FR / ES)
               </span>
-              <span class="text-[11px] text-stone-500 underline underline-offset-4 cursor-pointer flex items-center gap-1">
-                <span>📏</span>
-                <span>GUÍA DE MEDIDAS & ASESORÍA DE FITTING EN VIVO</span>
-              </span>
+              @if (hayGuiaTallas()) {
+                <button
+                  type="button"
+                  id="btn-guia-tallas"
+                  (click)="guiaTallasAbierta.set(true)"
+                  class="text-[11px] text-stone-500 underline underline-offset-4 cursor-pointer flex items-center gap-1 hover:text-black"
+                >
+                  <span>📏</span>
+                  <span>GUÍA DE TALLAS</span>
+                </button>
+              }
             </div>
+
+            <!-- CU-I02 · Asesor de talla: recomendación y guía de la categoría -->
+            @if (producto(); as prod) {
+              <app-asesor-talla
+                [idProducto]="prod.id_producto"
+                [(guiaAbierta)]="guiaTallasAbierta"
+                (hayGuia)="hayGuiaTallas.set($event)"
+                (elegirTalla)="seleccionarTalla($event)"
+              />
+            }
 
             <div class="grid grid-cols-5 gap-2.5">
               @for (tal of tallasDisponiblesParaColor(); track tal.id_talla) {
@@ -484,7 +501,9 @@
         <ul class="space-y-2 text-stone-500">
           <li><a href="javascript:void(0)" class="hover:text-stone-900">Atelier Concierge Personal</a></li>
           <li><a href="javascript:void(0)" class="hover:text-stone-900">Reserva de Citas & Private Fitting</a></li>
-          <li><a href="javascript:void(0)" class="hover:text-stone-900">Guía de Tallas & Medidas Artesanales</a></li>
+          @if (hayGuiaTallas()) {
+            <li><button type="button" (click)="guiaTallasAbierta.set(true)" class="hover:text-stone-900">Guía de Tallas & Medidas</button></li>
+          }
           <li><a href="javascript:void(0)" class="hover:text-stone-900">Envíos Exclusivos y Reformas de Cortesía</a></li>
           <li><a href="javascript:void(0)" class="hover:text-stone-900">Cuidado y Conservación Textil</a></li>
         </ul>

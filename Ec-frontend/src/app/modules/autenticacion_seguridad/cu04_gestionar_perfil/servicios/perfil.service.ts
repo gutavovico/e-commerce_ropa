@@ -140,6 +140,18 @@ export class PerfilService {
       );
   }
 
+  /** CU-I02 (AC-6): borra las medidas del cliente y las quita del perfil en memoria. */
+  borrarMedidas(): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/medidas`, { headers: this.obtenerHeaders() }).pipe(
+      tap(() => {
+        const actual = this.perfil();
+        if (actual) {
+          this.perfil.set({ ...actual, altura_cm: null, busto_cm: null, cintura_cm: null, cadera_cm: null });
+        }
+      }),
+    );
+  }
+
   /**
    * Sincroniza nombres y apellidos actualizados en el almacenamiento de sesión.
    */

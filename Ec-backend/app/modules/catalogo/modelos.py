@@ -429,5 +429,29 @@ class AtributosVisualesProductoORM(Base):
     )
 
 
+class GuiaTallaORM(Base):
+    """Mapeo de `fashionstore.guia_tallas` (CU-I02, migración `0024`): rangos en cm de una talla para una
+    categoría de la empresa. Cada par mínimo/máximo va completo o vacío."""
+
+    __tablename__ = "guia_tallas"
+    __table_args__ = (
+        UniqueConstraint("id_tenant", "id_categoria", "id_talla", name="uq_guia_tallas"),
+        {"schema": "fashionstore"},
+    )
+
+    id_guia: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id_tenant: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=FetchedValue())
+    id_categoria: Mapped[int] = mapped_column(
+        Integer, ForeignKey("fashionstore.categorias.id_categoria"), nullable=False
+    )
+    id_talla: Mapped[int] = mapped_column(Integer, ForeignKey("fashionstore.tallas.id_talla"), nullable=False)
+    busto_min: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    busto_max: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    cintura_min: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    cintura_max: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    cadera_min: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    cadera_max: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+
+
 from modules.comercial.cu27_promociones.modelos import PromocionORM, PromocionProductoORM
 

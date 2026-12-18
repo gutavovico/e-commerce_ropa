@@ -165,6 +165,15 @@ describe('app.routes', () => {
     expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
   });
 
+  it('CU-I02: /admin/asesor-talla es una ruta fija, perezosa y con guard de autenticación y rol, antes del portal', () => {
+    const indice = routes.findIndex((r) => r.path === 'admin/asesor-talla');
+    const ruta = routes[indice];
+    expect(ruta?.loadComponent).toBeDefined();
+    expect(ruta?.canActivate).toContain(authGuard);
+    expect(ruta?.canActivate?.length).toBe(2);
+    expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
+  });
+
   it('/admin/perfil es el perfil del empleado (cajero incluido), no el del cliente', async () => {
     const ruta = routes.find((r) => r.path === 'admin/perfil');
     expect(ruta?.canActivate?.length).toBe(2);

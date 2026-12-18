@@ -99,5 +99,18 @@ void main() {
       expect(find.text('Por favor ingresa tu correo electrónico'), findsOneWidget);
       expect(find.text('Por favor ingresa tu contraseña'), findsOneWidget);
     });
+
+    testWidgets('el botón de servidor recibe el toque y abre la configuración (no lo tapa el contenido)',
+        (tester) async {
+      final bloc = LoginBloc(repositorio: MockLoginRepositorio());
+      await tester.pumpWidget(crearAppDePrueba(bloc));
+      await tester.pumpAndSettle();
+
+      // warnIfMissed: false para que el fallo sea la aserción, no un aviso: si el contenido tapa el
+      // botón, el toque cae en otra capa y el diálogo no se abre.
+      await tester.tap(find.byKey(const Key('login_server_settings_button')), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('URL Base del Backend'), findsOneWidget);
+    });
   });
 }
