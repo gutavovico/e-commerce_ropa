@@ -97,7 +97,7 @@ Cuando el usuario diga «CU31», aclara a cuál se refiere.
 
 **CU de innovación (`CU-I01`…`CU-I06`).** Casos de uso propios del proyecto, fuera de los documentos de
 los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla (hecho), CU-I03 outfits (hecho),
-CU-I04 reposición y transferencias, CU-I05 lista de deseos con alertas, CU-I06 salud de empresas SaaS. Al
+CU-I04 reposición y transferencias (hecho, solo web), CU-I05 lista de deseos con alertas, CU-I06 salud de empresas SaaS. Al
 no tener flujo en ningún documento, su `spec.md` lo define y la implementación es *Ask First*. Paquetes y
 carpetas usan el prefijo `cu_i01_…`.
 
@@ -321,6 +321,10 @@ Las medidas viven en `clientes` (global) y se editan por el perfil (CU04).
 **Outfits (CU-I03).** Motor de afinidad puro en `cu_i03_outfits/motor.py` (compras conjuntas, colección y color; ordena
 por afinidad media por par). Una tienda solo muestra looks cuando su administrador asigna el rol de sus categorías en
 `/admin/outfits`. «Añadir el look» no tiene endpoint propio: web y móvil llaman a la bolsa (CU11) por cada prenda.
+
+**Reposición (CU-I04).** Motor puro en `gestion_operativa/cu_i04_reposicion/motor.py`; agrega las temporadas de una prenda
+por sucursal. Aprobar reutiliza `ServicioGestionInventario.transferir_mercaderia(..., respetar_minimo=True, confirmar=False)`
+de CU24: una transferencia de stock nunca se escribe por otro camino.
 
 **El dashboard del panel es `/admin`** (no `/admin/dashboard`, que solo redirige): un enlace a una ruta inexistente cae
 en el comodín `**` y manda al directorio de tiendas.

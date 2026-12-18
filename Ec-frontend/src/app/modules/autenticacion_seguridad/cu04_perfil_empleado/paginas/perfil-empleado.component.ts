@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MarcaTiendaComponent } from '../../../../core/tenant/marca-tienda.component';
 import { LoginService } from '../../cu02_iniciar_sesion/servicios/login.service';
 import { PerfilEmpleadoService } from '../servicios/perfil-empleado.service';
@@ -30,7 +30,9 @@ export class PerfilEmpleadoComponent implements OnInit {
   private readonly loginService = inject(LoginService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
+  readonly cerrandoSesion = signal(false);
   readonly error = signal<string | null>(null);
   readonly exito = signal<string | null>(null);
 
@@ -100,6 +102,20 @@ export class PerfilEmpleadoComponent implements OnInit {
         },
         error: (e: Error) => this.error.set(e.message),
       });
+  }
+
+  /** Igual que en la caja: el servidor invalida el token y, falle o no, se vuelve al login. */
+  cerrarSesion(): void {
+    if (this.cerrandoSesion()) return;
+    this.cerrandoSesion.set(true);
+    this.loginService.cerrarSesion().subscribe({
+      next: () => void this.router.navigate(['/login']),
+      error: () => {
+        this.cerrandoSesion.set(false);
+        void this.router.navigate(['/login']);
+      },
+      complete: () => this.cerrandoSesion.set(false),
+    });
   }
 
   private aplicar(p: PerfilEmpleado): void {

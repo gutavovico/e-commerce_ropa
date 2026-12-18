@@ -34,6 +34,7 @@ from .errores import (
     EntidadInactivaError,
     InventarioDuplicadoError,
     InventarioNoEncontradoError,
+    OrigenBajoMinimoError,
     StockInsuficienteError,
     SucursalNoAutorizadaError,
 )
@@ -332,8 +333,20 @@ class ServicioGestionInventario:
         return self._to_inventario_item_out(inv, estado_calc)
 
     def transferir_mercaderia(
-        self, db: Session, payload: TransferenciaInterSucursalIn, usuario_sesion: UsuarioORM
+        self,
+        db: Session,
+        payload: TransferenciaInterSucursalIn,
+        usuario_sesion: UsuarioORM,
+        *,
+        respetar_minimo: bool = False,
+        confirmar: bool = True,
     ) -> ComprobanteTransferenciaOut:
+        """Traslada existencias entre sucursales.
+
+        `respetar_minimo` (CU-I04) rechaza el traslado si el origen quedaria bajo su stock minimo;
+        se comprueba tras el bloqueo, asi dos aprobaciones simultaneas no lo atraviesan.
+        `confirmar=False` deja el commit al llamador (lo hace CU-I04 tras registrar su bitacora).
+        """
         if payload.id_sucursal_origen == payload.id_sucursal_destino:
             raise AutoTransferenciaError()
 
@@ -347,25 +360,42 @@ class ServicioGestionInventario:
         if not destino_suc or not destino_suc.activa:
             raise EntidadInactivaError(f"Sucursal Destino ID {payload.id_sucursal_destino}")
 
-        # 2. Localizar y bloquear inventario origen
+        # 2. Localizar y bloquear inventario origen. La clave unica es (variante, sucursal, temporada):
+        # sin temporada se toma la fila con mas existencias (antes, dos temporadas daban
+        # MultipleResultsFound).
+        consulta_origen = select(InventarioSucursalORM).where(
+            and_(
+                InventarioSucursalORM.id_sucursal == payload.id_sucursal_origen,
+                InventarioSucursalORM.id_variante == payload.id_variante,
+            )
+        )
+        if payload.id_temporada is not None:
+            consulta_origen = consulta_origen.where(
+                InventarioSucursalORM.id_temporada == payload.id_temporada
+            )
         inv_origen = db.scalar(
-            select(InventarioSucursalORM).where(
-                and_(
-                    InventarioSucursalORM.id_sucursal == payload.id_sucursal_origen,
-                    InventarioSucursalORM.id_variante == payload.id_variante,
-                )
-            ).with_for_update()
+            consulta_origen.order_by(
+                InventarioSucursalORM.cantidad_disponible.desc(),
+                InventarioSucursalORM.id_inventario,
+            ).limit(1).with_for_update()
         )
         if not inv_origen or inv_origen.cantidad_disponible < payload.cantidad:
             disponible = inv_origen.cantidad_disponible if inv_origen else 0
             raise StockInsuficienteError(disponible=disponible, solicitado=payload.cantidad)
+        if respetar_minimo and inv_origen.cantidad_disponible - payload.cantidad < inv_origen.stock_minimo:
+            raise OrigenBajoMinimoError(
+                disponible=inv_origen.cantidad_disponible,
+                stock_minimo=inv_origen.stock_minimo,
+                solicitado=payload.cantidad,
+            )
 
-        # 3. Localizar o instanciar inventario destino
+        # 3. Localizar o instanciar inventario destino, en la misma temporada que el origen
         inv_destino = db.scalar(
             select(InventarioSucursalORM).where(
                 and_(
                     InventarioSucursalORM.id_sucursal == payload.id_sucursal_destino,
                     InventarioSucursalORM.id_variante == payload.id_variante,
+                    InventarioSucursalORM.id_temporada == inv_origen.id_temporada,
                 )
             ).with_for_update()
         )
@@ -419,7 +449,10 @@ class ServicioGestionInventario:
             referencia_documento=f"TRF-IN<-{origen_suc.id_sucursal}",
         )
         db.add_all([mov_salida, mov_entrada])
-        db.commit()
+        if confirmar:
+            db.commit()
+        else:
+            db.flush()
 
         variante = db.get(VarianteProductoORM, payload.id_variante)
         return ComprobanteTransferenciaOut(

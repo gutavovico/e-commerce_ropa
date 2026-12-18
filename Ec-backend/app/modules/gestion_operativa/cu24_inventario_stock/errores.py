@@ -50,6 +50,18 @@ class StockInsuficienteError(ConflictError):
         )
 
 
+class OrigenBajoMinimoError(ConflictError):
+    """La transferencia dejaria el origen bajo su stock minimo (HTTP 409, CU-I04)."""
+
+    def __init__(self, disponible: int, stock_minimo: int, solicitado: int):
+        self.status_code = 409
+        super().__init__(
+            f"La sucursal de origen quedaria bajo su stock minimo. Disponible: {disponible}, "
+            f"minimo: {stock_minimo}, solicitado: {solicitado}.",
+            code="ORIGEN_BAJO_MINIMO",
+        )
+
+
 class AutoTransferenciaError(UnprocessableEntityError):
     """Lanzada cuando se intenta transferir a la misma sucursal de origen (HTTP 422)."""
 
@@ -99,6 +111,7 @@ __all__ = [
     "InventarioNoEncontradoError",
     "InventarioDuplicadoError",
     "StockInsuficienteError",
+    "OrigenBajoMinimoError",
     "AutoTransferenciaError",
     "MotivoInvalidoError",
     "SucursalNoAutorizadaError",

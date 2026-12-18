@@ -183,6 +183,16 @@ describe('app.routes', () => {
     expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
   });
 
+  it('CU-I04: /admin/reposicion es una ruta fija, perezosa y con guard de autenticación y rol, antes del portal', async () => {
+    const indice = routes.findIndex((r) => r.path === 'admin/reposicion');
+    const ruta = routes[indice];
+    expect(ruta?.canActivate).toContain(authGuard);
+    expect(ruta?.canActivate?.length).toBe(2);
+    expect(indice).toBeLessThan(routes.findIndex((r) => r.path === ':codigo'));
+    const componente = await (ruta?.loadComponent as () => Promise<unknown>)();
+    expect((componente as { name: string }).name).toContain('ReposicionAdminComponent');
+  });
+
   it('/admin/dashboard lleva al dashboard (/admin), no al directorio de tiendas', async () => {
     const indice = routes.findIndex((r) => r.path === 'admin/dashboard');
     expect(routes[indice]?.redirectTo).toBe('admin');

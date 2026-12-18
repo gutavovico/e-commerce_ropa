@@ -7,6 +7,15 @@
       </a>
       <span class="text-slate-300">/</span>
       <span class="text-xs font-medium tracking-wider text-[#AD8C63] uppercase truncate">Mi perfil</span>
+      <button
+        type="button"
+        id="btn-cerrar-sesion-perfil"
+        (click)="cerrarSesion()"
+        [disabled]="cerrandoSesion()"
+        class="ml-auto shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold tracking-wider transition-colors disabled:opacity-40"
+      >
+        {{ cerrandoSesion() ? 'Cerrando…' : 'Cerrar sesión' }}
+      </button>
     </div>
   </header>
 
