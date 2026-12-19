@@ -4,6 +4,13 @@ Todas las modificaciones notables, correcciones de errores de infraestructura y 
 
 ## [Unreleased] - 2026-11-09 (Parcial 2)
 
+### Panel de salud de empresas SaaS — CU-I06 (innovación)
+- **Qué:** pestaña «Salud» en el panel del super administrador (`/admin/plataforma`). Muestra un puntaje 0–100 por empresa con cuatro señales reales: ventas pagadas de 30 días frente a los 30 anteriores (35), último acceso del personal (25), actividad de la bitácora (15) y días para el vencimiento de la suscripción (25). Semáforo sana / en observación / en riesgo (70 y 40) con sus motivos, y la marca «Subir de plan» al 80 % de un límite. El resumen incluye el ingreso mensual estimado por precio del plan y las suscripciones que vencen en 15 días; el detalle, las ventas de 8 semanas y el uso del plan. Una empresa dada de baja no puntúa; a una nueva no se la penaliza por ventas. **Se actualiza sola** cada 60 s con la pestaña visible, sin recargar y conservando los datos ante un fallo.
+- **Backend:** módulo `plataforma/cu_i06_salud_empresas` (`GET /api/v1/plataforma/salud` y `/salud/{id_tenant}`, solo super administrador) con motor puro y consultas agregadas de solo lectura. Sin migración.
+- **Web:** componente `app-salud-empresas` (`modules/plataforma/cu_i06_salud_empresas/`). **Móvil:** no aplica.
+- **Pruebas:** backend 1163 unitarias e integración de CU-I06 contra Neon; web 826.
+- **Spec:** `.specs/modules/plataforma/CU-I06-salud-empresas.md` · historial en `.specs/finalized/CU-I06-salud-empresas/`.
+
 ### Lista de deseos con alertas — CU-I05 (innovación)
 - **Qué:** el corazón de Inicio, Catálogo, Buscar y el detalle guarda la prenda (con la talla elegida) en una lista del servidor, por cliente y tienda, en web y móvil. «Mi lista de deseos» muestra el precio actual frente al de referencia y el stock de la talla, con avisos por prenda o para todas. La revisión horaria deja aviso en la bandeja y push cuando vuelve la talla, cuando baja el precio y, una vez por promoción y prenda, cuando una promoción **con cupón** (CU27) alcanza la prenda por prenda, categoría (o categoría padre) o tienda. Las promociones sin cupón no se avisan: no se canjean en ningún pago. Todos los planes.
 - **Backend:** módulo `catalogo/cu_i05_lista_deseos` (`/api/v1/lista-deseos`) con motor puro; `POST /lista-deseos/revisar-alertas` con `X-Tareas-Token`, llamado por `tareas-programadas.yml`. Migración `0026_lista_deseos`: tabla con RLS (`promociones_avisadas` para no repetir) y tipos `deseo_stock`, `deseo_precio` y `deseo_promocion` en `avisos_cliente`.

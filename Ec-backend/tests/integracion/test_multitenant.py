@@ -1799,3 +1799,37 @@ def test_cu_i05_alertas_reales_sin_duplicar_y_aisladas_por_empresa(mundo):
     # 4. FASHION STORE no ve la lista de B
     fs = _sesion_empresa(mundo, 1)
     assert all(f.id_producto != d["producto"] for f in Repo.todos(fs))
+
+
+def test_cu_i06_panel_de_salud_real_coincide_con_conteos_sql(mundo):
+    """AC-1..AC-5: el panel real (modo plataforma) ve la empresa B con señales iguales a conteos SQL independientes."""
+    from modules.plataforma.cu_i06_salud_empresas.servicio import SaludEmpresasServicio
+
+    d = _catalogo_b(mundo, unidades=3)
+    _venta_pagada_b(mundo, d)
+    c, t = mundo["conexion"], mundo["id_b"]
+    sa = Session(bind=c, join_transaction_mode="create_savepoint")
+    sa.info.update({"id_tenant": None, "id_usuario": None, "modo_plataforma": True})
+    _contexto(c, plataforma=True)
+
+    panel = SaludEmpresasServicio.panel(sa)
+    b = next(e for e in panel.empresas if e.id_tenant == t)
+    q = lambda sql, **p: c.execute(text(sql), p).scalar()
+    ventas_30 = q("SELECT count(*) FROM fashionstore.ventas WHERE id_tenant = :t AND CAST(estado AS VARCHAR) = 'pagada' "
+                  "AND fecha_venta >= current_date - 30", t=t)
+    suc = q("SELECT count(*) FROM fashionstore.sucursales WHERE id_tenant = :t AND activa", t=t)
+    max_suc = q("SELECT p.max_sucursales_activas FROM fashionstore.suscripciones s JOIN fashionstore.planes p "
+                "USING (id_plan) WHERE s.id_tenant = :t ORDER BY s.id_suscripcion DESC LIMIT 1", t=t)
+
+    assert ventas_30 >= 1
+    assert b.es_nueva and b.semaforo in ("sana", "observacion", "riesgo") and 0 <= b.puntaje <= 100
+    uso_suc = next(u for u in b.uso_plan if u.recurso == "sucursales")
+    assert (uso_suc.uso, uso_suc.limite) == (suc, max_suc)
+    assert uso_suc.oportunidad == (bool(max_suc) and suc / max_suc >= 0.8)
+    assert any(e.codigo == "fashionstore" for e in panel.empresas)  # ve todas las empresas
+    assert sum(panel.resumen.por_semaforo.values()) == len(panel.empresas)
+
+    det = SaludEmpresasServicio.detalle(sa, t)
+    assert det.senales.ventas_30 == ventas_30
+    assert len(det.ventas_semanales) == 8 and sum(s.ventas for s in det.ventas_semanales) >= 1
+    _contexto(c)

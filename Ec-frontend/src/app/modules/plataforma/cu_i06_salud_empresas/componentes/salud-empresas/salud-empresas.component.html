@@ -1,0 +1,141 @@
+<section class="space-y-6" aria-labelledby="titulo-salud">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 id="titulo-salud" class="font-serif text-2xl tracking-wide">Salud de las empresas</h2>
+      <p class="text-xs text-neutral-500 mt-1">Puntaje 0–100 con ventas, uso del personal, actividad y suscripción. Se actualiza solo cada minuto.</p>
+    </div>
+    <div class="text-xs text-neutral-500 text-right">
+      @if (actualizado(); as h) {
+        <span id="salud-actualizado">Actualizado a las {{ h }}</span>
+      }
+      @if (falloRefresco()) {
+        <span id="salud-fallo-refresco" class="block text-amber-700">No se pudo actualizar; se muestran los últimos datos.</span>
+      }
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <div class="border border-red-200 bg-red-50 text-red-900 px-4 py-3 text-sm" role="alert">{{ e }}</div>
+  }
+
+  @if (cargando() && !panel()) {
+    <p class="text-sm text-neutral-400">Cargando la salud de las empresas…</p>
+  } @else if (panel(); as p) {
+    <!-- Resumen (AC-4) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-neutral-200 p-4">
+        <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Empresas por estado</p>
+        <p class="mt-2 text-sm space-x-3">
+          <span class="text-emerald-800" id="resumen-sanas">{{ p.resumen.por_semaforo.sana }} sanas</span>
+          <span class="text-amber-800" id="resumen-observacion">{{ p.resumen.por_semaforo.observacion }} en observación</span>
+          <span class="text-red-800" id="resumen-riesgo">{{ p.resumen.por_semaforo.riesgo }} en riesgo</span>
+        </p>
+      </div>
+      <div class="bg-white border border-neutral-200 p-4">
+        <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Ingreso mensual estimado (precio del plan)</p>
+        <p class="mt-2 text-xl font-semibold" id="resumen-ingreso">{{ p.resumen.ingreso_mensual_estimado | importe: p.resumen.moneda }}</p>
+      </div>
+      <div class="bg-white border border-neutral-200 p-4">
+        <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Suscripciones que vencen en 15 días</p>
+        <p class="mt-2 text-xl font-semibold" id="resumen-vencen">{{ p.resumen.vencen_15_dias }}</p>
+      </div>
+      <div class="bg-white border border-neutral-200 p-4">
+        <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Ventas de la plataforma (30 días)</p>
+        <p class="mt-2 text-xl font-semibold" id="resumen-ventas">{{ p.resumen.ventas_30 }}</p>
+        <p class="text-xs text-neutral-500">{{ tendencia(p.resumen) }}</p>
+      </div>
+    </div>
+
+    @if (p.empresas.length === 0) {
+      <div id="salud-vacia" class="bg-white border border-neutral-200 p-8 text-center text-sm text-neutral-500">
+        Aún no hay empresas registradas en la plataforma.
+      </div>
+    } @else {
+      <!-- Empresas de peor a mejor (AC-1) -->
+      <div class="bg-white border border-neutral-200 divide-y divide-neutral-100">
+        @for (e of p.empresas; track e.id_tenant) {
+          <div class="empresa-salud">
+            <button type="button" class="w-full text-left px-5 py-4 flex flex-wrap items-start gap-4 hover:bg-[#F9F6F0]"
+              [attr.aria-expanded]="seleccionada() === e.id_tenant" (click)="abrir(e)">
+              <span class="w-14 text-2xl font-semibold tabular-nums">{{ e.puntaje ?? '—' }}</span>
+              <span class="flex-1 min-w-[12rem]">
+                <span class="block font-medium">{{ e.nombre }}
+                  <span class="text-xs text-neutral-400 font-normal">· {{ e.plan ?? 'Sin plan' }}</span>
+                </span>
+                @if (e.motivos.length) {
+                  <span class="motivos block mt-1 text-xs text-neutral-600">{{ e.motivos.join(' · ') }}</span>
+                } @else {
+                  <span class="block mt-1 text-xs text-neutral-400">Sin alertas</span>
+                }
+              </span>
+              <span class="flex flex-wrap gap-2 items-center">
+                @if (e.es_nueva) {
+                  <span class="px-2 py-0.5 text-[10px] uppercase tracking-widest bg-sky-100 text-sky-900">Nueva</span>
+                }
+                @if (e.oportunidad_plan) {
+                  <span class="etiqueta-subir-plan px-2 py-0.5 text-[10px] uppercase tracking-widest bg-violet-100 text-violet-900">Subir de plan</span>
+                }
+                <span class="semaforo px-2 py-0.5 text-[10px] uppercase tracking-widest" [class]="claseSemaforo(e.semaforo)">{{ etiquetas[e.semaforo] }}</span>
+              </span>
+            </button>
+
+            @if (seleccionada() === e.id_tenant) {
+              <div class="detalle-salud px-5 pb-5 bg-[#FCFAF7]">
+                @if (detalle(); as d) {
+                  <div class="grid md:grid-cols-3 gap-6 pt-2">
+                    <div>
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Puntaje por señal</p>
+                      @for (c of componentes; track c.clave) {
+                        <div class="flex justify-between text-sm py-0.5">
+                          <span>{{ c.nombre }}</span>
+                          <span class="tabular-nums">{{ d.empresa.componentes[c.clave] ?? 0 }} / {{ c.max }}</span>
+                        </div>
+                      }
+                      <div class="mt-3 text-xs text-neutral-600 space-y-0.5">
+                        <p>Ventas 30 días: {{ d.senales.ventas_30 }} ({{ d.senales.monto_30 | importe: d.moneda }}) · anteriores: {{ d.senales.ventas_30_previos }}</p>
+                        <p>Último acceso del personal: {{ d.senales.dias_sin_acceso === null ? 'nunca' : 'hace ' + d.senales.dias_sin_acceso + ' días' }}</p>
+                        <p>Eventos de bitácora (30 días): {{ d.senales.eventos_30 }}</p>
+                        <p>Suscripción: {{ d.senales.estado_suscripcion ?? 'ninguna' }} · vence {{ fecha(d.senales.fecha_vencimiento) }}</p>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Ventas por semana (8 semanas)</p>
+                      <div class="flex items-end gap-1 h-28" role="img" aria-label="Ventas pagadas por semana">
+                        @for (s of d.ventas_semanales; track s.semana) {
+                          <div class="barra-semana flex-1 flex flex-col items-center justify-end h-full" [attr.title]="'Semana del ' + fecha(s.semana) + ': ' + s.ventas + ' ventas'">
+                            <span class="text-[10px] text-neutral-500">{{ s.ventas }}</span>
+                            <div class="w-full bg-neutral-800" [style.height.%]="(s.ventas / maxVentasSemana()) * 85"></div>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                    <div>
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Uso del plan</p>
+                      @for (u of d.empresa.uso_plan; track u.recurso) {
+                        <div class="uso-plan text-sm py-1">
+                          <div class="flex justify-between">
+                            <span class="capitalize">{{ u.recurso }}</span>
+                            <span class="tabular-nums" [class.text-violet-800]="u.oportunidad">{{ u.uso }} / {{ u.limite ?? 'sin límite' }}</span>
+                          </div>
+                          @if (u.limite) {
+                            <div class="h-1.5 bg-neutral-200 mt-1">
+                              <div class="h-1.5" [class.bg-violet-600]="u.oportunidad" [class.bg-neutral-700]="!u.oportunidad"
+                                [style.width.%]="u.uso >= u.limite ? 100 : (u.uso / u.limite) * 100"></div>
+                            </div>
+                          }
+                        </div>
+                      }
+                      <p class="mt-3 text-xs text-neutral-500">Para suspender o cambiar el plan, usa las pestañas «Empresas» y «Suscripciones».</p>
+                    </div>
+                  </div>
+                } @else {
+                  <p class="text-sm text-neutral-400 pt-2">Cargando el detalle…</p>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

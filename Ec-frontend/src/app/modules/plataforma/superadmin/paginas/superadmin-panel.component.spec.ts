@@ -1,3 +1,5 @@
+import { SaludEmpresasService } from '../../cu_i06_salud_empresas/servicios/salud-empresas.service';
+import { PANEL_SALUD_LITERAL } from '../../cu_i06_salud_empresas/servicios/salud-empresas.fixtures';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -19,6 +21,7 @@ import {
 } from '../modelos/superadmin.model';
 
 describe('SuperadminPanelComponent (P2-CU05 a P2-CU08)', () => {
+  const mockSalud = { panel: vi.fn(() => of(PANEL_SALUD_LITERAL)), detalle: vi.fn() };
   let component: SuperadminPanelComponent;
   let fixture: ComponentFixture<SuperadminPanelComponent>;
 
@@ -176,6 +179,7 @@ describe('SuperadminPanelComponent (P2-CU05 a P2-CU08)', () => {
         provideRouter([]),
         { provide: SuperadminService, useValue: mockSuperadminService },
         { provide: LoginService, useValue: mockLoginService },
+        { provide: SaludEmpresasService, useValue: mockSalud },
       ],
     }).compileComponents();
 
@@ -284,5 +288,12 @@ describe('SuperadminPanelComponent (P2-CU05 a P2-CU08)', () => {
     expect(mockSuperadminService.cambiarEstadoCiudad).toHaveBeenCalledWith(1, false);
     expect(component.mensajeExito()).toContain('desactivada');
   });
-});
 
+  it('CU-I06: la pestaña «Salud» monta el panel de salud y lo carga', () => {
+    (fixture.nativeElement.querySelector('#pestana-salud') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.pestanaActiva()).toBe('salud');
+    expect(fixture.nativeElement.querySelector('app-salud-empresas')).not.toBeNull();
+    expect(mockSalud.panel).toHaveBeenCalled();
+  });
+});

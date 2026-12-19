@@ -101,6 +101,17 @@
       >
         Respaldos
       </button>
+      <button
+        type="button"
+        id="pestana-salud"
+        (click)="cambiarPestana('salud')"
+        [class.bg-[#F9F6F0]]="pestanaActiva() === 'salud'"
+        [class.text-black]="pestanaActiva() === 'salud'"
+        [class.text-white/75]="pestanaActiva() !== 'salud'"
+        class="px-5 py-3 text-xs uppercase tracking-[0.18em] font-medium transition-colors"
+      >
+        Salud
+      </button>
     </nav>
   </header>
 
@@ -108,6 +119,11 @@
     <!-- RNF18: respaldos -->
     @if (pestanaActiva() === 'respaldos') {
       <app-respaldos [empresas]="empresas()" />
+    }
+
+    <!-- CU-I06: salud de las empresas (se refresca sola mientras la pestaña está abierta) -->
+    @if (pestanaActiva() === 'salud') {
+      <app-salud-empresas />
     }
 
     <!-- Alertas de retroalimentación -->

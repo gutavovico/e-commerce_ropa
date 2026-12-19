@@ -19,7 +19,8 @@ export type PestanaSuperadmin =
   | 'catalogos'
   | 'reportes_ia'
   | 'bitacora'
-  | 'respaldos';
+  | 'respaldos'
+  | 'salud';
 
 export interface SuscripcionResumenEmpresa {
   id_suscripcion: number;
