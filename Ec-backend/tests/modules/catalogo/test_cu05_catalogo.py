@@ -170,7 +170,7 @@ def test_endpoint_catalogo_carga_inicial_200(client):
         assert primer_item["id_producto"] == 1
         assert primer_item["nombre"] == "Blazer estructurado en lana"
         assert float(primer_item["precio_base"]) == 890.0
-        assert primer_item["subtitulo_atelier"] == "SASTRERÍA ATELIER"
+        assert primer_item["subtitulo_atelier"] == "SASTRERÍA & TRAJES"  # categoría real (pulido 1)
         assert primer_item["tallas_disponibles"] == ["36", "38"]
         assert len(primer_item["colores_disponibles"]) == 1
         assert primer_item["tiene_stock"] is True
@@ -205,7 +205,7 @@ def test_endpoint_catalogo_filtrado_por_categoria(client):
         assert data["total_articulos"] == 1
         assert len(data["items"]) == 1
         assert data["items"][0]["categoria_id"] == 2
-        assert data["items"][0]["subtitulo_atelier"] == "ALTA COSTURA"
+        assert data["items"][0]["subtitulo_atelier"] == "VESTIDOS DE GALA"  # categoría real (pulido 1)
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -295,7 +295,7 @@ def test_endpoint_catalogo_con_promocion_activa(client):
         assert item["tiene_descuento"] is True
         assert item["porcentaje_descuento"] == 25
         assert float(item["precio_final"]) == 750.0
-        assert item["etiqueta_badge"] == "-25% ATELIER"
+        assert item["etiqueta_badge"] == "−25 %"
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -320,7 +320,7 @@ def test_servicio_aplica_promocion_activa():
     assert item_out.porcentaje_descuento == 20
     assert item_out.precio_base == Decimal("1000.00")
     assert item_out.precio_final == Decimal("800.00")
-    assert item_out.etiqueta_badge == "-20% ATELIER"
+    assert item_out.etiqueta_badge == "−20 %"
 
 
 def test_servicio_marca_ultimas_unidades_si_stock_es_bajo():

@@ -184,7 +184,7 @@ def test_endpoint_colecciones_activas_retorna_200_con_temporada_vigente(client):
         assert len(otras) == 1
         assert otras[0]["nombre"] == "Edición Milano: Punto & Lino"
         assert float(otras[0]["precio_desde"]) == 340.0
-        assert otras[0]["taller_origen"] == "Molinos de Biella & Como"
+        assert otras[0]["taller_origen"] == "Lanificio Cerruti 1881"  # proveedor real (pulido 1)
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -237,8 +237,8 @@ def test_endpoint_prendas_de_coleccion_retorna_200_con_productos_activos(client)
         assert float(prod_0["precio_base"]) == 890.0
         assert prod_0["stock_total_disponible"] == 5
         assert prod_0["tiene_stock"] is True
-        assert prod_0["badge_editorial"] == "COLECCIÓN 07"
-        assert prod_0["subtitulo_textil"] == "SEDA LYON · ALTA COSTURA"
+        assert prod_0["badge_editorial"] in (None, "ÚLTIMAS UNIDADES", "AGOTADA")  # solo con dato (pulido 1)
+        assert prod_0["subtitulo_textil"] == "SASTRERÍA"  # categoría real (pulido 1)
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -262,7 +262,7 @@ def test_endpoint_prendas_de_coleccion_sin_productos_retorna_empty_state_proximo
         assert data["id_coleccion"] == 99
         assert data["total_prendas"] == 0
         assert data["productos"] == []
-        assert "Próximo lanzamiento" in data["mensaje_empty_state"]
+        assert data["mensaje_empty_state"] == "Esta colección aún no tiene prendas disponibles."
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -287,33 +287,12 @@ def test_endpoint_prendas_de_coleccion_inexistente_retorna_404(client):
 # ==============================================================================
 
 
-def test_servicio_derivar_metadatos_editoriales():
-    """Verifica la derivación de badges y subtítulos textiles según el producto y colección."""
-    # Metadatos de colección
-    meta_milano = ColeccionesService._derivar_metadatos_coleccion("Edición Milano: Punto & Lino", None)
-    assert meta_milano["taller"] == "Molinos de Biella & Como"
-    assert meta_milano["edicion"] == "EDICIÓN SS24 MILANO"
-
-    meta_alpaca = ColeccionesService._derivar_metadatos_coleccion("Abrigos en Alpaca & Lana", None)
-    assert meta_alpaca["taller"] == "Alpaca Suri de los Andes"
-    assert meta_alpaca["disponibilidad"] == "ÚLTIMAS UNIDADES"
-
-    # Badges de producto
-    p_vestido = ProductoORM(nombre="Vestido plisado seda")
-    p_blazer = ProductoORM(nombre="Blazer estructurado lana")
-    p_blusa = ProductoORM(nombre="Blusa satén fluido")
-    p_pantalon = ProductoORM(nombre="Pantalón sastre tiro alto")
-
-    assert ColeccionesService._derivar_badge_producto(p_vestido) == "COLECCIÓN 07"
-    assert ColeccionesService._derivar_badge_producto(p_blazer) == "EN SERRANO"
-    assert ColeccionesService._derivar_badge_producto(p_blusa) == "BÁSICO DE LUJO"
-    assert ColeccionesService._derivar_badge_producto(p_pantalon) == "SASTRERÍA ATELIER"
-
-    # Subtítulos de composición textil
-    assert "SEDA LYON" in ColeccionesService._derivar_subtitulo_textil(p_vestido)
-    assert "BIELLA 380G" in ColeccionesService._derivar_subtitulo_textil(p_blazer)
-    assert "SATÉN 100%" in ColeccionesService._derivar_subtitulo_textil(p_blusa)
-    assert "LANA FINA" in ColeccionesService._derivar_subtitulo_textil(p_pantalon)
+def test_servicio_disponibilidad_de_coleccion_con_stock_real():
+    """Pulido 1: la disponibilidad de una colección sale del stock real, nunca del nombre."""
+    assert ColeccionesService._disponibilidad([]) == "SIN PRENDAS"
+    p_sin_variantes = ProductoORM(nombre="Vestido plisado seda")
+    p_sin_variantes.variantes = []
+    assert ColeccionesService._disponibilidad([p_sin_variantes]) == "AGOTADA"
 
 
 def test_servicio_obtener_temporada_activa_fallback():

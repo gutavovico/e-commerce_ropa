@@ -164,6 +164,24 @@ export class PromocionesAdminComponent implements OnInit {
     { validators: [validadorPromocion] }
   );
 
+  /** P1: prendas para elegir; incluye la de la promoción en edición aunque no salga en la búsqueda actual. */
+  readonly opcionesProducto = computed(() => {
+    const lista = this.servicio.productosDisponibles();
+    const enEdicion = this.promocionEnEdicion();
+    if (enEdicion?.id_producto && !lista.some((p) => p.id_producto === enEdicion.id_producto)) {
+      return [{ id_producto: enEdicion.id_producto, nombre: enEdicion.nombre_producto ?? `Prenda #${enEdicion.id_producto}` }, ...lista];
+    }
+    return lista;
+  });
+
+  private temporizadorBusqueda: ReturnType<typeof setTimeout> | null = null;
+
+  buscarProducto(evento: Event): void {
+    const q = (evento.target as HTMLInputElement).value;
+    if (this.temporizadorBusqueda) clearTimeout(this.temporizadorBusqueda);
+    this.temporizadorBusqueda = setTimeout(() => this.servicio.buscarProductos(q), 300);
+  }
+
   ngOnInit(): void {
     this.cargarDatos();
     this.servicio.cargarAuxiliares();

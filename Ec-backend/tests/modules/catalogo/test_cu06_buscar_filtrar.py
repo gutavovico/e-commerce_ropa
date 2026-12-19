@@ -168,28 +168,12 @@ def test_esquema_variante_resumen_out():
 # ============================================================================
 
 
-def test_servicio_derivar_badge_editorial():
-    """Verifica la asignación correcta de badges de alta costura según la colección."""
-    p_limitada = crear_producto_fixture(1, "Vestido", Decimal("890"), coleccion_nombre="Edición Limitada")
-    assert ServicioBuscarFiltro._derivar_badge_editorial(p_limitada) == "ED. LIMITADA 12/50"
-
+def test_servicio_rotulos_salen_de_datos_reales():
+    """Pulido 1: el subtítulo es la colección real (o la categoría) y no se deduce ningún rótulo del nombre."""
     p_serrano = crear_producto_fixture(2, "Blazer", Decimal("740"), coleccion_nombre="Sastrería Serrano")
-    assert ServicioBuscarFiltro._derivar_badge_editorial(p_serrano) == "EN SERRANO"
-
-    p_seda = crear_producto_fixture(3, "Blusa", Decimal("310"), coleccion_nombre="Seda Natural")
-    assert ServicioBuscarFiltro._derivar_badge_editorial(p_seda) == "SEDA PURA"
-
-    p_lana = crear_producto_fixture(4, "Pantalón", Decimal("420"), coleccion_nombre="Lana Fría")
-    assert ServicioBuscarFiltro._derivar_badge_editorial(p_lana) == "LANA & SEDA"
-
-
-def test_servicio_derivar_subtitulo_atelier():
-    """Verifica la derivación de la línea atelier en mayúsculas."""
-    p_atelier = crear_producto_fixture(1, "Blazer", Decimal("740"), coleccion_nombre="Sastrería Atelier")
-    assert ServicioBuscarFiltro._derivar_subtitulo_atelier(p_atelier) == "SASTRERÍA ATELIER"
-
-    p_esenciales = crear_producto_fixture(2, "Blusa", Decimal("310"), coleccion_nombre="Esenciales Minimalistas")
-    assert ServicioBuscarFiltro._derivar_subtitulo_atelier(p_esenciales) == "BÁSICOS DE LUJO"
+    item = ServicioBuscarFiltro.mapear_a_item_out(p_serrano)
+    assert item.subtitulo_atelier == "SASTRERÍA SERRANO"
+    assert item.badge_editorial not in ("EN SERRANO", "ED. LIMITADA 12/50", "NUEVA COLECCIÓN")
 
 
 def test_servicio_mapear_a_item_out():
@@ -365,7 +349,7 @@ def test_endpoint_get_productos_200_ok():
             assert "paginacion" in data
             assert data["paginacion"]["total_registros"] == 1
             assert data["items"][0]["nombre"] == "Vestido plisado seda"
-            assert data["items"][0]["badge_editorial"] == "ED. LIMITADA 12/50"
+            assert data["items"][0]["badge_editorial"] != "ED. LIMITADA 12/50"  # sin rótulos inventados (pulido 1)
     finally:
         app.dependency_overrides.clear()
 
@@ -390,7 +374,7 @@ def test_endpoint_get_productos_con_filtros_combinados():
             assert data["paginacion"]["total_registros"] == 1
             primer_item = data["items"][0]
             assert "blazer" in primer_item["nombre"].lower()
-            assert primer_item["badge_editorial"] == "EN SERRANO"
+            assert primer_item["badge_editorial"] != "EN SERRANO"  # sin rótulos inventados (pulido 1)
     finally:
         app.dependency_overrides.clear()
 

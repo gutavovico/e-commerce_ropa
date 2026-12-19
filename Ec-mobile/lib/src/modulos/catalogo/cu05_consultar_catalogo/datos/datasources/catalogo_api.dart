@@ -68,7 +68,7 @@ class CatalogoApiImpl implements CatalogoApi {
     } on CatalogoException {
       rethrow;
     } catch (e) {
-      throw CatalogoException('Error de conexión con el Atelier: $e');
+      throw CatalogoException('No se pudo conectar con la tienda: $e');
     }
   }
 }

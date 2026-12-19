@@ -56,12 +56,12 @@ class ProductoRecomendadoDto {
   final String categoria;
   final String? coleccion;
   final double precioBase;
-  final String imagenUrl;
+  final String? imagenUrl;
   final String? modeloArUrl;
   final bool activo;
-  final String badgeEditorial;
-  final String subtituloAtelier;
-  final String tonoPrincipal;
+  final String? badgeEditorial;
+  final String? subtituloAtelier;
+  final String? tonoPrincipal;
   final double scoreRelevancia;
   final String? motivoIndividual;
   final int stockTotalDisponible;
@@ -74,12 +74,12 @@ class ProductoRecomendadoDto {
     required this.categoria,
     this.coleccion,
     required this.precioBase,
-    required this.imagenUrl,
+    this.imagenUrl,
     this.modeloArUrl,
     required this.activo,
-    required this.badgeEditorial,
-    required this.subtituloAtelier,
-    required this.tonoPrincipal,
+    this.badgeEditorial,
+    this.subtituloAtelier,
+    this.tonoPrincipal,
     required this.scoreRelevancia,
     this.motivoIndividual,
     required this.stockTotalDisponible,
@@ -94,18 +94,17 @@ class ProductoRecomendadoDto {
 
     return ProductoRecomendadoDto(
       idProducto: json['id_producto'] as int? ?? 0,
-      nombre: json['nombre'] as String? ?? 'Pieza de Alta Costura',
+      nombre: json['nombre'] as String? ?? '',
       descripcion: json['descripcion'] as String? ?? '',
-      categoria: json['categoria'] as String? ?? 'Alta Costura',
+      categoria: json['categoria'] as String? ?? '',
       coleccion: json['coleccion'] as String?,
       precioBase: double.tryParse(json['precio_base']?.toString() ?? '0.0') ?? 0.0,
-      imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?) ??
-          'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800',
+      imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?),
       modeloArUrl: resolverUrlRecurso(json['modelo_ar_url'] as String?),
       activo: json['activo'] as bool? ?? true,
-      badgeEditorial: json['badge_editorial'] as String? ?? 'EDICIÓN LIMITADA',
-      subtituloAtelier: json['subtitulo_atelier'] as String? ?? 'ALTA COSTURA',
-      tonoPrincipal: json['tono_principal'] as String? ?? 'Marfil Puro',
+      badgeEditorial: json['badge_editorial'] as String?,
+      subtituloAtelier: json['subtitulo_atelier'] as String?,
+      tonoPrincipal: json['tono_principal'] as String?,
       scoreRelevancia: double.tryParse(json['score_relevancia']?.toString() ?? '0.90') ?? 0.90,
       motivoIndividual: json['motivo_individual'] as String?,
       stockTotalDisponible: json['stock_total_disponible'] as int? ?? 0,
@@ -117,7 +116,7 @@ class ProductoRecomendadoDto {
 class RecomendacionesResponseDto {
   final bool tieneHistorial;
   final String? motivoGeneral;
-  final String boutiqueReferencia;
+  final String? boutiqueReferencia;
   final String? mensajeEmptyState;
   final int totalRecomendados;
   final List<ProductoRecomendadoDto> items;
@@ -125,7 +124,7 @@ class RecomendacionesResponseDto {
   const RecomendacionesResponseDto({
     required this.tieneHistorial,
     this.motivoGeneral,
-    required this.boutiqueReferencia,
+    this.boutiqueReferencia,
     this.mensajeEmptyState,
     required this.totalRecomendados,
     required this.items,
@@ -140,7 +139,7 @@ class RecomendacionesResponseDto {
     return RecomendacionesResponseDto(
       tieneHistorial: json['tiene_historial'] as bool? ?? false,
       motivoGeneral: json['motivo_general'] as String?,
-      boutiqueReferencia: json['boutique_referencia'] as String? ?? 'Boutique Serrano (Madrid)',
+      boutiqueReferencia: json['boutique_referencia'] as String?,
       mensajeEmptyState: json['mensaje_empty_state'] as String?,
       totalRecomendados: json['total_recomendados'] as int? ?? itemsList.length,
       items: itemsList,
@@ -151,7 +150,7 @@ class RecomendacionesResponseDto {
     return const RecomendacionesResponseDto(
       tieneHistorial: false,
       motivoGeneral: null,
-      boutiqueReferencia: 'Boutique Serrano (Madrid)',
+      boutiqueReferencia: null,
       mensajeEmptyState:
           'Aún no contamos con suficientes interacciones o compras previas para personalizar tu selección. Explora nuestras colecciones activas para descubrir piezas afines a tu estilo',
       totalRecomendados: 0,

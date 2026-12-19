@@ -28,7 +28,7 @@
         Colecciones
       </h1>
       <p class="main-subtitle">
-        Explora y visualiza todas las colecciones disponibles de la firma, desde la colección en curso hasta piezas selectas de archivo.
+        Todas las colecciones disponibles de la tienda.
       </p>
     </header>
 
@@ -66,7 +66,7 @@
               {{ destacada.nombre }}
             </h2>
             <p class="section-subtitle">
-              {{ destacada.descripcion || 'Cortes fluidos y armaduras arquitectónicas concebidas con tejidos de molinos históricos de Biella y Lyon. Confección de precisión diseñada para una cadencia eterna.' }}
+              {{ destacada.descripcion }}
             </p>
           </div>
 
@@ -82,29 +82,20 @@
                 [attr.aria-label]="'Explorar prenda ' + item.nombre">
                 <!-- Contenedor Imagen con Badges Superpuestos -->
                 <div class="image-box">
-                  <img
-                    [src]="item.imagen_url || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop'"
-                    [alt]="item.nombre"
-                    class="card-image"
-                    loading="lazy"
-                    (error)="onImgError($event)"
-                  />
+                  <app-imagen-prenda [src]="item.imagen_url" [alt]="item.nombre" clase="card-image" />
 
                   <!-- Badges superiores apilados -->
-                  <div class="badges-container">
-                    <span class="badge-editorial-tag">
-                      {{ item.badge_editorial || 'COLECCIÓN 07' }}
-                    </span>
-                    <span class="badge-disponible-tag">
-                      DISPONIBLE
-                    </span>
-                  </div>
+                  @if (item.badge_editorial) {
+                    <div class="badges-container">
+                      <span class="badge-editorial-tag">{{ item.badge_editorial }}</span>
+                    </div>
+                  }
                 </div>
 
                 <!-- Metadatos de la prenda -->
                 <div class="card-details">
                   <div class="top-meta-row">
-                    <span class="atelier-subtext">{{ item.subtitulo_atelier || 'SEDA LYON · ALTA COSTURA' }}</span>
+                    <span class="atelier-subtext">{{ item.subtitulo_textil || item.categoria }}</span>
                     <span class="price-tag">{{ item.precio_base | importe }}</span>
                   </div>
 
@@ -113,7 +104,7 @@
                   </h3>
 
                   <p class="product-description">
-                    {{ item.descripcion || 'Confección artesanal de sastrería con acabados a mano y caída impecable.' }}
+                    {{ item.descripcion }}
                   </p>
 
                   <!-- Swatches de color circulares -->
@@ -135,14 +126,19 @@
         </section>
       }
 
-      <!-- SECCIÓN 2: OTRAS COLECCIONES (GRILLA EDITORIAL DE 4 CARDS) -->
+      @if (!coleccionDestacada() && otrasColecciones().length === 0) {
+        <p id="colecciones-vacias" class="section-subtitle">La tienda aún no tiene colecciones publicadas.</p>
+      }
+
+      <!-- SECCIÓN 2: OTRAS COLECCIONES -->
+      @if (otrasColecciones().length > 0) {
       <section class="editorial-section">
         <div class="section-header">
           <h2 class="section-title">
             Otras colecciones
           </h2>
           <p class="section-subtitle">
-            Explora las colecciones históricas de la firma que aún cuentan con piezas disponibles en archivo.
+            Más colecciones de la tienda.
           </p>
         </div>
 
@@ -158,27 +154,17 @@
               [attr.aria-label]="'Explorar colección ' + col.nombre">
               <!-- Contenedor Imagen Colección con Badges -->
               <div class="image-box">
-                <img
-                  [src]="col.imagen_portada || 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=800&auto=format&fit=crop'"
-                  [alt]="col.nombre"
-                  class="card-image"
-                  loading="lazy"
-                  (error)="onImgError($event)"
-                />
+                <app-imagen-prenda [src]="col.imagen_portada" [alt]="col.nombre" clase="card-image" />
 
                 <!-- Badges superiores apilados -->
                 <div class="badges-container">
-                  <span class="badge-editorial-tag">
-                    {{ col.badge_edicion || ('EDICIÓN ' + col.temporada_nombre) }}
-                  </span>
-                  @if (col.estado_disponibilidad === 'ÚLTIMAS UNIDADES' || (col.total_prendas <= 2 && col.total_prendas > 0)) {
-                    <span class="badge-ultimas-tag">
-                      ÚLTIMAS UNIDADES
-                    </span>
-                  } @else {
-                    <span class="badge-disponible-tag">
-                      {{ col.estado_disponibilidad || 'DISPONIBLE' }}
-                    </span>
+                  @if (col.badge_edicion) {
+                    <span class="badge-editorial-tag">{{ col.badge_edicion }}</span>
+                  }
+                  @if (col.badge_disponibilidad === 'ÚLTIMAS UNIDADES') {
+                    <span class="badge-ultimas-tag">ÚLTIMAS UNIDADES</span>
+                  } @else if (col.badge_disponibilidad) {
+                    <span class="badge-disponible-tag">{{ col.badge_disponibilidad }}</span>
                   }
                 </div>
               </div>
@@ -195,15 +181,12 @@
                 </h3>
 
                 <p class="collection-description">
-                  {{ col.descripcion || 'Hilados seleccionados y cortes atemporales preservados en el archivo histórico.' }}
+                  {{ col.descripcion }}
                 </p>
 
                 <!-- Pie de Card: Taller / Swatches + Botón Acción -->
                 <div class="card-footer-row">
-                  <div class="swatches-group">
-                    <span class="swatch-dot" style="background-color: #C19A6B;" title="Camel"></span>
-                    <span class="swatch-dot" style="background-color: #1F1F1F;" title="Ébano"></span>
-                  </div>
+                  <div class="swatches-group"></div>
 
                   <span class="ver-link">
                     <span>VER COLECCIÓN</span>
@@ -215,6 +198,7 @@
           }
         </div>
       </section>
+      }
     }
 
   </main>
@@ -226,19 +210,16 @@
         <span class="brand-name">
           <app-marca-tienda />
         </span>
-        <span class="brand-tagline">
-          Curated Editorial & Modern Garments
-        </span>
       </div>
 
       <nav class="footer-nav">
-        <a [routerLink]="'/colecciones' | rutaPortal">EDITORIAL</a>
-        <a [routerLink]="'/inicio' | rutaPortal">ATELIER</a>
-        <a [routerLink]="'/perfil' | rutaPortal">CONCIERGE</a>
+        <a [routerLink]="'/colecciones' | rutaPortal">COLECCIONES</a>
+        <a [routerLink]="'/inicio' | rutaPortal">INICIO</a>
+        <a [routerLink]="'/perfil' | rutaPortal">PERFIL</a>
       </nav>
 
       <div class="copyright-block">
-        © 2025 Fashion Store Flagship. All rights reserved.
+        © <app-marca-tienda />
       </div>
     </div>
   </footer>

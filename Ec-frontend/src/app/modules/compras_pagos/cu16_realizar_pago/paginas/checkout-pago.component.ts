@@ -19,7 +19,6 @@ import { PagoService } from '../servicios/pago.service';
 import { StripeConfigService } from '../servicios/stripe-config.service';
 import { StripeLoaderService } from '../servicios/stripe-loader.service';
 import { ImportePipe } from '../../../../core/tenant/moneda';
-import { formatearImporte } from '../../../../core/tenant/moneda';
 
 /** Duración informativa del código Bizum/QR mostrado en pantalla (§0.6 de la especificación). */
 const SEGUNDOS_CODIGO_QR = 5 * 60;
@@ -77,14 +76,6 @@ export class CheckoutPagoComponent implements OnInit, OnDestroy {
   /** Formato dinámico del temporizador: MM:SS */
   protected readonly tiempoRestanteFormateado = computed(() => {
     return this.pagoService.formatearTiempoRestante(this.segundosRestantes());
-  });
-
-  /** Cálculo de cuota en 3 plazos con Atelier Pay */
-  protected readonly cuota3Plazos = computed(() => {
-    const r = this.resumen();
-    if (!r) return formatearImporte(0);
-    const totalNum = Number(r.total) || 0;
-    return formatearImporte(totalNum / 3, r.moneda);
   });
 
   /** Boutiques reales de expedición de la orden, sin repetir (nunca literales inventados). */

@@ -14,7 +14,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductoDetalleService } from '../servicios/producto-detalle.service';
 import {
   DisponibilidadSucursales,
-  GaleriaToma,
   ProductoDetalle,
   ReservaConfirmacion,
   TallaResumen,
@@ -78,12 +77,12 @@ export class ProductoDetalleComponent implements OnInit {
     const disp = this.disponibilidad();
     const v = this.varianteActiva();
     if (!disp || !v) {
-      return 'Consultando existencias en boutiques...';
+      return 'Consultando existencias en las sucursales…';
     }
 
     const sucsConStock = disp.sucursales.filter((s) => s.cantidad_disponible > 0);
     if (sucsConStock.length === 0) {
-      return 'Agotada para salida inmediata en boutiques. Admite confección a medida bajo pedido.';
+      return 'Sin existencias en las sucursales por ahora.';
     }
 
     const detalleSedes = sucsConStock
@@ -91,7 +90,7 @@ export class ProductoDetalleComponent implements OnInit {
       .map((s) => `${s.cantidad_disponible} unidad${s.cantidad_disponible > 1 ? 'es' : ''} en ${s.nombre}`)
       .join(' y ');
 
-    return `${detalleSedes}. Salida inmediata disponible.`;
+    return `${detalleSedes}.`;
   });
 
   protected readonly sucursalesActivas = computed(() => {
@@ -126,59 +125,6 @@ export class ProductoDetalleComponent implements OnInit {
     return Array.from(tallasMap.values()).sort((a, b) => a.orden - b.orden);
   });
 
-  /**
-   * Precio acumulado del look complementario Atelier.
-   */
-  protected readonly totalLookPrecio = computed<string>(() => {
-    const prod = this.producto();
-    if (!prod) return '0.00';
-    let total = Number(prod.precio_final || 0);
-    for (const comp of prod.piezas_look_complementario || []) {
-      total += Number(comp.precio_final || 0);
-    }
-    return total.toFixed(2);
-  });
-
-  /**
-   * Galería de tomas de la MISMA prenda seleccionada en diferentes ángulos:
-   * Toma 1: Frontal de la prenda.
-   * Toma 2: Detalle macro del tejido / cuello / escote de la misma prenda.
-   * Toma 3: Silueta y caída del drapeado de la misma prenda.
-   * Toma 4: Acabado inferior de costura y bajo de la misma prenda.
-   */
-  protected readonly galeriaPrenda = computed<GaleriaToma[]>(() => {
-    const prod = this.producto();
-    if (!prod || !prod.imagen_principal) return [];
-
-    const imgBase = prod.imagen_principal;
-    const cleanUrl = imgBase.split('?')[0];
-
-    const tomas: GaleriaToma[] = [
-      {
-        url: imgBase,
-        etiqueta: 'FRONTAL',
-        orden: 1,
-      },
-      {
-        url: `${cleanUrl}?auto=format&fit=crop&w=1000&h=1200&crop=top&q=85`,
-        etiqueta: 'DETALLE TEJIDO',
-        orden: 2,
-      },
-      {
-        url: `${cleanUrl}?auto=format&fit=crop&w=1000&h=1200&crop=center&q=85`,
-        etiqueta: 'SILUETA & CAÍDA',
-        orden: 3,
-      },
-      {
-        url: `${cleanUrl}?auto=format&fit=crop&w=1000&h=1200&crop=bottom&q=85`,
-        etiqueta: 'ACABADO & COSTURA',
-        orden: 4,
-      },
-    ];
-
-    return tomas;
-  });
-
   ngOnInit(): void {
     this.catalogoService.cargarFavoritos(); // CU-I05
     this.route.paramMap.subscribe((params) => {
@@ -198,7 +144,7 @@ export class ProductoDetalleComponent implements OnInit {
     this.detalleService.obtenerDetalle(id).subscribe({
       next: (data) => {
         this.producto.set(data);
-        this.imagenPrincipal.set(data.imagen_principal);
+        this.imagenPrincipal.set(data.imagen_principal ?? '');
         this.totalGuardados.set(data.total_guardados ?? 0);
         this.tomaActivaIndice.set(0);
 

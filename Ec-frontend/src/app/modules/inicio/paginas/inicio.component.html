@@ -21,24 +21,23 @@
     <div>
       <div class="flex items-center space-x-2">
         <span class="w-2 h-2 rounded-full bg-[#A88B64]"></span>
-        <span class="text-[11px] font-semibold tracking-[0.2em] text-[#777777] uppercase">BIENVENIDA DE NUEVO</span>
+        <span class="text-[11px] font-semibold tracking-[0.2em] text-[#777777] uppercase">BIENVENIDO DE NUEVO</span>
       </div>
       <h2 class="text-xl md:text-2xl font-serif text-[#111111] font-normal tracking-tight mt-0.5">
-        Bienvenida, {{ nombreUsuario() }}
+        Hola, {{ nombreUsuario() }}
       </h2>
       <p class="text-[12px] text-[#666666] tracking-wide mt-1 hidden sm:block">
-        Novedades seleccionadas y colecciones cápsula curadas exclusivamente para tu silueta y estilo personal.
+        Novedades y colecciones de la tienda.
       </p>
     </div>
 
-    <!-- Chip Boutique Habitual -->
-    <div class="self-start md:self-auto flex items-center space-x-2.5 bg-[#FAF9F6] border border-[#E8E6E1] rounded-full px-4 py-2 text-[11px] tracking-[0.15em] text-[#444444] uppercase">
-      <svg class="w-3.5 h-3.5 text-[#A88B64]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-      </svg>
-      <span class="font-medium text-[#777777]">ATELIER HABITUAL:</span>
-      <span class="font-semibold text-black">{{ boutiqueReferencia() }}</span>
-    </div>
+    <!-- Sucursal de tu última compra (dato real; sin compras no se muestra) -->
+    @if (boutiqueReferencia()) {
+      <div class="self-start md:self-auto flex items-center space-x-2.5 bg-[#FAF9F6] border border-[#E8E6E1] rounded-full px-4 py-2 text-[11px] tracking-[0.15em] text-[#444444] uppercase">
+        <span class="font-medium text-[#777777]">TU TIENDA:</span>
+        <span id="inicio-sucursal" class="font-semibold text-black">{{ boutiqueReferencia() }}</span>
+      </div>
+    }
   </section>
 
   <!-- ========================================================================= -->
@@ -46,14 +45,6 @@
   <!-- ========================================================================= -->
   <section class="max-w-[1440px] w-full mx-auto px-6 pt-6 pb-4">
     <div class="relative w-full rounded-2xl overflow-hidden min-h-[380px] md:min-h-[460px] flex items-center bg-[#1F1E1C] shadow-lg">
-      <!-- Imagen de Fondo Atelier -->
-      <img
-        src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1600&auto=format&fit=crop&q=85"
-        alt="Boutique y Atelier Haute Couture"
-        class="absolute inset-0 w-full h-full object-cover object-center opacity-45 transform scale-105 hover:scale-100 transition-transform duration-1000"
-      />
-      <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-transparent"></div>
-
       <!-- Contenido Hero -->
       <div class="relative z-10 max-w-2xl px-8 md:px-14 py-12 text-white">
         <!-- Tag Pill Temporada -->
@@ -69,7 +60,7 @@
 
         <!-- Subtítulo -->
         <p class="text-sm md:text-base text-[#E5E5E5] font-light mt-3 leading-relaxed max-w-xl">
-          Líneas puras, patronaje contemporáneo y tejidos nobles seleccionados en Biella y Lyon para una silueta atemporal sin concesiones.
+          Prendas seleccionadas para cada temporada.
         </p>
 
         <!-- Botón de Acción Principal (CTA CU36) -->
@@ -95,7 +86,7 @@
     <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-[#F0EFEB] pb-5 gap-3">
       <div>
         <span class="text-[10px] font-bold tracking-[0.25em] text-[#8C6D46] uppercase">
-          SELECCIÓN A MEDIDA • ATELIER RECOMMENDS
+          SELECCIÓN PARA TI
         </span>
         <h2 class="text-2xl md:text-3xl font-serif text-[#111111] font-normal tracking-tight mt-1">
           Recomendado para ti
@@ -149,11 +140,13 @@
             <!-- Contenedor Visual de Prenda -->
             <div class="relative w-full aspect-[3/4] overflow-hidden rounded-lg bg-[#F8F7F5]">
               <!-- Badge Editorial Superior -->
-              <div class="absolute top-3 left-3 z-10">
-                <span class="inline-block bg-black/80 backdrop-blur-sm text-white text-[9px] font-bold tracking-[0.2em] px-2.5 py-1 rounded uppercase">
-                  {{ item.badge_editorial || 'ALTA COSTURA' }}
-                </span>
-              </div>
+              @if (item.badge_editorial) {
+                <div class="absolute top-3 left-3 z-10">
+                  <span class="inline-block bg-black/80 backdrop-blur-sm text-white text-[9px] font-bold tracking-[0.2em] px-2.5 py-1 rounded uppercase">
+                    {{ item.badge_editorial }}
+                  </span>
+                </div>
+              }
 
               <!-- Botón Favoritos (Wishlist) -->
               <button
@@ -174,11 +167,7 @@
               </button>
 
               <!-- Fotografía de Prenda -->
-              <img
-                [src]="item.imagen_url || 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80'"
-                [alt]="item.nombre"
-                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
-              />
+              <app-imagen-prenda [src]="item.imagen_url" [alt]="item.nombre" clase="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700" />
             </div>
 
             <!-- Detalles del Producto -->
@@ -197,18 +186,15 @@
 
                 <!-- Descripción Corta -->
                 <p class="text-xs text-[#666666] font-light mt-1.5 line-clamp-2 leading-relaxed">
-                  {{ item.descripcion || 'Caída etérea con patronaje artesanal contemporáneo y selección textil de alta costura.' }}
+                  {{ item.descripcion }}
                 </p>
 
-                <!-- Tonalidad y Origen Textil -->
-                <div class="mt-3 flex items-center justify-between text-[10px] tracking-[0.15em] text-[#777777] uppercase border-t border-[#F2EFEB] pt-2.5">
-                  <div class="flex items-center space-x-1.5">
-                    <span>TONO:</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#E5DFD5] border border-[#CCCCCC]"></span>
-                    <span class="font-medium text-[#222222]">{{ item.tono_principal || 'Marfil Puro' }}</span>
+                @if (item.tono_principal) {
+                  <div class="mt-3 flex items-center text-[10px] tracking-[0.15em] text-[#777777] uppercase border-t border-[#F2EFEB] pt-2.5 space-x-1.5">
+                    <span>COLOR:</span>
+                    <span class="font-medium text-[#222222]">{{ item.tono_principal }}</span>
                   </div>
-                  <span class="font-semibold text-[#8C6D46]">{{ item.subtitulo_atelier || 'SEDA DE LYON' }}</span>
-                </div>
+                }
               </div>
 
               <!-- Botones de Acción -->
@@ -247,11 +233,11 @@
         </div>
 
         <span class="text-[10px] font-bold tracking-[0.25em] text-[#8C6D46] uppercase">
-          CURADURÍA PERSONALIZADA EN PREPARACIÓN
+          SELECCIÓN PERSONALIZADA
         </span>
 
         <h3 class="text-2xl font-serif text-[#111111] font-normal tracking-tight mt-2">
-          Personalización Atelier
+          Aún no hay recomendaciones
         </h3>
 
         <!-- Mensaje Normativo Obligatorio (CU18) -->
@@ -295,134 +281,11 @@
 
   </section>
 
-  <!-- ========================================================================= -->
-  <!-- 6. SECCIÓN "EXPERIENCIA ATELIER" (SERVICIOS Y GARANTÍAS EXCLUSIVAS)      -->
-  <!-- ========================================================================= -->
-  <section class="max-w-[1440px] w-full mx-auto px-6 py-10 border-t border-[#F0EFEB]">
-    <span class="text-[10px] font-bold tracking-[0.25em] text-[#777777] uppercase">
-      GARANTÍA Y SERVICIOS EXCLUSIVOS
-    </span>
-    <h3 class="text-2xl md:text-3xl font-serif text-[#111111] font-normal tracking-tight mt-1 mb-8">
-      Experiencia Atelier
-    </h3>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Tarjeta 1: Patronaje a Medida -->
-      <div class="border border-[#ECEAE6] bg-[#FAF9F6] p-6 rounded-2xl flex items-start space-x-4">
-        <div class="w-12 h-12 rounded-xl bg-white border border-[#E5E2DC] flex items-center justify-center flex-shrink-0 text-[#8C6D46]">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14.25l6-6m4.5-3.75l-1.5-1.5a2.121 2.121 0 00-3 0L3 15v6h6L21 9a2.121 2.121 0 000-3z"/>
-          </svg>
-        </div>
-        <div>
-          <h4 class="font-serif text-base font-semibold text-[#111111]">Patronaje a Medida en Serrano</h4>
-          <p class="text-xs text-[#666666] font-light mt-1.5 leading-relaxed">
-            Ajuste de sastrería gratuito en nuestra Flagship de Madrid con sastre personal asignado para cada adquisición.
-          </p>
-        </div>
-      </div>
-
-      <!-- Tarjeta 2: Entrega con Guante Blanco -->
-      <div class="border border-[#ECEAE6] bg-[#FAF9F6] p-6 rounded-2xl flex items-start space-x-4">
-        <div class="w-12 h-12 rounded-xl bg-white border border-[#E5E2DC] flex items-center justify-center flex-shrink-0 text-[#8C6D46]">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25V3.75A1.125 1.125 0 0013.125 2.625h-7.5A1.125 1.125 0 004.5 3.75v10.5"/>
-          </svg>
-        </div>
-        <div>
-          <h4 class="font-serif text-base font-semibold text-[#111111]">Entrega con Guante Blanco</h4>
-          <p class="text-xs text-[#666666] font-light mt-1.5 leading-relaxed">
-            Envío exprés en 2 horas en Madrid capital o entrega personalizada con servicio de prueba privada a domicilio.
-          </p>
-        </div>
-      </div>
-
-      <!-- Tarjeta 3: Trazabilidad de Tejidos -->
-      <div class="border border-[#ECEAE6] bg-[#FAF9F6] p-6 rounded-2xl flex items-start space-x-4">
-        <div class="w-12 h-12 rounded-xl bg-white border border-[#E5E2DC] flex items-center justify-center flex-shrink-0 text-[#8C6D46]">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-          </svg>
-        </div>
-        <div>
-          <h4 class="font-serif text-base font-semibold text-[#111111]">Trazabilidad Integral de Tejidos</h4>
-          <p class="text-xs text-[#666666] font-light mt-1.5 leading-relaxed">
-            Certificación artesanal de lana virgen de Biella y seda orgánica pura trazada en origen con pasaporte digital.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
+ <!-- ========================================================================= -->
   <!-- 7. FOOTER EDITORIAL DE ALTA COSTURA                                       -->
   <!-- ========================================================================= -->
   <footer class="w-full bg-[#FAF9F6] border-t border-[#E8E6E1] mt-auto">
-    <div class="max-w-[1440px] mx-auto px-6 py-14">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
-
-        <!-- Columna 1: Marca y Manifiesto -->
-        <div class="space-y-4">
-          <span class="text-sm font-semibold tracking-[0.25em] text-[#111111] uppercase"><app-marca-tienda /></span>
-          <p class="text-xs text-[#666666] leading-relaxed font-light">
-            Arquitectura de prendas atemporales. Un compromiso continuo hacia la sobriedad formal, el patronaje escultórico y la trazabilidad responsable de cada fibra textil.
-          </p>
-          <div class="pt-2">
-            <span class="text-[10px] font-bold tracking-[0.2em] text-[#8C6D46] uppercase">MANIFIESTO DE SOSTENIBILIDAD</span>
-            <p class="text-[11px] text-[#777777] mt-1 font-light">
-              Producción en series limitadas con hilaturas orgánicas certificadas.
-            </p>
-          </div>
-        </div>
-
-        <!-- Columna 2: Flagship Madrid -->
-        <div class="space-y-2 text-xs text-[#555555]">
-          <span class="text-[11px] font-semibold tracking-[0.2em] text-black uppercase block mb-3">MADRID FLAGSHIP</span>
-          <p class="font-medium text-black">Calle Serrano, 48</p>
-          <p>28001 Salamanca, Madrid</p>
-          <p class="text-[#777777] pt-1">Lunes a Sábado — 10:30 a 20:30</p>
-          <p class="text-[#8C6D46] font-medium">+34 914 220 180</p>
-        </div>
-
-        <!-- Columna 3: Flagship París -->
-        <div class="space-y-2 text-xs text-[#555555]">
-          <span class="text-[11px] font-semibold tracking-[0.2em] text-black uppercase block mb-3">PARIS ATELIER</span>
-          <p class="font-medium text-black">Rue du Faubourg Saint-Honoré, 22</p>
-          <p>75008 Madeleine, Paris</p>
-          <p class="text-[#777777] pt-1">Lundi à Samedi — 10:00 à 19:30</p>
-          <p class="text-[#8C6D46] font-medium">+33 1 42 68 55 00</p>
-        </div>
-
-        <!-- Columna 4: Newsletter Exclusiva -->
-        <div class="space-y-3">
-          <span class="text-[11px] font-semibold tracking-[0.2em] text-black uppercase block">ACCESO EN PRIMICIA</span>
-          <p class="text-xs text-[#666666] font-light leading-relaxed">
-            Acceda a nuestras presentaciones estacionales, aperturas privadas y ediciones limitadas.
-          </p>
-          <div class="flex items-center space-x-2 pt-1">
-            <input
-              type="email"
-              placeholder="Correo electrónico"
-              class="flex-1 bg-white border border-[#D5D2CD] px-3.5 py-2.5 rounded-lg text-xs text-black placeholder-[#999999] focus:outline-none focus:border-black"
-            />
-            <button class="px-4 py-2.5 bg-black text-white text-[10px] font-semibold tracking-[0.2em] uppercase rounded-lg hover:bg-[#333333] transition-colors">
-              SUSCRIBIR
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Barra Inferior de Copyright y Legal -->
-      <div class="mt-12 pt-6 border-t border-[#E8E6E1] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#777777] tracking-wider uppercase gap-3">
-        <span>© 2025 <app-marca-tienda />. TODOS LOS DERECHOS RESERVADOS.</span>
-        <div class="flex items-center space-x-6">
-          <a href="#" class="hover:text-black transition-colors">Aviso Legal</a>
-          <a href="#" class="hover:text-black transition-colors">Política de Privacidad</a>
-          <a href="#" class="hover:text-black transition-colors">Términos y Condiciones</a>
-        </div>
-      </div>
-    </div>
+    <p class="max-w-[1440px] mx-auto px-6 py-8 text-[11px] text-[#777777] tracking-wider uppercase">© <app-marca-tienda /></p>
   </footer>
 
   <!-- ========================================================================= -->

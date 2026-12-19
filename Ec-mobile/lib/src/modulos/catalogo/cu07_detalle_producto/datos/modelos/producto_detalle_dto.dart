@@ -5,9 +5,10 @@ class ProductoDetalleDto {
   final int idProducto;
   final String nombre;
   final String? descripcion;
-  final String subtituloAtelier;
+  /// Colección real o, si no tiene, categoría (pulido 1).
+  final String? subtituloAtelier;
+  /// «−N %», «ÚLTIMAS UNIDADES» o «AGOTADA»; nulo si no hay dato.
   final String? etiquetaBadge;
-  final String skuBase;
   final double precioBase;
   final double precioFinal;
   final bool tieneDescuento;
@@ -17,8 +18,6 @@ class ProductoDetalleDto {
   final String? imagenUrl;
   final List<ImagenAnguloDto> galeriaAngulos;
   final String? modeloArUrl;
-  final String? modeloInfo;
-  final ComposicionNobleDto composicion;
   final List<ColorDetalleDto> coloresDisponibles;
   final List<TallaDetalleDto> tallasDisponibles;
   final List<VarianteDetalleDto> variantes;
@@ -29,9 +28,8 @@ class ProductoDetalleDto {
     required this.idProducto,
     required this.nombre,
     this.descripcion,
-    required this.subtituloAtelier,
+    this.subtituloAtelier,
     this.etiquetaBadge,
-    required this.skuBase,
     required this.precioBase,
     required this.precioFinal,
     required this.tieneDescuento,
@@ -41,8 +39,6 @@ class ProductoDetalleDto {
     this.imagenUrl,
     required this.galeriaAngulos,
     this.modeloArUrl,
-    this.modeloInfo,
-    required this.composicion,
     required this.coloresDisponibles,
     required this.tallasDisponibles,
     required this.variantes,
@@ -57,10 +53,6 @@ class ProductoDetalleDto {
     final galeria = rawGaleria
         .map((g) => ImagenAnguloDto.fromJson(g as Map<String, dynamic>))
         .toList();
-
-    // Composición noble
-    final compJson = json['composicion'] as Map<String, dynamic>? ?? {};
-    final composicion = ComposicionNobleDto.fromJson(compJson);
 
     // Colores disponibles
     final rawColores = json['colores_disponibles'] as List<dynamic>? ?? [];
@@ -88,11 +80,10 @@ class ProductoDetalleDto {
 
     return ProductoDetalleDto(
       idProducto: json['id_producto'] as int? ?? 0,
-      nombre: json['nombre'] as String? ?? 'Prenda Atelier',
+      nombre: json['nombre'] as String? ?? '',
       descripcion: json['descripcion'] as String?,
-      subtituloAtelier: json['subtitulo_atelier'] as String? ?? 'ALTA COSTURA · ATELIER',
+      subtituloAtelier: json['subtitulo_atelier'] as String?,
       etiquetaBadge: json['etiqueta_badge'] as String?,
-      skuBase: json['sku_base'] as String? ?? 'ATEL-BASE',
       precioBase: _toDouble(json['precio_base']),
       precioFinal: _toDouble(json['precio_final']),
       tieneDescuento: json['tiene_descuento'] as bool? ?? false,
@@ -104,8 +95,6 @@ class ProductoDetalleDto {
       imagenUrl: resolverUrlRecurso(json['imagen_principal'] as String?),
       galeriaAngulos: galeria,
       modeloArUrl: resolverUrlRecurso(json['modelo_ar_url'] as String?),
-      modeloInfo: json['modelo_info'] as String? ?? 'MODELO: 1,77M - TALLA 38 ES',
-      composicion: composicion,
       coloresDisponibles: colores,
       tallasDisponibles: tallas,
       variantes: variantes,
@@ -127,57 +116,20 @@ class ProductoDetalleDto {
 /// DTO para ángulos fotográficos de la misma prenda auténtica
 class ImagenAnguloDto {
   final String url;
-  final String etiqueta;
+  final String? etiqueta;
   final int orden;
 
   const ImagenAnguloDto({
     required this.url,
-    required this.etiqueta,
+    this.etiqueta,
     required this.orden,
   });
 
   factory ImagenAnguloDto.fromJson(Map<String, dynamic> json) {
     return ImagenAnguloDto(
       url: resolverUrlRecurso(json['url'] as String?) ?? '',
-      etiqueta: json['etiqueta'] as String? ?? 'VISTA ATELIER',
+      etiqueta: json['etiqueta'] as String?,
       orden: json['orden'] as int? ?? 1,
-    );
-  }
-}
-
-/// DTO para la ficha técnica y composición noble (CU07)
-class ComposicionNobleDto {
-  final String cuerpoPrincipal;
-  final String forroInterior;
-  final String tecnicaTextil;
-  final String descripcionConfeccion;
-  final List<String> instruccionesCuidado;
-
-  const ComposicionNobleDto({
-    required this.cuerpoPrincipal,
-    required this.forroInterior,
-    required this.tecnicaTextil,
-    required this.descripcionConfeccion,
-    required this.instruccionesCuidado,
-  });
-
-  factory ComposicionNobleDto.fromJson(Map<String, dynamic> json) {
-    final rawCuidados = json['instrucciones_cuidado'] as List<dynamic>? ?? [];
-    final cuidados = rawCuidados.map((c) => c.toString()).toList();
-
-    return ComposicionNobleDto(
-      cuerpoPrincipal: json['cuerpo_principal'] as String? ?? '100% Seda Natural 22 Momme',
-      forroInterior: json['forro_interior'] as String? ?? 'Crepé de seda puro transpirable',
-      tecnicaTextil: json['tecnica_textil'] as String? ?? 'Plisado artesanal al vapor de Lyon',
-      descripcionConfeccion: json['descripcion_confeccion'] as String? ??
-          'Textura micro-plisada artesanal con caída orgánica al movimiento.',
-      instruccionesCuidado: cuidados.isNotEmpty
-          ? cuidados
-          : [
-              'Limpieza profesional en seco con percloroetileno moderado.',
-              'Planchado únicamente vertical mediante vapor suave a distancia mínima de 15 cm.',
-              'Conservar en su funda transpirable de algodón incluida para mantener el porte.',
-            ],
     );
   }
 }
@@ -201,7 +153,7 @@ class ColorDetalleDto {
   factory ColorDetalleDto.fromJson(Map<String, dynamic> json) {
     return ColorDetalleDto(
       idColor: json['id_color'] as int? ?? 0,
-      nombre: json['nombre'] as String? ?? 'Color Atelier',
+      nombre: json['nombre'] as String? ?? '',
       codigoHex: json['codigo_hex'] as String? ?? '#000000',
       disponible: json['disponible'] as bool? ?? true,
       imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?),
@@ -228,7 +180,7 @@ class TallaDetalleDto {
   factory TallaDetalleDto.fromJson(Map<String, dynamic> json) {
     return TallaDetalleDto(
       idTalla: json['id_talla'] as int? ?? 0,
-      codigo: json['codigo'] as String? ?? '38',
+      codigo: json['codigo'] as String? ?? '',
       orden: json['orden'] as int? ?? 1,
       disponible: json['disponible'] as bool? ?? true,
       stockTotal: json['stock_total'] as int? ?? 0,
@@ -275,12 +227,12 @@ class VarianteDetalleDto {
       idVariante: json['id_variante'] as int? ?? 0,
       idProducto: json['id_producto'] as int? ?? 0,
       idTalla: json['id_talla'] as int? ?? 0,
-      tallaCodigo: json['talla_codigo'] as String? ?? '38',
+      tallaCodigo: json['talla_codigo'] as String? ?? '',
       tallaOrden: json['talla_orden'] as int? ?? 1,
       idColor: json['id_color'] as int? ?? 0,
-      colorNombre: json['color_nombre'] as String? ?? 'Color',
+      colorNombre: json['color_nombre'] as String? ?? '',
       colorHex: json['color_hex'] as String? ?? '#000000',
-      sku: json['sku'] as String? ?? 'SKU-VAR',
+      sku: json['sku'] as String? ?? '',
       precioExtra: ProductoDetalleDto._toDouble(json['precio_extra']),
       precioFinalVariante: ProductoDetalleDto._toDouble(json['precio_final_variante']),
       stockTotalDisponible: json['stock_total_disponible'] as int? ?? 0,
@@ -327,9 +279,9 @@ class SucursalDisponibilidadDto {
   factory SucursalDisponibilidadDto.fromJson(Map<String, dynamic> json) {
     return SucursalDisponibilidadDto(
       idSucursal: json['id_sucursal'] as int? ?? 0,
-      nombre: json['nombre'] as String? ?? 'Boutique Insignia',
-      ciudad: json['ciudad'] as String? ?? 'Madrid',
-      direccion: json['direccion'] as String? ?? 'Calle Serrano 48',
+      nombre: json['nombre'] as String? ?? '',
+      ciudad: json['ciudad'] as String? ?? '',
+      direccion: json['direccion'] as String? ?? '',
       telefono: json['telefono'] as String?,
       horarioApertura: json['horario_apertura'] as String? ?? '09:00',
       horarioCierre: json['horario_cierre'] as String? ?? '20:00',
@@ -399,9 +351,9 @@ class PiezaLookDto {
   factory PiezaLookDto.fromJson(Map<String, dynamic> json) {
     return PiezaLookDto(
       idProducto: json['id_producto'] as int? ?? 0,
-      nombre: json['nombre'] as String? ?? 'Pieza de Look',
-      subtituloAtelier: json['subtitulo_atelier'] as String? ?? 'ALTA COSTURA ATELIER',
-      categoria: json['categoria'] as String? ?? 'Moda',
+      nombre: json['nombre'] as String? ?? '',
+      subtituloAtelier: json['subtitulo_atelier'] as String? ?? '',
+      categoria: json['categoria'] as String? ?? '',
       precioBase: ProductoDetalleDto._toDouble(json['precio_base']),
       precioFinal: ProductoDetalleDto._toDouble(json['precio_final']),
       imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?),
@@ -435,7 +387,7 @@ class ReservaCrearInDto {
       'id_sucursal': idSucursal,
       'fecha_hora_atencion': fechaHoraAtencion.toIso8601String(),
       'canal_origen': canalOrigen,
-      'observacion': observacion ?? 'Cita privada de prueba en boutique',
+      'observacion': observacion,
       'items': lineas.map((l) => l.toJson()).toList(),
     };
   }
@@ -496,10 +448,10 @@ class ReservaCreadaOutDto {
 
     return ReservaCreadaOutDto(
       idReserva: json['id_reserva'] as int? ?? 0,
-      codigoReserva: json['codigo_reserva'] as String? ?? 'RES-PENDIENTE',
+      codigoReserva: json['codigo_reserva'] as String? ?? '',
       estado: json['estado'] as String? ?? 'pendiente',
       fechaHoraAtencion: json['fecha_hora_atencion'] as String? ?? '',
-      sucursalNombre: json['nombre_sucursal'] as String? ?? 'Boutique Insignia',
+      sucursalNombre: json['nombre_sucursal'] as String? ?? '',
       direccionSucursal: json['direccion_sucursal'] as String? ?? '',
       items: rawItems
           .map((i) => ReservaItemOutDto.fromJson(i as Map<String, dynamic>))

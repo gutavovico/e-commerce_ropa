@@ -292,7 +292,8 @@ export class PerfilComponent implements OnInit {
   /**
    * Acción de agendamiento de cita en atelier privado.
    */
+  /** Lleva a las reservas reales del cliente (pulido 1: antes prometía una llamada de un «concierge» inexistente). */
   agendarCita(): void {
-    alert('Nuestro Concierge de Haute Couture se pondrá en contacto para coordinar su cita privada.');
+    void this.router.navigate(this.portal.ruta(['/reservas']));
   }
 }

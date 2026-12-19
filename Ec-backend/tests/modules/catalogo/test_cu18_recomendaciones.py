@@ -137,14 +137,16 @@ def test_gemini_service_fallback_determinista_seda():
 
 
 def test_gemini_service_fallback_determinista_blazer():
-    """AC-2: El generador fallback retorna motivo de sastrería y lana para blazers."""
+    """AC-2: el fallback nombra la categoría y la sucursal reales, sin materiales inventados (pulido 1)."""
     service = GeminiService(api_key="")
     motivo = service.generar_motivo_recomendacion(
         categoria_principal="Blazers y Chaquetas",
         sucursal_nombre="Boutique Saint-Honoré (París)",
     )
-    assert "sastrería" in motivo.lower() or "lana" in motivo.lower()
-    assert "Boutique Saint-Honoré (París)" in motivo
+    assert motivo == "Basado en tu última compra de blazers y chaquetas en Boutique Saint-Honoré (París)."
+    assert "lana" not in motivo.lower()
+    sin_sucursal = service.generar_motivo_recomendacion(categoria_principal="Vestidos")
+    assert sin_sucursal == "Basado en tu última compra de vestidos." and "Serrano" not in sin_sucursal
 
 
 def test_gemini_service_con_error_conmuta_a_fallback():
@@ -291,7 +293,7 @@ def test_recomendaciones_cliente_con_compras_recomienda_afines_con_stock():
     assert item.id_producto == 2
     assert item.nombre == "Blazer estructurado en lana virgen"
     assert item.stock_total_disponible == 8
-    assert item.badge_editorial is not None
+    assert item.badge_editorial is None  # stock 8: sin etiqueta (solo −N %, ÚLTIMAS UNIDADES o AGOTADA)
     assert resultado.motivo_general is not None
     assert "Flagship Serrano (Madrid)" in resultado.boutique_referencia
 

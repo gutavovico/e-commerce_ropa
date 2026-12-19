@@ -51,6 +51,11 @@ class PantallaPerfil extends StatefulWidget {
 }
 
 class _PantallaPerfilState extends State<PantallaPerfil> {
+  String _iniciales(PerfilClienteDto perfil) {
+    String primera(String t) => t.trim().isEmpty ? '' : t.trim()[0].toUpperCase();
+    return '${primera(perfil.nombres)}${primera(perfil.apellidos)}';
+  }
+
   late final PerfilBloc _bloc;
   late final MisReservasBloc _reservasBloc;
   int _tabSeleccionado = 3; // Pestaña 'PERFIL' activa por defecto
@@ -247,7 +252,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Boutique / Entrega: ${pedido.nombreSucursalRetiro ?? pedido.nombreSucursal ?? 'Atelier Digital'}',
+                        'Boutique / Entrega: ${pedido.nombreSucursalRetiro ?? pedido.nombreSucursal ?? 'Compra en línea'}',
                         style: const TextStyle(fontSize: 11, color: Colors.black87),
                       ),
                       if (pedido.metodoPago != null) ...[
@@ -388,7 +393,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                       ),
                     ),
                     const Text(
-                      'Atelier VIP · Datos de Cuenta',
+                      'Datos de cuenta',
                       style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     const SizedBox(height: 20),
@@ -428,7 +433,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                       initialValue: tallaSeleccionada,
                       hint: const Text('Sin talla preferida'),
                       decoration: InputDecoration(
-                        labelText: 'Talla de Alta Costura',
+                        labelText: 'Talla preferida',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: const [
@@ -562,14 +567,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
             child: CircleAvatar(
               radius: 14,
               backgroundColor: Colors.grey.shade200,
-              backgroundImage: widget.habilitarImagenesRed
-                  ? const NetworkImage(
-                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
-                    )
-                  : null,
-              child: widget.habilitarImagenesRed
-                  ? null
-                  : const Icon(Icons.person, size: 14, color: Colors.black87),
+              child: const Icon(Icons.person, size: 14, color: Colors.black87),
             ),
           ),
         ],
@@ -606,22 +604,6 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                     letterSpacing: -0.5,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF5EFEB),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Text(
-                    '• ATELIER VIP',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF8A6D3B),
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -655,18 +637,14 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                             decoration: BoxDecoration(
                               color: Colors.grey.shade200,
                               borderRadius: BorderRadius.circular(16),
-                              image: widget.habilitarImagenesRed
-                                  ? const DecorationImage(
-                                      image: NetworkImage(
-                                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-                                      ),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
                             ),
-                            child: widget.habilitarImagenesRed
-                                ? null
-                                : const Icon(Icons.person, size: 36, color: Colors.grey),
+                            alignment: Alignment.center,
+                            // Pulido 1: iniciales del cliente, no la foto de una persona inventada
+                            child: Text(
+                              _iniciales(perfil),
+                              key: const Key('perfil-iniciales'),
+                              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Colors.grey),
+                            ),
                           ),
                           Positioned(
                             bottom: 2,
@@ -992,7 +970,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
               ..._bloc.pedidos.map((pedido) {
                 final primerItem = pedido.items.isNotEmpty ? pedido.items.first : null;
                 final imagenUrl = primerItem?.imagenUrl;
-                final tallaEtiqueta = primerItem != null ? 'T. ${primerItem.talla}' : 'ATELIER';
+                final tallaEtiqueta = primerItem != null ? 'T. ${primerItem.talla}' : '';
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -1080,7 +1058,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        pedido.nombreSucursalRetiro ?? pedido.nombreSucursal ?? 'Atelier Digital',
+                                        pedido.nombreSucursalRetiro ?? pedido.nombreSucursal ?? 'Compra en línea',
                                         style: const TextStyle(fontSize: 10, color: Colors.black87),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -1256,7 +1234,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
             // Metadatos de Sistema
             Center(
               child: Text(
-                '${EmpresaActual.instancia.marca.toUpperCase()} • VERSIÓN 4.12 ATELIER CLIENT',
+                EmpresaActual.instancia.marca.toUpperCase(),
                 style: TextStyle(fontSize: 9, color: Colors.grey, letterSpacing: 0.8),
               ),
             ),

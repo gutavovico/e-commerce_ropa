@@ -121,10 +121,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
                       // 3. Módulo "Recomendado para ti" (CU18)
                       _construirModuloRecomendaciones(context),
 
-                      const SizedBox(height: 28),
-
-                      // 4. Sección "Experiencia Atelier"
-                      _construirExperienciaAtelier(),
 
                       const SizedBox(height: 80),
                     ],
@@ -214,18 +210,17 @@ class _PantallaInicioState extends State<PantallaInicio> {
               border: Border.all(color: const Color(0xFFD5D2CD)),
             ),
             child: ClipOval(
-              child: widget.habilitarImagenesRed
-                  ? Image.network(
-                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.person, size: 20),
-                    )
-                  : const Icon(Icons.person, size: 20),
+              child: const Icon(Icons.person, size: 20), // pulido 1: sin foto de una persona inventada
             ),
           ),
         ),
       ],
     );
+  }
+
+  String? get _sucursalReferencia {
+    final e = _bloc.estado;
+    return e is InicioCargado ? e.boutiqueReferencia : null;
   }
 
   Widget _construirBarraBoutiqueYBienvenida() {
@@ -234,7 +229,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Chip Boutique
+          // Sucursal de la última compra (dato real; sin compras no se muestra)
+          if (_sucursalReferencia != null)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -247,12 +243,13 @@ class _PantallaInicioState extends State<PantallaInicio> {
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.storefront_outlined, size: 14, color: Color(0xFF666666)),
-                    SizedBox(width: 6),
+                  children: [
+                    const Icon(Icons.storefront_outlined, size: 14, color: Color(0xFF666666)),
+                    const SizedBox(width: 6),
                     Text(
-                      'BOUTIQUE SERRANO (MADRID)',
-                      style: TextStyle(
+                      _sucursalReferencia!.toUpperCase(),
+                      key: const Key('inicio-sucursal'),
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 1.2,
@@ -270,7 +267,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
 
           // Saludo
           const Text(
-            'BIENVENIDA DE NUEVO',
+            'BIENVENIDO DE NUEVO',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -290,7 +287,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Novedades seleccionadas y colecciones cápsula curadas exclusivamente para tu silueta y estilo personal.',
+            'Novedades y colecciones de la tienda.',
             style: TextStyle(
               fontSize: 12,
               height: 1.4,
@@ -312,15 +309,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
           color: const Color(0xFF1F1E1C),
           child: Stack(
             children: [
-              Positioned.fill(
-                child: Image.network(
-                  'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1200&auto=format&fit=crop&q=85',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: const Color(0xFF22201E),
-                  ),
-                ),
-              ),
               Positioned.fill(
                 child: Container(
                   color: Colors.black.withValues(alpha: 0.45),
@@ -369,7 +357,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
 
                     // Subtítulo
                     const Text(
-                      'Líneas puras, patronaje contemporáneo y tejidos nobles seleccionados en Biella y Lyon para una silueta atemporal.',
+                      'Prendas seleccionadas para cada temporada.',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -437,7 +425,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
-                      'SELECCIÓN A MEDIDA • ATELIER RECOMMENDS',
+                      'SELECCIÓN PARA TI',
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
@@ -600,8 +588,13 @@ class _PantallaInicioState extends State<PantallaInicio> {
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
                       child: AspectRatio(
                         aspectRatio: 1.05,
-                        child: Image.network(
-                          item.imagenUrl,
+                        child: item.imagenUrl == null
+                            ? Container(
+                                color: const Color(0xFFF2EFEB),
+                                child: const Icon(Icons.checkroom, color: Color(0xFFCCCCCC)),
+                              )
+                            : Image.network(
+                          item.imagenUrl!,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
                           errorBuilder: (context, error, stackTrace) => Container(
@@ -611,7 +604,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
                         ),
                       ),
                     ),
-                    // Badge Editorial
+                    // Etiqueta con dato real (−N %, ÚLTIMAS UNIDADES, AGOTADA)
+                    if (item.badgeEditorial != null)
                     Positioned(
                       top: 8,
                       left: 8,
@@ -622,7 +616,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          item.badgeEditorial,
+                          item.badgeEditorial!,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 8,
@@ -663,8 +657,9 @@ class _PantallaInicioState extends State<PantallaInicio> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (item.tonoPrincipal != null)
                       Text(
-                        'TONO: ${item.tonoPrincipal.toUpperCase()}',
+                        'COLOR: ${item.tonoPrincipal!.toUpperCase()}',
                         style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
@@ -772,7 +767,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
           const Icon(Icons.auto_awesome_outlined, size: 32, color: Color(0xFF8C6D46)),
           const SizedBox(height: 10),
           const Text(
-            'Personalización Atelier',
+            'Aún no hay recomendaciones',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -807,110 +802,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
                   letterSpacing: 1.2,
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _construirExperienciaAtelier() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'GARANTÍA Y SERVICIOS EXCLUSIVOS',
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.8,
-              color: Color(0xFF888888),
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Experiencia Atelier',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Tarjeta 1: Patronaje a Medida
-          _construirTarjetaServicio(
-            icono: Icons.architecture_outlined,
-            titulo: 'Patronaje a Medida en Serrano',
-            descripcion:
-                'Ajuste de sastrería gratuito y entallado artesanal en el Flagship de Madrid con cita previa personalizada.',
-          ),
-
-          const SizedBox(height: 12),
-
-          // Tarjeta 2: Entrega con Guante Blanco
-          _construirTarjetaServicio(
-            icono: Icons.local_shipping_outlined,
-            titulo: 'Entrega con Guante Blanco',
-            descripcion:
-                'Envío exprés en 2h o servicio privado de entrega personalizada con cita a domicilio.',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _construirTarjetaServicio({
-    required IconData icono,
-    required String titulo,
-    required String descripcion,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F6),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEAE7E1)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE0DDD5)),
-            ),
-            child: Icon(icono, size: 18, color: const Color(0xFF8C6D46)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  titulo,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  descripcion,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    height: 1.35,
-                    color: Color(0xFF666666),
-                  ),
-                ),
-              ],
             ),
           ),
         ],

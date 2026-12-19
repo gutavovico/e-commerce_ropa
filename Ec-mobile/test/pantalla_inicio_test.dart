@@ -58,7 +58,7 @@ class MockRecomendacionesApi implements RecomendacionesApi {
     return RecomendacionesResponseDto(
       tieneHistorial: tieneHistorial,
       motivoGeneral: 'Basado en tu última adquisición de sastrería y seda en Flagship Serrano (Madrid).',
-      boutiqueReferencia: 'Boutique Serrano (Madrid)',
+      boutiqueReferencia: 'Boutique Central - Santa Cruz',
       mensajeEmptyState:
           'Aún no contamos con suficientes interacciones o compras previas para personalizar tu selección. Explora nuestras colecciones activas para descubrir piezas afines a tu estilo',
       totalRecomendados: items.length,
@@ -142,9 +142,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('FASHION STORE'), findsOneWidget);
-    expect(find.text('BOUTIQUE SERRANO (MADRID)'), findsOneWidget);
-    expect(find.text('BIENVENIDA DE NUEVO'), findsOneWidget);
-    expect(find.text('Ana Valenzuela'), findsOneWidget);
+    expect(find.text('BOUTIQUE CENTRAL - SANTA CRUZ'), findsOneWidget); // sucursal real de la última compra
+    expect(find.text('BIENVENIDO DE NUEVO'), findsOneWidget);
+    expect(find.text('Ana Valenzuela'), findsNothing); // sin nombre inventado
   });
 
   testWidgets('PantallaInicio renderiza Hero Banner con tag NUEVA TEMPORADA y botón CTA', (tester) async {
@@ -194,7 +194,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Personalización Atelier'), findsOneWidget);
+    expect(find.text('Aún no hay recomendaciones'), findsOneWidget);
     expect(
       find.textContaining('Aún no contamos con suficientes interacciones o compras previas'),
       findsOneWidget,
@@ -202,7 +202,7 @@ void main() {
     expect(find.text('EXPLORAR CATÁLOGO COMPLETO →'), findsOneWidget);
   });
 
-  testWidgets('PantallaInicio renderiza sección Experiencia Atelier y garantías', (tester) async {
+  testWidgets('pulido 1: sin servicios ni garantías inventados', (tester) async {
     final mockApi = MockRecomendacionesApi();
     final bloc = InicioBloc(api: mockApi);
 
@@ -213,9 +213,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Experiencia Atelier'), findsOneWidget);
-    expect(find.text('Patronaje a Medida en Serrano'), findsOneWidget);
-    expect(find.text('Entrega con Guante Blanco'), findsOneWidget);
+    expect(find.text('Experiencia Atelier'), findsNothing);
+    expect(find.text('Patronaje a Medida en Serrano'), findsNothing);
+    expect(find.text('Entrega con Guante Blanco'), findsNothing);
   });
 
   testWidgets('PantallaInicio presionar + BOLSA incrementa contador y muestra toast', (tester) async {

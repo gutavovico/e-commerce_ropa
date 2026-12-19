@@ -14,6 +14,7 @@ from modules.catalogo.cu05_consultar_catalogo.esquemas import (
 )
 from modules.catalogo.cu05_consultar_catalogo.repositorio import CatalogoRepositorio
 from modules.catalogo.modelos import ProductoORM
+from modules.catalogo.presentacion_real import etiqueta_de, linea_de
 
 
 class CatalogoServicio:
@@ -100,7 +101,7 @@ class CatalogoServicio:
                     ColorItemOut(
                         id_color=var.color.id_color,
                         nombre=var.color.nombre,
-                        codigo_hex=var.color.codigo_hex or "#1A1A1A",
+                        codigo_hex=var.color.codigo_hex,
                     )
                 )
 
@@ -133,40 +134,10 @@ class CatalogoServicio:
                 descuento = (precio_base * pct / Decimal("100")).quantize(Decimal("0.01"))
                 precio_final = (precio_base - descuento).quantize(Decimal("0.01"))
 
-        # Determinar subtítulo de atelier según categoría / línea
-        categoria_nombre = p.categoria.nombre if p.categoria else "Prendas"
-        cat_lower = categoria_nombre.lower()
-        if "sastrer" in cat_lower or "traje" in cat_lower or "blazer" in cat_lower:
-            subtitulo_atelier = "SASTRERÍA ATELIER"
-        elif "vestido" in cat_lower or "gala" in cat_lower or "noche" in cat_lower:
-            subtitulo_atelier = "ALTA COSTURA"
-        elif "abrigo" in cat_lower or "chaqueta" in cat_lower or "trench" in cat_lower:
-            subtitulo_atelier = "ABRIGOS DE AUTOR"
-        elif "blusa" in cat_lower or "top" in cat_lower or "camisa" in cat_lower:
-            subtitulo_atelier = "BÁSICOS DE LUJO"
-        elif "punto" in cat_lower or "cashmere" in cat_lower:
-            subtitulo_atelier = "PUNTO & CASHMERE"
-        else:
-            subtitulo_atelier = "EDICIÓN ATELIER"
-
-        # Asignar badge editorial contextual
-        if tiene_descuento:
-            etiqueta_badge = f"-{porcentaje_descuento}% ATELIER"
-        elif stock_total > 0 and stock_total <= 5:
-            etiqueta_badge = "ÚLTIMAS UNIDADES"
-        elif not tiene_stock:
-            etiqueta_badge = "PRÓXIMO INGRESO"
-        else:
-            # Determinación editorial según ID de producto para variedad estética
-            badges_editoriales = [
-                "EDICIÓN LIMITADA",
-                "EN SERRANO",
-                "NOVEDAD",
-                "DISPONIBLE",
-                "SEDA PURA",
-                "LANA & SEDA",
-            ]
-            etiqueta_badge = badges_editoriales[p.id_producto % len(badges_editoriales)]
+        categoria_nombre = p.categoria.nombre if p.categoria else ""
+        # Pulido 1 (R-A, R-B): colección o categoría reales y etiqueta solo con dato; sin valoración inventada.
+        subtitulo_atelier = linea_de(p)
+        etiqueta_badge = etiqueta_de(porcentaje_descuento, stock_total if p.variantes else None)
 
         return ProductoCatalogoOut(
             id_producto=p.id_producto,
@@ -181,7 +152,6 @@ class CatalogoServicio:
             categoria_nombre=categoria_nombre,
             subtitulo_atelier=subtitulo_atelier,
             etiqueta_badge=etiqueta_badge,
-            rating_promedio=4.9,
             tallas_disponibles=tallas_disponibles,
             colores_disponibles=colores_disponibles,
             stock_total_disponible=stock_total,

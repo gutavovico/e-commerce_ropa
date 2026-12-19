@@ -30,7 +30,7 @@ export class AdminDashboardComponent implements OnInit {
 
   readonly usuario = computed(() => this.loginService.usuarioActual());
   readonly rolUsuario = computed(() =>
-    String(this.usuario()?.rol || 'administrador').toLowerCase().trim()
+    String(this.usuario()?.rol || '').toLowerCase().trim()
   );
   readonly esAdmin = computed(
     () => this.rolUsuario() === 'administrador' || this.rolUsuario() === 'admin'
@@ -38,15 +38,14 @@ export class AdminDashboardComponent implements OnInit {
   readonly esEncargado = computed(() => this.rolUsuario() === 'encargado_sucursal');
 
   readonly usuarioEmail = computed(
-    () => this.usuario()?.email || 'administrador@fashionstore.com'
+    () => this.usuario()?.email || ''
   );
   readonly usuarioNombre = computed(() => {
     const u = this.usuario();
     if (!u) {
-      return 'Administrador Corporativo';
+      return '';
     }
-    const nombreCompleto = `${u.nombres || ''} ${u.apellidos || ''}`.trim();
-    return nombreCompleto || 'Administrador Corporativo';
+    return `${u.nombres || ''} ${u.apellidos || ''}`.trim() || u.email || '';
   });
 
   readonly rolLabel = computed(() => {

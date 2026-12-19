@@ -1,42 +1,29 @@
-import { TenantService } from '../../core/tenant/tenant.service';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule, ViewportScroller } from '@angular/common';
+import { RouterLink } from '@angular/router';
+
 import { MarcaTiendaComponent } from '../../core/tenant/marca-tienda.component';
 import { RutaPortalPipe } from '../../core/tenant/ruta-portal.pipe';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { CommonModule, ViewportScroller } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
 
-export interface PrendaDemo {
-  id: string;
-  categoria: string;
-  nombre: string;
-  tejido: string;
-  holguraHombros: string;
-  porcentajeHombros: number;
-  caidaCadera: string;
-  porcentajeCadera: number;
-  ajusteOptimo: string;
-  descripcionVisual: string;
-  tensionFijacion: string;
-  imagenPreview: string;
-}
-
-export interface SucursalFlagship {
-  id: string;
-  categoria: string;
+/** Sucursal pública de la tienda (`GET /api/v1/sucursales`). */
+export interface SucursalPublica {
+  id_sucursal: number;
+  ciudad_nombre: string;
   nombre: string;
   direccion: string;
-  horario: string;
-  serviciosEspeciales: string;
-  estado: string;
-  esPrincipal: boolean;
+  telefono: string | null;
+  horario_apertura: string;
+  horario_cierre: string;
 }
 
+/**
+ * Portada pública del portal de cada tienda (P2-CU02).
+ *
+ * Pulido 1: antes era una maqueta con prendas de demostración, métricas de ajuste inventadas, un chat simulado y
+ * cuatro «boutiques» en Madrid, París, Milán y Barcelona, iguales para todas las empresas. Ahora muestra la marca de
+ * la tienda, sus sucursales reales y las funciones que la plataforma ofrece de verdad.
+ */
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -45,110 +32,30 @@ export interface SucursalFlagship {
   styleUrls: ['./landing.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LandingPageComponent {
+export class LandingPageComponent implements OnInit {
   private readonly scroller = inject(ViewportScroller);
-  private readonly router = inject(Router);
-  private readonly portal = inject(TenantService);
+  private readonly http = inject(HttpClient);
 
-  // Prenda seleccionada en el vestidor 3D
-  protected readonly prendasDemo: PrendaDemo[] = [
-    {
-      id: 'sastreria',
-      categoria: 'SASTRERÍA',
-      nombre: 'Blazer Lana Camel',
-      tejido: 'Lana Super 150s',
-      holguraHombros: 'Holgura exacta (0.5 cm)',
-      porcentajeHombros: 94,
-      caidaCadera: 'Caída fluida natural',
-      porcentajeCadera: 98,
-      ajusteOptimo: '98.4%',
-      descripcionVisual: 'Conformidad de busto: exacto · Pliegue según torsión',
-      tensionFijacion: '0.12 N/mm',
-      imagenPreview: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=800&auto=format&fit=crop',
-    },
-    {
-      id: 'noche',
-      categoria: 'NOCHE',
-      nombre: 'Vestido Plisado',
-      tejido: 'Seda de Morera',
-      holguraHombros: 'Drapeado dinámico (0.2 cm)',
-      porcentajeHombros: 97,
-      caidaCadera: 'Caída ondulada simétrica',
-      porcentajeCadera: 99,
-      ajusteOptimo: '99.1%',
-      descripcionVisual: 'Ajuste de escote: micrométrico · Caída ingrávida de seda',
-      tensionFijacion: '0.08 N/mm',
-      imagenPreview: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=800&auto=format&fit=crop',
-    },
-    {
-      id: 'atelier',
-      categoria: 'ATELIER',
-      nombre: 'Pantalón Palazzo',
-      tejido: 'Cashmere Puro',
-      holguraHombros: 'Cintura ceñida anatómica',
-      porcentajeHombros: 96,
-      caidaCadera: 'Vuelo recto de alta densidad',
-      porcentajeCadera: 95,
-      ajusteOptimo: '97.8%',
-      descripcionVisual: 'Longitud de pernera: milimétrica · Línea vertical perfecta',
-      tensionFijacion: '0.15 N/mm',
-      imagenPreview: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop',
-    },
+  protected readonly sucursales = signal<SucursalPublica[]>([]);
+  protected readonly sucursalesCargadas = signal(false);
+
+  protected readonly funciones = [
+    { titulo: 'Catálogo y colecciones', texto: 'Consulta precios, tallas y existencias por sucursal.' },
+    { titulo: 'Reserva para probar en tienda', texto: 'Aparta una prenda y pruébatela en la sucursal que elijas.' },
+    { titulo: 'Vestidor virtual', texto: 'Pruébate las prendas con la cámara antes de comprar.' },
+    { titulo: 'Asistente de estilo', texto: 'Pregunta por prendas, tallas y sucursales.' },
   ];
 
-  protected readonly prendaSeleccionadaId = signal<string>('sastreria');
-  protected readonly modo3DActivo = signal<string>('360');
+  ngOnInit(): void {
+    this.http.get<SucursalPublica[]>('/api/v1/sucursales').subscribe({
+      next: (s) => {
+        this.sucursales.set(s ?? []);
+        this.sucursalesCargadas.set(true);
+      },
+      error: () => this.sucursalesCargadas.set(true),
+    });
+  }
 
-  protected readonly prendaActiva = computed(() => {
-    const id = this.prendaSeleccionadaId();
-    return this.prendasDemo.find((p) => p.id === id) ?? this.prendasDemo[0];
-  });
-
-  // Sucursales Flagship
-  protected readonly sucursales: SucursalFlagship[] = [
-    {
-      id: 'madrid',
-      categoria: 'FLAGSHIP PRINCIPAL',
-      nombre: 'Madrid · Serrano',
-      direccion: 'Calle de Serrano 48, Salamanca',
-      horario: 'Lun - Sáb: 10:00 - 20:30',
-      serviciosEspeciales: 'Vestidor 3D Háptico · Sastrería Bespoke · Salón Privado VIP',
-      estado: 'ABIERTO',
-      esPrincipal: true,
-    },
-    {
-      id: 'paris',
-      categoria: 'HAUTE COUTURE',
-      nombre: 'París · Saint-Honoré',
-      direccion: '22 Rue du Faubourg Saint-Honoré',
-      horario: 'Mar - Sáb: 10:30 - 19:30',
-      serviciosEspeciales: 'Atelier de Alta Costura de Lyon · Archivo y Cursos Históricos',
-      estado: 'ABIERTO',
-      esPrincipal: false,
-    },
-    {
-      id: 'milan',
-      categoria: 'SASTRERÍA A MEDIDA',
-      nombre: 'Milán · Montenapoleone',
-      direccion: 'Via Montenapoleone 8b, Quadrilatero',
-      horario: 'Lun - Sáb: 10:00 - 19:30',
-      serviciosEspeciales: 'Selección Biella Lanificio · Confección 2D/3D Express',
-      estado: 'ABIERTO',
-      esPrincipal: false,
-    },
-    {
-      id: 'barcelona',
-      categoria: 'ATELIER MEDITERRÁNEO',
-      nombre: 'Barcelona · Gràcia',
-      direccion: 'Passeig de Gràcia 74, Eixample',
-      horario: 'Lun - Sáb: 10:30 - 20:00',
-      serviciosEspeciales: 'Consulado de Calzado a Medida · Terrazas Experienciales',
-      estado: 'ABIERTO',
-      esPrincipal: false,
-    },
-  ];
-
-  // Desplazamiento suave a sección por ancla
   public scrollToSection(sectionId: string): void {
     const element = document.getElementById(sectionId);
     if (element && typeof element.scrollIntoView === 'function') {
@@ -158,20 +65,7 @@ export class LandingPageComponent {
     }
   }
 
-  // Selección de prenda en el probador virtual
-  protected seleccionarPrenda(id: string): void {
-    this.prendaSeleccionadaId.set(id);
-  }
-
-  // Cambio de modo de visualización 3D
-  protected cambiarModo3D(modo: string): void {
-    this.modo3DActivo.set(modo);
-  }
-
-  // Acción para agendar cita o navegar a login
-  protected agendarCita(sucursal: SucursalFlagship): void {
-    this.router.navigate(this.portal.ruta(['/login']), {
-      queryParams: { origen: 'cita', sucursal: sucursal.nombre },
-    });
+  protected hora(h: string): string {
+    return (h || '').slice(0, 5);
   }
 }

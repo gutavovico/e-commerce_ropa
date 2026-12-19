@@ -105,7 +105,7 @@ void main() {
     // 1. Cabecera institucional
     expect(find.text('FASHION STORE  |  PERFIL'), findsOneWidget);
     expect(find.text('Mi Cuenta'), findsOneWidget);
-    expect(find.text('• ATELIER VIP'), findsOneWidget);
+    expect(find.text('• ATELIER VIP'), findsNothing); // pulido 1: sin membresía inventada
 
     // 2. Tarjeta principal de cliente
     expect(find.text('SOCIO PRIVÉ #8402'), findsOneWidget);

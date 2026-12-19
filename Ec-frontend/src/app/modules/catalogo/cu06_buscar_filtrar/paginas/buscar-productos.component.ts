@@ -22,6 +22,7 @@ import {
 } from '../../modelos/catalogo.modelos';
 import { ImportePipe, SimboloMonedaPipe } from '../../../../core/tenant/moneda';
 import { BusquedaVisualComponent } from '../../cu_i01_busqueda_visual/componentes/busqueda-visual.component';
+import { ImagenPrendaComponent } from '../../../../core/ui/imagen-prenda.component';
 
 /** Texto del rechazo al guardar en la lista de deseos (CU-I05). */
 function mensajeLista(e: unknown): string {
@@ -34,7 +35,7 @@ function mensajeLista(e: unknown): string {
 @Component({
   selector: 'app-buscar-productos',
   standalone: true,
-  imports: [ImportePipe, SimboloMonedaPipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, BusquedaVisualComponent],
+  imports: [ImagenPrendaComponent, ImportePipe, SimboloMonedaPipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, BusquedaVisualComponent],
   templateUrl: './buscar-productos.component.html',
   styleUrls: ['./buscar-productos.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,7 +71,6 @@ export class BuscarProductosComponent implements OnInit, OnDestroy {
   protected readonly precioMin = signal<number>(0);
   protected readonly precioMax = signal<number>(2500);
   protected readonly filtroPrecioActivo = signal<boolean>(false);
-  protected readonly guiaAtelierAbierta = signal<boolean>(false);
   protected readonly mensajeAgregado = signal<string | null>(null);
 
   // Form control para el input de búsqueda (sin auto-ejecución hasta confirmar)
@@ -78,71 +78,27 @@ export class BuscarProductosComponent implements OnInit, OnDestroy {
   // Término de búsqueda confirmado y activo
   protected readonly terminoBusquedaActivo = signal<string>('');
 
-  // Listas locales de apoyo y temporales
-  protected readonly temporadasTabs = [
+  // Pulido 1 (D8): temporadas, colecciones, tallas y colores salen solo del servidor; sin listas fijas de respaldo.
+  protected readonly temporadasTabs = computed(() => [
     { id: 'todas', nombre: 'Todas las temporadas' },
-    { id: 'otono2024', nombre: 'Otoño / Invierno 2024' },
-    { id: 'primavera2025', nombre: 'Primavera / Verano 2025' },
-    { id: 'capsula', nombre: 'Cápsula Edición Limitada' },
-  ];
+    ...(this.filtrosDisponibles()?.temporadas ?? []).map((t) => ({ id: String(t.id), nombre: t.nombre })),
+  ]);
 
-  protected readonly opcionesColeccionFallback = [
-    { id: 1, nombre: 'Sastrería Atelier', conteo: 3 },
-    { id: 2, nombre: 'Esenciales Minimalistas', conteo: 1 },
-    { id: 3, nombre: 'Alta Costura', conteo: 3 },
-    { id: 4, nombre: 'Seda Natural Pura', conteo: 1 },
-  ];
+  protected readonly listaColecciones = computed(() =>
+    (this.filtrosDisponibles()?.colecciones ?? []).map((col) => ({ id: col.id, nombre: col.nombre, conteo: col.conteo ?? 0 })),
+  );
 
-  protected readonly tallasAtelier = ['36', '38', '40', '42', '44', 'Única'];
+  protected readonly tallasAtelier = computed(() =>
+    (this.filtrosDisponibles()?.tallas ?? []).map((t) => t.codigo || t.nombre),
+  );
 
-  // Paleta extendida de colores de ropa (haute couture / confección textil)
-  protected readonly coloresAtelierFallback = [
-    { nombre: 'Marfil', hex: '#FCFBF8', border: '#E5E5E5' },
-    { nombre: 'Blanco Puro', hex: '#FFFFFF', border: '#E5E5E5' },
-    { nombre: 'Camel', hex: '#C2A688', border: '#B09477' },
-    { nombre: 'Beige Arena', hex: '#D8C4B6', border: '#C5B1A3' },
-    { nombre: 'Ébano', hex: '#1A1A1A', border: '#000000' },
-    { nombre: 'Champagne', hex: '#E8DFCF', border: '#D6CDBC' },
-    { nombre: 'Borgoña', hex: '#5E1924', border: '#4E141E' },
-    { nombre: 'Terracota', hex: '#B85D3B', border: '#A65335' },
-    { nombre: 'Azul Marino', hex: '#1C2A39', border: '#141E28' },
-    { nombre: 'Verde Oliva', hex: '#4B5842', border: '#3F4A37' },
-    { nombre: 'Esmeralda', hex: '#1B4D3E', border: '#153E32' },
-    { nombre: 'Rosa Palo', hex: '#E8C5C8', border: '#D6B3B6' },
-    { nombre: 'Malva', hex: '#A594A6', border: '#938294' },
-    { nombre: 'Rojo Carmín', hex: '#991B1B', border: '#801616' },
-    { nombre: 'Gris Perla', hex: '#C5C6C7', border: '#B2B3B4' },
-    { nombre: 'Ocre', hex: '#C68B29', border: '#B27D25' },
-  ];
-
-  // Colecciones dinámicas derivadas del backend
-  protected readonly listaColecciones = computed(() => {
-    const backendCols = this.filtrosDisponibles()?.colecciones;
-    if (backendCols && backendCols.length > 0) {
-      return backendCols.map((col) => ({
-        id: col.id,
-        nombre: col.nombre,
-        conteo: col.conteo ?? 0,
-      }));
-    }
-    return this.opcionesColeccionFallback;
-  });
-
-  // Colores dinámicos derivados del backend enriquecidos con fallback
-  protected readonly listaColores = computed(() => {
-    const backendCols = this.filtrosDisponibles()?.colores;
-    if (backendCols && backendCols.length > 0) {
-      return backendCols.map((c) => ({
-        nombre: c.nombre,
-        hex: c.extra || '#1A1A1A',
-        border:
-          c.extra === '#FFFFFF' || c.extra === '#FCFBF8'
-            ? '#E5E5E5'
-            : c.extra || '#1A1A1A',
-      }));
-    }
-    return this.coloresAtelierFallback;
-  });
+  protected readonly listaColores = computed(() =>
+    (this.filtrosDisponibles()?.colores ?? []).map((c) => ({
+      nombre: c.nombre,
+      hex: c.extra || null,
+      border: !c.extra || c.extra === '#FFFFFF' || c.extra === '#FCFBF8' ? '#E5E5E5' : c.extra,
+    })),
+  );
 
   // Cálculo de resumen de piezas mostradas
   protected readonly resumenPaginacionTexto = computed(() => {
@@ -394,7 +350,4 @@ export class BuscarProductosComponent implements OnInit, OnDestroy {
     setTimeout(() => this.mensajeAgregado.set(null), 3000);
   }
 
-  protected toggleGuiaAtelier(): void {
-    this.guiaAtelierAbierta.update((v) => !v);
-  }
 }

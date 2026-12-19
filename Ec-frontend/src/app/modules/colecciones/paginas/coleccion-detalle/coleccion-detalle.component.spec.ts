@@ -63,7 +63,7 @@ describe('ColeccionDetalleComponent', () => {
     temporada_nombre: 'Otoño / Invierno 2026',
     total_prendas: 0,
     productos: [],
-    mensaje_empty_state: 'Próximo lanzamiento',
+    mensaje_empty_state: 'Esta colección aún no tiene prendas disponibles.',
   };
 
   let mockColeccionesService: any;
@@ -122,14 +122,14 @@ describe('ColeccionDetalleComponent', () => {
     expect(el.textContent).toContain('VER');
   });
 
-  it('debe mostrar el Empty State normativo "Próximo lanzamiento" cuando la colección no tiene prendas', () => {
+  it('debe mostrar el estado vacío real cuando la colección no tiene prendas', () => {
     mockColeccionesService.coleccionDetalle.set(mockDetalleVacio);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Próximo lanzamiento');
-    expect(el.textContent).toContain('se encuentran en confección en nuestro taller');
-    expect(el.textContent).toContain('VOLVER AL ARCHIVO DE COLECCIONES');
+    expect(el.textContent).toContain('Esta colección aún no tiene prendas disponibles.');
+    expect(el.textContent).not.toContain('confección en nuestro taller');
+    expect(el.textContent).toContain('VER TODAS LAS COLECCIONES');
   });
 
   it('debe mostrar el mensaje de error cuando la colección no existe', () => {

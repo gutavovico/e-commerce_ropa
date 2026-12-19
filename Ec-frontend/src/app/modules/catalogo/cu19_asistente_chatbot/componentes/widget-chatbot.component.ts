@@ -11,11 +11,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ChatbotService } from '../servicios/chatbot.service';
+import { ImagenPrendaComponent } from '../../../../core/ui/imagen-prenda.component';
 
 @Component({
   selector: 'app-widget-chatbot',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [ImagenPrendaComponent, CommonModule, FormsModule, RouterModule],
   templateUrl: './widget-chatbot.component.html',
   styleUrls: ['./widget-chatbot.component.scss'],
 })

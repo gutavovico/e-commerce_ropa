@@ -25,7 +25,6 @@ describe('CatalogoComponent (CU05)', () => {
     categoria_nombre: 'Sastrería & Trajes',
     subtitulo_atelier: 'SASTRERÍA ATELIER',
     etiqueta_badge: 'EDICIÓN LIMITADA',
-    rating_promedio: 4.9,
     tallas_disponibles: ['36', '38'],
     colores_disponibles: [
       { id_color: 1, nombre: 'Negro Ébano', codigo_hex: '#1A1A1A' },

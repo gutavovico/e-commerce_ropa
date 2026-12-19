@@ -5,15 +5,6 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
-class ComposicionNobleOut(BaseModel):
-    """Composición noble y técnica de confección de la prenda de alta costura."""
-    cuerpo_principal: str = Field(..., description="Composición del tejido principal (ej. 100% Seda Natural 22 Momme)")
-    forro_interior: str = Field(..., description="Forro interior (ej. Crepé de seda puro transpirable)")
-    tecnica_textil: str = Field(..., description="Técnica textil aplicada (ej. Plisado artesanal al vapor de Lyon)")
-    descripcion_confeccion: str = Field(..., description="Explicación del modelado artesanal y horas de trabajo")
-    instrucciones_cuidado: List[str] = Field(default_factory=list, description="Directrices de conservación textil")
-
-
 class ColorResumenOut(BaseModel):
     """Color disponible para la prenda con código hex e indicador de existencias."""
     id_color: int
@@ -52,9 +43,9 @@ class VarianteDetalleOut(BaseModel):
 
 
 class GaleriaTomaOut(BaseModel):
-    """Perspectiva o toma fotográfica editorial de alta resolución."""
+    """Fotografía real de la prenda (hoy, solo `productos.imagen_url`)."""
     url: str
-    etiqueta: str = Field(..., description="FRONTAL, TEXTURA SEDA, ESPALDA, COSTURA")
+    etiqueta: Optional[str] = None
     orden: int = 1
 
 
@@ -62,15 +53,16 @@ class PrendaComplementariaOut(BaseModel):
     """Prenda de alta costura sugerida en la sección 'Completa el look atelier'."""
     id_producto: int
     nombre: str
-    subtitulo_atelier: str
-    categoria: str
+    subtitulo_atelier: Optional[str] = None  # colección o categoría reales
+    categoria: Optional[str] = None
     precio_base: Decimal
     precio_final: Decimal
     imagen_url: Optional[str] = None
 
 
 class ProductoDetalleOut(BaseModel):
-    """Contrato consolidado de la ficha técnica de producto de alta costura (CU07 + CU08)."""
+    """Ficha de prenda (CU07 + CU08). Solo datos de la base: sin valoraciones, composición, origen ni cuotas
+    inventadas (pulido 1)."""
     id_producto: int
     nombre: str
     descripcion: Optional[str] = None
@@ -79,14 +71,8 @@ class ProductoDetalleOut(BaseModel):
     tiene_descuento: bool = False
     descuento_monto: Decimal = Decimal("0.00")
     porcentaje_descuento: Optional[int] = None
-    cuotas_info: str = Field(..., description="Cálculo informativo de pagos sin intereses")
-    subtitulo_atelier: str = Field(..., description="Línea textil o atelier (ej. ALTA COSTURA · MILÁN / LYON)")
-    linea_confeccion: str = Field(..., description="Insignia de confección (ej. ALTA COSTURA LYON)")
-    etiqueta_badge: Optional[str] = Field(None, description="EDICIÓN LIMITADA, NOVEDAD, etc.")
-    sku_base: str
-    rating_promedio: float = 4.9
-    total_resenas: int = 38
-    beneficio_membresia: Optional[str] = "Beneficio Membresía Atelier aplicado en liquidación privada"
+    subtitulo_atelier: Optional[str] = Field(None, description="Colección real o, si no tiene, categoría")
+    etiqueta_badge: Optional[str] = Field(None, description="−N %, ÚLTIMAS UNIDADES o AGOTADA; si no, nulo")
     categoria_id: int
     categoria_nombre: str
     coleccion_id: Optional[int] = None
@@ -94,8 +80,6 @@ class ProductoDetalleOut(BaseModel):
     imagen_principal: Optional[str] = None
     galeria: List[GaleriaTomaOut] = Field(default_factory=list)
     modelo_ar_url: Optional[str] = None
-    modelo_info: Optional[str] = "MODELO: 1,77M - TALLA 38 ES"
-    composicion: ComposicionNobleOut
     colores_disponibles: List[ColorResumenOut] = Field(default_factory=list)
     tallas_disponibles: List[TallaResumenOut] = Field(default_factory=list)
     variantes: List[VarianteDetalleOut] = Field(default_factory=list)

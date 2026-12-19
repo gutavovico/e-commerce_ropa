@@ -107,7 +107,7 @@ describe('ChatbotService (CU19)', () => {
     expect(service.cargando()).toBe(false);
     expect(service.error()).toBeTruthy();
     expect(service.mensajes().length).toBe(3);
-    expect(service.mensajes()[2].texto).toContain('Disculpe la molestia');
+    expect(service.mensajes()[2].texto).toBe('No pude conectar con el asistente. Vuelve a intentarlo en un momento.');
   });
 
   it('debe cargar historial de interacciones si el usuario está autenticado', () => {

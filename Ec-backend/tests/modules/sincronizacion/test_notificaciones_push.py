@@ -247,12 +247,13 @@ def test_ac_c6_notificar_cliente_consulta_dispositivos(db, monkeypatch):
 # AC-C7: Endpoint protegido /api/v1/reservas/vencer-expiradas con X-Tareas-Token
 # ---------------------------------------------------------------------------------------------
 
-def test_ac_c7_endpoint_vencer_reservas_seguridad(db):
+def test_ac_c7_endpoint_vencer_reservas_seguridad(db, monkeypatch):
     """AC-C7: /api/v1/reservas/vencer-expiradas exige cabecera X-Tareas-Token correcta."""
     from core.database import get_db
     app.dependency_overrides[get_db] = lambda: db
     try:
         cliente = TestClient(app)
+        monkeypatch.setattr(settings, "TAREAS_TOKEN", "token-de-prueba")  # sin valor por defecto (pulido 1)
 
         # 1. Sin cabecera -> 401
         resp = cliente.post("/api/v1/reservas/vencer-expiradas")

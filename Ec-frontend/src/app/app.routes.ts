@@ -315,7 +315,7 @@ export const routes: Routes = [
             (m) => m.LandingPageComponent
           ),
         pathMatch: 'full',
-        title: 'FASHION STORE | Alta Costura y Sastrería Digital',
+        title: 'FASHION STORE',
       },
 
       // =========================================================================
@@ -331,7 +331,7 @@ export const routes: Routes = [
               import('./modules/inicio/paginas/inicio.component').then(
                 (m) => m.InicioComponent
               ),
-            title: 'FASHION STORE | Inicio & Atelier Exclusivo',
+            title: 'FASHION STORE | Inicio',
           },
           {
             path: 'home',
@@ -344,7 +344,7 @@ export const routes: Routes = [
               import(
                 './modules/catalogo/cu06_buscar_filtrar/paginas/buscar-productos.component'
               ).then((m) => m.BuscarProductosComponent),
-            title: 'FASHION STORE | Búsqueda & Catálogo Atelier',
+            title: 'FASHION STORE | Buscar',
           },
           {
             path: 'catalogo',
@@ -352,7 +352,7 @@ export const routes: Routes = [
               import(
                 './modules/catalogo/cu05_consultar_catalogo/paginas/catalogo.component'
               ).then((m) => m.CatalogoComponent),
-            title: 'FASHION STORE | Catálogo & Exploración Atelier',
+            title: 'FASHION STORE | Catálogo',
           },
           {
             path: 'perfil',
@@ -361,7 +361,7 @@ export const routes: Routes = [
               import(
                 './modules/autenticacion_seguridad/cu04_gestionar_perfil/paginas/perfil.component'
               ).then((m) => m.PerfilComponent),
-            title: 'FASHION STORE | Perfil de Cliente Atelier',
+            title: 'FASHION STORE | Mi perfil',
           },
           {
             path: 'mi-cuenta',
@@ -380,7 +380,7 @@ export const routes: Routes = [
           import(
             './modules/colecciones/paginas/colecciones/colecciones.component'
           ).then((m) => m.ColeccionesComponent),
-        title: 'FASHION STORE | Colecciones & Archivo de Sastrería',
+        title: 'FASHION STORE | Colecciones',
       },
       {
         path: 'colecciones/:id',
@@ -416,7 +416,7 @@ export const routes: Routes = [
           import(
             './modules/compras_pagos/cu16_realizar_pago/paginas/checkout-pago.component'
           ).then((m) => m.CheckoutPagoComponent),
-        title: 'FASHION STORE | Pago Seguro & Pasarela Atelier',
+        title: 'FASHION STORE | Pago',
       },
       {
         path: 'reservas',
@@ -453,7 +453,7 @@ export const routes: Routes = [
           import(
             './modules/catalogo/cu07_detalle_producto/paginas/producto-detalle.component'
           ).then((m) => m.ProductoDetalleComponent),
-        title: 'FASHION STORE | Detalle de Prenda de Alta Costura',
+        title: 'FASHION STORE | Prenda',
       },
       {
         path: 'catalogo/:id',

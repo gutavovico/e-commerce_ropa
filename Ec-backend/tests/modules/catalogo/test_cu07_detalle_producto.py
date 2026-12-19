@@ -132,9 +132,13 @@ def test_consultar_detalle_producto_servicio_exitoso():
     assert res.tiene_descuento is True
     assert res.porcentaje_descuento == 15
     assert res.precio_final < Decimal("890.00")
-    assert "Atelier Pay" in res.cuotas_info
-    assert len(res.galeria) == 4
-    assert res.composicion.cuerpo_principal == "100% Seda Natural 22 Momme"
+    # Pulido 1: solo datos reales — etiqueta por la promoción, una sola foto (la real), nada deducido del nombre
+    assert res.etiqueta_badge == "−15 %"
+    assert [g.url for g in res.galeria] == [producto_fixture.imagen_url]
+    datos = res.model_dump()
+    for inventado in ("cuotas_info", "composicion", "rating_promedio", "total_resenas", "modelo_info",
+                      "beneficio_membresia", "sku_base", "linea_confeccion"):
+        assert inventado not in datos
     assert len(res.variantes) == 2
     assert res.variantes[0].talla_codigo in ("36", "38")
     assert res.variantes[0].sku == "ATEL-2025-VD9-38-MAR"
@@ -158,9 +162,9 @@ def test_consultar_detalle_producto_endpoint_200(client):
         data = response.json()
         assert data["id_producto"] == 1
         assert data["nombre"] == "Vestido Plisado en Seda Marfil Natural"
-        assert "galeria" in data
-        assert len(data["galeria"]) == 4
-        assert data["composicion"]["tecnica_textil"] == "Plisado artesanal al vapor de Lyon"
+        assert len(data["galeria"]) == 1
+        assert "composicion" not in data and "rating_promedio" not in data and "cuotas_info" not in data
+        assert data["subtitulo_atelier"] in (None, data["categoria_nombre"].upper()) or data["coleccion_nombre"]
         assert "tallas_disponibles" in data
         assert "colores_disponibles" in data
     finally:
@@ -196,6 +200,8 @@ def test_consultar_detalle_producto_sin_variantes_no_inventa_tallas_ni_colores()
     assert res.variantes == []
     assert res.tallas_disponibles == []
     assert res.colores_disponibles == []
+    assert res.etiqueta_badge is None  # sin variantes no se rotula «agotada»
+    assert res.galeria == [] and res.imagen_principal is None  # sin foto de stock
 
 
 def test_consultar_detalle_producto_inexistente_404(client):

@@ -127,7 +127,7 @@ class _PantallaAsistenteEstiloState extends State<PantallaAsistenteEstilo> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'ATELIER VIRTUAL',
+                    'ASISTENTE',
                     style: TextStyle(
                       fontFamily: 'Playfair',
                       fontSize: 15,

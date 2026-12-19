@@ -22,7 +22,7 @@ class InicioCargado extends InicioEstado {
   bool get tieneHistorial => respuesta.tieneHistorial;
   List<ProductoRecomendadoDto> get items => respuesta.items;
   String? get motivoGeneral => respuesta.motivoGeneral;
-  String get boutiqueReferencia => respuesta.boutiqueReferencia;
+  String? get boutiqueReferencia => respuesta.boutiqueReferencia;
   String? get mensajeEmptyState => respuesta.mensajeEmptyState;
 }
 
@@ -48,7 +48,7 @@ class InicioBloc extends ChangeNotifier {
   String? _mensajePrendaAgregada;
   String? get mensajePrendaAgregada => _mensajePrendaAgregada;
 
-  String _nombreCliente = 'Ana Valenzuela';
+  String _nombreCliente = ''; // pulido 1: el nombre real lo fija la sesión
   String get nombreCliente => _nombreCliente;
 
   void establecerNombreCliente(String nombre) {

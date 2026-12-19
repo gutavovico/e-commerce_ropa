@@ -162,7 +162,7 @@ void main() {
       final estado = bloc.estado;
       expect(estado.mensajes.length, 1);
       expect(estado.mensajes.first.esUsuario, false);
-      expect(estado.mensajes.first.texto, contains('Bienvenido a Fashion Store'));
+      expect(estado.mensajes.first.texto, contains('soy el asistente de la tienda'));
       expect(estado.sugerenciasRapidas.isNotEmpty, true);
       expect(estado.cargando, false);
       expect(estado.error, isNull);
@@ -213,7 +213,7 @@ void main() {
       expect(estado.mensajes.length, 3);
       expect(
         estado.mensajes.last.texto,
-        contains('servicio de asesoría remota experimenta una pausa'),
+        equals('No pude conectar con el asistente. Vuelve a intentarlo en un momento.'),
       );
     });
 
@@ -223,7 +223,7 @@ void main() {
 
       bloc.reiniciarConversacion();
       expect(bloc.estado.mensajes.length, 1);
-      expect(bloc.estado.mensajes.first.texto, contains('Bienvenido a Fashion Store'));
+      expect(bloc.estado.mensajes.first.texto, contains('soy el asistente de la tienda'));
     });
 
     test('add con ChatbotEvento despacha correctamente', () async {
@@ -275,11 +275,11 @@ void main() {
       await tester.pumpWidget(crearPantallaPrueba());
       await tester.pumpAndSettle();
 
-      expect(find.text('ATELIER VIRTUAL'), findsOneWidget);
+      expect(find.text('ASISTENTE'), findsOneWidget);
       expect(find.text('Asesor de Estilismo IA'), findsOneWidget);
       expect(find.byIcon(Icons.refresh), findsOneWidget);
-      expect(find.textContaining('Bienvenido a Fashion Store'), findsOneWidget);
-      expect(find.textContaining('¿Tienen vestidos de noche en Madrid?'), findsOneWidget);
+      expect(find.textContaining('soy el asistente de la tienda'), findsOneWidget);
+      expect(find.textContaining('¿Qué prendas tienen disponibles?'), findsOneWidget);
     });
 
     testWidgets('Tocar un chip de sugerencia rápida envía el mensaje',
@@ -288,7 +288,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final chipFinder =
-          find.textContaining('¿Tienen vestidos de noche en Madrid?');
+          find.textContaining('¿Qué prendas tienen disponibles?');
       expect(chipFinder, findsOneWidget);
 
       await tester.tap(chipFinder);
@@ -297,7 +297,7 @@ void main() {
       expect(mockApi.ultimaPeticion, isNotNull);
       expect(
         mockApi.ultimaPeticion!.mensaje,
-        '¿Tienen vestidos de noche en Madrid?',
+        '¿Qué prendas tienen disponibles?',
       );
       // Se muestra la respuesta del bot con producto sugerido
       expect(find.text('Vestido de Seda Carmín'), findsOneWidget);
@@ -340,7 +340,7 @@ void main() {
 
       // El mensaje enviado ya no debe existir
       expect(find.text('Prueba reset'), findsNothing);
-      expect(find.textContaining('Bienvenido a Fashion Store'), findsOneWidget);
+      expect(find.textContaining('soy el asistente de la tienda'), findsOneWidget);
     });
 
     testWidgets('Tocar la tarjeta de prenda recomendada navega a detalle del producto',

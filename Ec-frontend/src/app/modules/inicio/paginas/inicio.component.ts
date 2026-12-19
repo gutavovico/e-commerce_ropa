@@ -15,11 +15,12 @@ import { InicioService } from '../servicios/inicio.service';
 import { ProductoRecomendadoItem } from '../modelos/inicio.modelos';
 import { PerfilService } from '../../autenticacion_seguridad/cu04_gestionar_perfil/servicios/perfil.service';
 import { ImportePipe } from '../../../core/tenant/moneda';
+import { ImagenPrendaComponent } from '../../../core/ui/imagen-prenda.component';
 
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink],
+  imports: [ImagenPrendaComponent, ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink],
   templateUrl: './inicio.component.html',
   styleUrls: ['./inicio.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -48,12 +48,12 @@ class ChatbotEstado {
           id: 'bienvenida',
           esUsuario: false,
           texto:
-              'Bienvenido a Fashion Store. Soy su asistente de estilismo personal de alta costura. ¿En qué puedo asesorarle hoy?',
+              'Hola, soy el asistente de la tienda. ¿En qué te puedo ayudar?',
           hora: hora,
         ),
       ],
       sugerenciasRapidas: const [
-        '¿Tienen vestidos de noche en Madrid?',
+        '¿Qué prendas tienen disponibles?',
         '¿Cuáles son los horarios de atención?',
         '¿Cómo funciona el probador virtual?',
       ],
@@ -226,7 +226,7 @@ class ChatbotBloc extends ChangeNotifier {
             id: 'err-${DateTime.now().millisecondsSinceEpoch}',
             esUsuario: false,
             texto:
-                'Disculpe la molestia, en este momento el servicio de asesoría remota experimenta una pausa. Por favor explore nuestro catálogo de alta costura o consulte en nuestras boutiques.',
+                'No pude conectar con el asistente. Vuelve a intentarlo en un momento.',
             hora: _obtenerHoraActual(),
           ),
         );

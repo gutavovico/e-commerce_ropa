@@ -54,7 +54,7 @@ class ColeccionesApiImpl implements ColeccionesApi {
     } on ColeccionesException {
       rethrow;
     } catch (e) {
-      throw ColeccionesException('Error de conexión con el Atelier: $e');
+      throw ColeccionesException('No se pudo conectar con la tienda: $e');
     }
   }
 
@@ -88,7 +88,7 @@ class ColeccionesApiImpl implements ColeccionesApi {
     } on ColeccionesException {
       rethrow;
     } catch (e) {
-      throw ColeccionesException('Error de conexión con el Atelier: $e');
+      throw ColeccionesException('No se pudo conectar con la tienda: $e');
     }
   }
 }

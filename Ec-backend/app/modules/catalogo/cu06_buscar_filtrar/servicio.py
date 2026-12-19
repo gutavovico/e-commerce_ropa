@@ -23,6 +23,7 @@ from modules.catalogo.cu06_buscar_filtrar.esquemas import (
     ProductoPaginadoOut,
     VarianteResumenOut,
 )
+from modules.catalogo.presentacion_real import etiqueta_de, linea_de
 from modules.catalogo.modelos import (
     CategoriaORM,
     ColeccionORM,
@@ -141,36 +142,6 @@ def _expandir_termino(palabra: str) -> Set[str]:
 class ServicioBuscarFiltro:
     """Servicio que encapsula la lógica de búsqueda y filtrado de catálogo."""
 
-    @staticmethod
-    def _derivar_badge_editorial(producto: ProductoORM) -> Optional[str]:
-        """Asigna el badge de alta costura según la colección o características del producto."""
-        if not producto.coleccion:
-            return None
-        nombre_col = producto.coleccion.nombre.lower()
-        if "edición limitada" in nombre_col or "capsula" in nombre_col or "alta costura" in nombre_col:
-            return "ED. LIMITADA 12/50"
-        if "serrano" in nombre_col or "atelier" in nombre_col:
-            return "EN SERRANO"
-        if "seda" in nombre_col:
-            return "SEDA PURA"
-        if "lana" in nombre_col:
-            return "LANA & SEDA"
-        return "NUEVA COLECCIÓN"
-
-    @staticmethod
-    def _derivar_subtitulo_atelier(producto: ProductoORM) -> str:
-        """Asigna la línea atelier en mayúsculas."""
-        if producto.coleccion:
-            nombre = producto.coleccion.nombre.upper()
-            if "ALTA COSTURA" in nombre:
-                return "ALTA COSTURA"
-            if "SASTRERÍA" in nombre or "ATELIER" in nombre:
-                return "SASTRERÍA ATELIER"
-            if "ESENCIALES" in nombre:
-                return "BÁSICOS DE LUJO"
-            return nombre
-        return (producto.categoria.nombre if producto.categoria else "FASHION STORE").upper()
-
     @classmethod
     def mapear_a_item_out(cls, producto: ProductoORM) -> ProductoItemOut:
         """Transforma una entidad ProductoORM en el esquema ProductoItemOut enriquecido."""
@@ -215,7 +186,7 @@ class ServicioBuscarFiltro:
             id_producto=producto.id_producto,
             nombre=producto.nombre,
             descripcion=producto.descripcion,
-            categoria=producto.categoria.nombre if producto.categoria else "General",
+            categoria=producto.categoria.nombre if producto.categoria else "",
             id_categoria=producto.id_categoria,
             coleccion=coleccion_nombre,
             id_coleccion=producto.id_coleccion,
@@ -225,8 +196,9 @@ class ServicioBuscarFiltro:
             imagen_url=producto.imagen_url,
             modelo_ar_url=producto.modelo_ar_url,
             activo=producto.activo,
-            badge_editorial=cls._derivar_badge_editorial(producto),
-            subtitulo_atelier=cls._derivar_subtitulo_atelier(producto),
+            # Pulido 1 (R-A, R-B): sin rótulos deducidos del nombre de la colección
+            badge_editorial=etiqueta_de(None, sum(v.cantidad_disponible for v in variantes_out) if variantes_out else None),
+            subtitulo_atelier=linea_de(producto),
             talla_sugerida=talla_sugerida,
             color_sugerido=color_sugerido,
             variantes=variantes_out,

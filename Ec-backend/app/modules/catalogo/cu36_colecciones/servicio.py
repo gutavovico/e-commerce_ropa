@@ -30,6 +30,7 @@ from modules.catalogo.cu36_colecciones.esquemas import (
     VarianteColeccionOut,
 )
 from core.tiempo import hoy as hoy_empresa
+from modules.catalogo.presentacion_real import etiqueta_de
 
 
 class ColeccionNoEncontradaError(Exception):
@@ -43,84 +44,19 @@ class ColeccionNoEncontradaError(Exception):
 class ColeccionesService:
     """Servicio de negocio para consulta y exploración editorial de colecciones."""
 
-    # Mapeo de metadatos editoriales de alta costura para fidelidad visual
-    METADATOS_EDITORIALES: Dict[str, Dict[str, str]] = {
-        "sastrería en lana virgen & seda natural": {
-            "taller": "Molinos Históricos de Biella y Lyon",
-            "edicion": "EDICIÓN VIGENTE",
-            "disponibilidad": "DISPONIBLE",
-        },
-        "edición milano: punto & lino": {
-            "taller": "Molinos de Biella & Como",
-            "edicion": "EDICIÓN SS24 MILANO",
-            "disponibilidad": "DISPONIBLE",
-        },
-        "abrigos en alpaca & lana": {
-            "taller": "Alpaca Suri de los Andes",
-            "edicion": "EDICIÓN Nº 03 INVIERNO",
-            "disponibilidad": "ÚLTIMAS UNIDADES",
-        },
-        "seda & plisados de lyon": {
-            "taller": "Hilatura Francesa 100%",
-            "edicion": "EDICIÓN LYON",
-            "disponibilidad": "DISPONIBLE",
-        },
-        "sastrería & gabardinas giza": {
-            "taller": "Algodón Egipcio ELS",
-            "edicion": "ESENCIALES ATEMPORALES",
-            "disponibilidad": "PIEZAS ICÓNICAS",
-        },
-    }
+    # Pulido 1 (R-E): sin talleres, ediciones ni etiquetas deducidas del nombre. Todo sale de la base.
 
-    @classmethod
-    def _derivar_metadatos_coleccion(
-        cls, nombre: str, proveedor: Optional[ProveedorORM]
-    ) -> Dict[str, str]:
-        """Deriva el taller de origen y badges editoriales según la colección."""
-        nombre_lower = nombre.lower().strip()
-        for clave, meta in cls.METADATOS_EDITORIALES.items():
-            if clave in nombre_lower:
-                return meta
-
-        taller = proveedor.razon_social if proveedor else "Atelier Central Serrano"
-        return {
-            "taller": taller,
-            "edicion": "EDICIÓN CÁPSULA",
-            "disponibilidad": "DISPONIBLE",
-        }
-
-    @classmethod
-    def _derivar_badge_producto(cls, prod: ProductoORM, idx: int = 0) -> str:
-        """Deriva una etiqueta editorial de alta costura según el producto."""
-        nombre_lower = prod.nombre.lower()
-        if "vestido" in nombre_lower or "plisado" in nombre_lower:
-            return "COLECCIÓN 07"
-        if "blazer" in nombre_lower or "saco" in nombre_lower:
-            return "EN SERRANO"
-        if "blusa" in nombre_lower or "camisa" in nombre_lower or "satén" in nombre_lower:
-            return "BÁSICO DE LUJO"
-        if "pantalón" in nombre_lower or "sastre" in nombre_lower:
-            return "SASTRERÍA ATELIER"
-        badges_rotativos = ["DISPONIBLE", "EDICIÓN LIMITADA", "EN SERRANO", "PIEZA CLAVE"]
-        return badges_rotativos[idx % len(badges_rotativos)]
-
-    @classmethod
-    def _derivar_subtitulo_textil(cls, prod: ProductoORM) -> str:
-        """Deriva el subtítulo de composición textil."""
-        nombre_lower = prod.nombre.lower()
-        if "seda" in nombre_lower or "vestido" in nombre_lower:
-            return "SEDA LYON · ALTA COSTURA"
-        if "lana" in nombre_lower or "blazer" in nombre_lower:
-            return "BIELLA 380G · SASTRERÍA ATELIER"
-        if "satén" in nombre_lower or "blusa" in nombre_lower:
-            return "SATÉN 100% · SEDA 22 MOMME"
-        if "pantalón" in nombre_lower or "tiro alto" in nombre_lower:
-            return "LANA FINA · ÉBANO"
-        if "lino" in nombre_lower:
-            return "LINO BELGA · HILATURA PURA"
-        if "alpaca" in nombre_lower or "abrigo" in nombre_lower:
-            return "BABY ALPACA 100% · SURI"
-        return "CONFECCIÓN ARTESANAL · MAISON"
+    @staticmethod
+    def _disponibilidad(prendas: List[ProductoORM]) -> str:
+        """Estado real de existencias de una colección."""
+        if not prendas:
+            return "SIN PRENDAS"
+        stock = sum(
+            inv.cantidad_disponible
+            for p in prendas for v in p.variantes for inv in v.inventarios
+            if inv.estado == "disponible" and inv.cantidad_disponible > 0
+        )
+        return etiqueta_de(None, stock) or "DISPONIBLE"
 
     @classmethod
     def _mapear_producto_a_item_out(
@@ -132,8 +68,9 @@ class ColeccionesService:
         stock_total = 0
 
         for v in prod.variantes:
-            color_nombre = v.color.nombre if v.color else "Tono Atelier"
-            colores_set.add(color_nombre)
+            color_nombre = v.color.nombre if v.color else ""
+            if color_nombre:
+                colores_set.add(color_nombre)
             hex_color = v.color.codigo_hex if v.color else None
 
             # Calcular existencias físicas de la variante
@@ -147,7 +84,7 @@ class ColeccionesService:
             variantes_out.append(
                 VarianteColeccionOut(
                     id_variante=v.id_variante,
-                    talla=v.talla.codigo if v.talla else "U",
+                    talla=v.talla.codigo if v.talla else "",
                     color=color_nombre,
                     codigo_hex=hex_color,
                     sku=v.sku,
@@ -156,7 +93,7 @@ class ColeccionesService:
                 )
             )
 
-        categoria_nombre = prod.categoria.nombre if prod.categoria else "Alta Costura"
+        categoria_nombre = prod.categoria.nombre if prod.categoria else ""
 
         return ProductoColeccionItemOut(
             id_producto=prod.id_producto,
@@ -164,8 +101,8 @@ class ColeccionesService:
             descripcion=prod.descripcion,
             precio_base=prod.precio_base,
             imagen_url=prod.imagen_url,
-            badge_editorial=cls._derivar_badge_producto(prod, idx),
-            subtitulo_textil=cls._derivar_subtitulo_textil(prod),
+            badge_editorial=etiqueta_de(None, stock_total if prod.variantes else None),
+            subtitulo_textil=categoria_nombre.upper() or None,
             categoria=categoria_nombre,
             colores_disponibles=list(colores_set),
             stock_total_disponible=stock_total,
@@ -310,8 +247,6 @@ class ColeccionesService:
                 precio_desde = Decimal("0.00")
                 portada = None
 
-            metadatos = cls._derivar_metadatos_coleccion(col.nombre, col.proveedor)
-
             # Si es la destacada, precargar hasta limite_piezas_clave
             piezas_clave: List[ProductoColeccionItemOut] = []
             if es_destacada:
@@ -331,12 +266,12 @@ class ColeccionesService:
                     temporada_nombre=temporada_col.nombre,
                     temporada_tipo=str(temporada_col.tipo),
                     proveedor_nombre=col.proveedor.razon_social if col.proveedor else None,
-                    taller_origen=metadatos["taller"],
+                    taller_origen=col.proveedor.razon_social if col.proveedor else None,
                     precio_desde=precio_desde,
                     total_prendas=total_prendas,
                     es_destacada=es_destacada,
-                    badge_edicion=metadatos["edicion"],
-                    badge_disponibilidad=metadatos["disponibilidad"],
+                    badge_edicion=temporada_col.nombre.upper(),
+                    badge_disponibilidad=cls._disponibilidad(prendas_activas),
                     imagen_portada=portada,
                     piezas_clave=piezas_clave,
                 )
@@ -388,8 +323,6 @@ class ColeccionesService:
         prendas_activas = sorted([p for p in col.productos if p.activo], key=lambda p: p.id_producto)
         total_prendas = len(prendas_activas)
 
-        metadatos = cls._derivar_metadatos_coleccion(col.nombre, col.proveedor)
-
         items_out = [
             cls._mapear_producto_a_item_out(p, idx)
             for idx, p in enumerate(prendas_activas)
@@ -397,12 +330,9 @@ class ColeccionesService:
 
         empty_state = None
         if total_prendas == 0:
-            empty_state = (
-                "Próximo lanzamiento: las piezas de esta colección están en proceso de "
-                "confección artesanal y estarán disponibles en las boutiques próximamente."
-            )
+            empty_state = "Esta colección aún no tiene prendas disponibles."
 
-        temporada_nombre = col.temporada.nombre if col.temporada else "Temporada Permanente"
+        temporada_nombre = col.temporada.nombre if col.temporada else "Sin temporada"
         temporada_tipo = str(col.temporada.tipo) if col.temporada else "permanente"
         temporada_id = col.temporada.id_temporada if col.temporada else 0
 
@@ -414,7 +344,7 @@ class ColeccionesService:
             temporada_nombre=temporada_nombre,
             temporada_tipo=temporada_tipo,
             proveedor_nombre=col.proveedor.razon_social if col.proveedor else None,
-            taller_origen=metadatos["taller"],
+            taller_origen=col.proveedor.razon_social if col.proveedor else None,
             total_prendas=total_prendas,
             mensaje_empty_state=empty_state,
             productos=items_out,

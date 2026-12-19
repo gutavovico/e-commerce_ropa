@@ -26,7 +26,7 @@ void main() {
       expect(find.text('Perfil'), findsOneWidget);
 
       // 2. Verificar que en la pestaña Inicio se visualiza el saludo con el nombre dinámico
-      expect(find.text('BIENVENIDA DE NUEVO'), findsOneWidget);
+      expect(find.text('BIENVENIDO DE NUEVO'), findsOneWidget);
       expect(find.text('Joaquinita Chumacero'), findsOneWidget);
     });
 

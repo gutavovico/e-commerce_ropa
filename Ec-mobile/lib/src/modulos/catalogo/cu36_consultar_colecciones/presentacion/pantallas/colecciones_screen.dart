@@ -29,12 +29,6 @@ class ColeccionesScreen extends StatefulWidget {
 class _ColeccionesScreenState extends State<ColeccionesScreen> {
   late final ColeccionesBloc _bloc;
 
-  static const List<String> _chips = [
-    'COLECCIÓN DESTACADA',
-    'ORIGEN CERTIFICADO',
-    'ENVÍO ATELIER',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -286,10 +280,7 @@ class _ColeccionesScreenState extends State<ColeccionesScreen> {
 
           const SizedBox(height: 16),
 
-          // Chips horizontales de filtro
-          _construirChipsFiltro(estado.chipSeleccionado),
-
-          const SizedBox(height: 24),
+          const SizedBox(height: 8),
 
           // 1. Colección Destacada Hero (si existe)
           if (destacada != null) ...[
@@ -302,47 +293,6 @@ class _ColeccionesScreenState extends State<ColeccionesScreen> {
 
           const SizedBox(height: 40),
         ],
-      ),
-    );
-  }
-
-  Widget _construirChipsFiltro(String chipActivo) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: _chips.map((chip) {
-          final seleccionado = chip == chipActivo;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            child: ChoiceChip(
-              label: Text(chip),
-              selected: seleccionado,
-              onSelected: (_) => _bloc.seleccionarChip(chip),
-              labelStyle: TextStyle(
-                fontFamily: 'Outfit',
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-                color: seleccionado ? Colors.white : const Color(0xFF555555),
-              ),
-              selectedColor: Colors.black,
-              backgroundColor: const Color(0xFFF6F6F6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: seleccionado
-                      ? Colors.black
-                      : (chip == 'ENVÍO ATELIER'
-                          ? const Color(0xFFE2D6C5)
-                          : const Color(0xFFEEEEEE)),
-                  width: 1,
-                ),
-              ),
-              showCheckmark: false,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            ),
-          );
-        }).toList(),
       ),
     );
   }
@@ -477,7 +427,7 @@ class _ColeccionesScreenState extends State<ColeccionesScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'Piezas en confección artesanal en el Atelier.',
+                'Esta colección aún no tiene prendas disponibles.',
                 style: TextStyle(
                   fontFamily: 'Outfit',
                   fontSize: 12,
@@ -955,7 +905,7 @@ class _ColeccionesScreenState extends State<ColeccionesScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'ATELIER ARCHIVE',
+              'SIN IMAGEN',
               style: TextStyle(
                 fontFamily: 'Outfit',
                 color: Colors.white70,

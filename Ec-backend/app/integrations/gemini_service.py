@@ -40,13 +40,13 @@ class GeminiService:
         self,
         categoria_principal: str,
         coleccion_principal: Optional[str] = None,
-        sucursal_nombre: Optional[str] = "Flagship Serrano (Madrid)",
+        sucursal_nombre: Optional[str] = None,
         nombre_prenda_reciente: Optional[str] = None,
     ) -> str:
         """Genera un motivo editorial para la sección 'Recomendado para ti'.
 
         Ejemplo esperado:
-        'Basado en tu última adquisición de sastrería y seda en Flagship Serrano (Madrid).'
+        'Basado en tu última compra de vestidos en <sucursal real>.'
         """
         if self.api_key:
             try:
@@ -85,17 +85,20 @@ class GeminiService:
         resumen_prendas = "\n".join(
             f"- {p.get('nombre')} (Categoría: {p.get('categoria')}, Precio: Bs. {p.get('precio')})"
             for p in contexto_prendas
-        ) or "Prendas selectas de alta costura y sastrería."
+        ) or "(sin prendas en el contexto)"
 
         resumen_sucursales = "\n".join(
-            f"- {getattr(s, 'nombre', str(s))}: {getattr(s, 'direccion', '')} (Horario: {getattr(s, 'horario_apertura', '09:00')} a {getattr(s, 'horario_cierre', '20:00')})"
+            f"- {getattr(s, 'nombre', str(s))}: {getattr(s, 'direccion', '')}"
+            + (f" (Horario: {s.horario_apertura} a {s.horario_cierre})"
+               if getattr(s, 'horario_apertura', None) and getattr(s, 'horario_cierre', None) else "")
             for s in contexto_sucursales
-        ) or "Boutiques Atelier Serrano y Equipetrol."
+        ) or "(sin sucursales en el contexto)"
 
         prompt = (
-            "Eres el Asistente de Estilo y Atención al Cliente de 'Fashion Store', una firma europea de alta costura.\n"
+            "Eres el Asistente de Estilo y Atención al Cliente de una tienda de moda.\n"
             "Responde en español con un tono cortés, refinado, conciso (máximo 2 párrafos breves, menos de 80 palabras).\n"
-            "REGLA ESTRICTA: No inventes precios ni prendas fuera de la información provista a continuación.\n\n"
+            "REGLA ESTRICTA: No inventes precios, prendas, sucursales ni horarios fuera de la información provista a "
+            "continuación; si falta un dato, dilo.\n\n"
             f"[PRENDAS REALES DEL CATÁLOGO]:\n{resumen_prendas}\n\n"
             f"[SUCURSALES Y HORARIOS REALES]:\n{resumen_sucursales}\n\n"
             f"[CONSULTA DEL CLIENTE]:\n{mensaje_usuario}\n\n"
@@ -146,12 +149,12 @@ class GeminiService:
         url = f"{self.GEMINI_API_URL}?key={self.api_key}"
 
         prompt = (
-            "Eres el director de estilo de 'FASHION STORE', una firma europea de alta costura, "
-            "sastrería artesanal y tejidos nobles. "
+            "Eres el asesor de estilo de una tienda de moda. "
             "Genera UNA SOLA frase breve y sofisticada (máximo 16 palabras) para el encabezado 'Recomendado para ti'. "
             f"El cliente adquirió recientemente prendas de categoría '{categoria_principal}' "
             f"{f'en la colección {coleccion_principal}' if coleccion_principal else ''} "
-            f"en la boutique '{sucursal_nombre or 'Flagship Serrano (Madrid)'}'. "
+            f"{f'en la sucursal {sucursal_nombre}' if sucursal_nombre else ''}. "
+            "No menciones materiales, orígenes ni lugares que no aparezcan aquí. "
             "Empieza con 'Basado en tu última adquisición de...' o 'Inspirado en tu selección de...'. "
             "Responde únicamente con la frase, sin comillas ni texto adicional."
         )
@@ -281,22 +284,14 @@ class GeminiService:
         coleccion_principal: Optional[str] = None,
         sucursal_nombre: Optional[str] = None,
     ) -> str:
-        """Generador determinista con copy editorial de alta costura a costo cero."""
-        boutique = sucursal_nombre or "Flagship Serrano (Madrid)"
-        cat_lower = categoria_principal.lower().strip()
-
-        if "vestid" in cat_lower or "seda" in cat_lower:
-            return f"Basado en tu última adquisición de sastrería y seda en {boutique}."
-        elif "blazer" in cat_lower or "chaqueta" in cat_lower or "traje" in cat_lower:
-            return f"Basado en tu última selección de sastrería y lana virgen en {boutique}."
-        elif "abrigo" in cat_lower:
-            return f"Inspirado en tu última adquisición de prendas de abrigo y paño noble en {boutique}."
-        elif "pantalon" in cat_lower or "falda" in cat_lower:
-            return f"Basado en tu preferencia por siluetas depuradas y corte artesanal en {boutique}."
-        else:
-            if coleccion_principal:
-                return f"Basado en tu afinidad por la colección {coleccion_principal} en {boutique}."
-            return f"Basado en tu última adquisición de {cat_lower} en {boutique}."
+        """Frase determinista a costo cero, solo con datos reales (pulido 1: sin materiales ni boutiques inventados)."""
+        donde = f" en {sucursal_nombre}" if sucursal_nombre else ""
+        if coleccion_principal:
+            return f"Basado en tu afinidad por la colección {coleccion_principal}{donde}."
+        categoria = (categoria_principal or "").strip().lower()
+        if categoria:
+            return f"Basado en tu última compra de {categoria}{donde}."
+        return f"Basado en tus compras recientes{donde}."
 
 
 # Instancia singleton accesible para el módulo

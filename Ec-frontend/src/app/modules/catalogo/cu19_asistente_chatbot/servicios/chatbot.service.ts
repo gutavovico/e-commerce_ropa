@@ -26,7 +26,7 @@ export class ChatbotService {
   readonly mensajesNoLeidos = signal<boolean>(false);
 
   readonly sugerenciasRapidas = signal<string[]>([
-    '¿Tienen vestidos de noche en Madrid?',
+    '¿Qué prendas tienen disponibles?',
     '¿Cuáles son los horarios de atención?',
     '¿Cómo funciona el probador virtual?',
   ]);
@@ -36,7 +36,7 @@ export class ChatbotService {
       id: 'bienvenida',
       emisor: 'asistente',
       texto:
-        'Bienvenido a Fashion Store. Soy su asistente de estilismo personal de alta costura. ¿En qué puedo asesorarle hoy?',
+        'Hola, soy el asistente de la tienda. ¿En qué te puedo ayudar?',
       hora: this.formatearHora(new Date()),
     },
   ]);
@@ -193,7 +193,7 @@ export class ChatbotService {
               id: `err-${Date.now()}`,
               emisor: 'asistente',
               texto:
-                'Disculpe la molestia, en este momento el servicio de asesoría remota experimenta una pausa. Por favor, explore nuestro catálogo de alta costura o visite una de nuestras boutiques en Madrid o Santa Cruz.',
+                'No pude conectar con el asistente. Vuelve a intentarlo en un momento.',
               hora: this.formatearHora(new Date()),
             },
           ]);
@@ -282,12 +282,12 @@ export class ChatbotService {
         id: 'bienvenida',
         emisor: 'asistente',
         texto:
-          'Bienvenido a Fashion Store. Soy su asistente de estilismo personal de alta costura. ¿En qué puedo asesorarle hoy?',
+          'Hola, soy el asistente de la tienda. ¿En qué te puedo ayudar?',
         hora: this.formatearHora(new Date()),
       },
     ]);
     this.sugerenciasRapidas.set([
-      '¿Tienen vestidos de noche en Madrid?',
+      '¿Qué prendas tienen disponibles?',
       '¿Cuáles son los horarios de atención?',
       '¿Cómo funciona el probador virtual?',
     ]);
