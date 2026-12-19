@@ -20,8 +20,8 @@ export interface PromocionItem {
   estado_activo: boolean;
   creado_en?: string;
   actualizado_en?: string;
-  categoria_nombre?: string | null;
-  producto_nombre?: string | null;
+  nombre_categoria?: string | null;
+  nombre_producto?: string | null;
 }
 
 export interface PromocionCrearDto {

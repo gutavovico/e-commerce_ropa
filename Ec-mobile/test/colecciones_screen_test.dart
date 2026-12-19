@@ -126,10 +126,8 @@ void main() {
       // Verificar H1 Colecciones (pantalla secundaria sin BottomNavigationBar)
       expect(find.text('Colecciones'), findsOneWidget);
 
-      // Verificar Chips
-      expect(find.text('COLECCIÓN DESTACADA'), findsOneWidget);
-      expect(find.text('ORIGEN CERTIFICADO'), findsOneWidget);
-      expect(find.text('ENVÍO ATELIER'), findsOneWidget);
+      // Pulido 1: sin chips decorativos («ORIGEN CERTIFICADO», «ENVÍO ATELIER»)
+      expect(find.text('ENVÍO ATELIER'), findsNothing);
 
       // Verificar Colección Destacada
       expect(find.text('Sastrería en Lana Virgen & Seda Natural'),
@@ -145,7 +143,7 @@ void main() {
       expect(find.text('VER COLECCIÓN'), findsOneWidget);
     });
 
-    testWidgets('Pulsar en un chip de filtro actualiza el chip activo',
+    testWidgets('pulido 1: no hay chips de filtro decorativos',
         (tester) async {
       tester.view.physicalSize = const Size(390 * 2, 844 * 2);
       tester.view.devicePixelRatio = 2.0;
@@ -162,13 +160,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Pulsar en chip 'ORIGEN CERTIFICADO'
-      await tester.ensureVisible(find.text('ORIGEN CERTIFICADO'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('ORIGEN CERTIFICADO'));
-      await tester.pumpAndSettle();
-
-      expect(bloc.chipSeleccionado, equals('ORIGEN CERTIFICADO'));
+      expect(find.text('ORIGEN CERTIFICADO'), findsNothing);
     });
 
     testWidgets(
@@ -226,7 +218,7 @@ void main() {
 
       expect(find.text('Edición Milano: Punto & Lino'), findsOneWidget);
       expect(find.text('Molinos de Biella & Como'), findsOneWidget);
-      expect(find.text('PIEZAS DE ALTA COSTURA (1)'), findsOneWidget);
+      expect(find.text('PRENDAS (1)'), findsOneWidget);
       expect(find.text('Camisa Lino Italiano'), findsOneWidget);
 
       // Probar bookmark

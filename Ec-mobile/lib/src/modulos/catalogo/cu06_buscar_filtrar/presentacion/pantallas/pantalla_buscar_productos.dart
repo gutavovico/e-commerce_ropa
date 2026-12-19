@@ -75,28 +75,17 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
   late final CatalogoBloc _bloc;
   final TextEditingController _searchController = TextEditingController();
 
-  final List<String> _temporadas = const [
-    'Todas las temporadas',
-    'Otoño / Invierno 2024',
-    'Primavera / Verano 2025',
-    'Cápsula Edición Limitada',
-  ];
+  // Pulido 1 (D8): temporadas, colecciones y tallas salen solo del servidor.
+  List<String> get _temporadas => [
+        'Todas las temporadas',
+        ...?_bloc.filtrosDisponibles?.temporadas.map((t) => t.nombre),
+      ];
 
-  final List<String> _colecciones = const [
-    'Sastrería Atelier',
-    'Esenciales',
-    'Alta Costura',
-    'Seda Natural Pura',
-  ];
+  List<String> get _colecciones =>
+      _bloc.filtrosDisponibles?.colecciones.map((c) => c.nombre).toList() ?? const [];
 
-  final List<String> _tallas = const [
-    '36',
-    '38',
-    '40',
-    '42',
-    '44',
-    'Única',
-  ];
+  List<String> get _tallas =>
+      _bloc.filtrosDisponibles?.tallas.map((t) => t.codigo).toList() ?? const [];
 
   @override
   void initState() {
@@ -230,7 +219,7 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'FILTROS AVANZADOS ATELIER',
+                        'FILTROS',
                         style: TextStyle(
                           fontFamily: 'Outfit',
                           fontSize: 13,
@@ -443,13 +432,7 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
                 border: Border.all(color: const Color(0xFFD5D2CD)),
               ),
               child: ClipOval(
-                child: widget.habilitarImagenesRed
-                    ? Image.network(
-                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const Icon(Icons.person, size: 20),
-                      )
-                    : const Icon(Icons.person, size: 20),
+                child: const Icon(Icons.person, size: 20),
               ),
             ),
           ),
@@ -1178,9 +1161,10 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
         ),
         const SizedBox(height: 2),
 
-        // Talla y Color sugerido
+        // Talla y color de la primera variante real
+        if (item.tallaSugerida.isNotEmpty || item.colorSugerido.isNotEmpty)
         Text(
-          '${item.tallaSugerida} · ${item.colorSugerido}',
+          [item.tallaSugerida, item.colorSugerido].where((t) => t.isNotEmpty).join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(

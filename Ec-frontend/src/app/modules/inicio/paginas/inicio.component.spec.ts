@@ -71,9 +71,9 @@ describe('InicioComponent', () => {
       tieneHistorial: signal<boolean>(true),
       recomendaciones: signal<ProductoRecomendadoItem[]>(mockProductos),
       motivoGeneral: signal<string | null>(
-        'Basado en tu última adquisición de sastrería y seda en Flagship Serrano (Madrid).'
+        'Basado en tu última compra de vestidos en Boutique Central - Santa Cruz.'
       ),
-      boutiqueReferencia: signal<string>('Boutique Serrano (Madrid)'),
+      boutiqueReferencia: signal<string>('Boutique Central - Santa Cruz'),
       mensajeEmptyState: signal<string | null>(null),
       totalRecomendados: signal<number>(2),
       error: signal<string | null>(null),
@@ -131,8 +131,8 @@ describe('InicioComponent', () => {
 
   it('debe renderizar el saludo de bienvenida con el nombre del cliente y la boutique habitual', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Bienvenida, Ana Valenzuela');
-    expect(compiled.textContent).toContain('Boutique Serrano (Madrid)');
+    expect(compiled.textContent).toContain('Hola, Ana Valenzuela');
+    expect(compiled.textContent).toContain('Boutique Central - Santa Cruz');
   });
 
   it('debe renderizar el Banner Hero editorial de colecciones con CTA a /colecciones (CU36)', () => {
@@ -149,7 +149,7 @@ describe('InicioComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Recomendado para ti');
     expect(compiled.textContent).toContain(
-      'Basado en tu última adquisición de sastrería y seda en Flagship Serrano (Madrid).'
+      'Basado en tu última compra de vestidos en Boutique Central - Santa Cruz.'
     );
 
     const productCards = compiled.querySelectorAll('article');
@@ -170,7 +170,7 @@ describe('InicioComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Personalización Atelier');
+    expect(compiled.textContent).toContain('Aún no hay recomendaciones');
     expect(compiled.textContent).toContain(
       'Aún no contamos con suficientes interacciones o compras previas para personalizar tu selección. Explora nuestras colecciones activas para descubrir piezas afines a tu estilo'
     );
@@ -189,11 +189,12 @@ describe('InicioComponent', () => {
     expect(mockInicioService.toggleFavorito).toHaveBeenCalledWith(1);
   });
 
-  it('debe renderizar las 3 garantías exclusivas en la sección Experiencia Atelier', () => {
+  it('pulido 1: no muestra servicios, boutiques ni fotos inventados', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Experiencia Atelier');
-    expect(compiled.textContent).toContain('Patronaje a Medida en Serrano');
-    expect(compiled.textContent).toContain('Entrega con Guante Blanco');
-    expect(compiled.textContent).toContain('Trazabilidad Integral de Tejidos');
+    for (const inventado of ['Experiencia Atelier', 'Serrano', 'Guante Blanco', 'Biella', 'Saint-Honoré']) {
+      expect(compiled.textContent).not.toContain(inventado);
+    }
+    // La portada ya no usa una foto de stock (las imágenes de prenda vienen del servidor).
+    expect(compiled.querySelector('section img[alt*="Boutique"]')).toBeNull();
   });
 });

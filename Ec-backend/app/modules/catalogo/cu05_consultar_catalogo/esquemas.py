@@ -38,9 +38,8 @@ class ProductoCatalogoOut(BaseModel):
     imagen_url: Optional[str] = None
     categoria_id: int
     categoria_nombre: str
-    subtitulo_atelier: str
-    etiqueta_badge: Optional[str] = None
-    rating_promedio: float = 5.0
+    subtitulo_atelier: Optional[str] = None  # colección o categoría reales
+    etiqueta_badge: Optional[str] = None     # −N %, ÚLTIMAS UNIDADES o AGOTADA
     tallas_disponibles: List[str] = Field(default_factory=list)
     colores_disponibles: List[ColorItemOut] = Field(default_factory=list)
     stock_total_disponible: int = 0

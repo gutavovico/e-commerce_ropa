@@ -68,7 +68,7 @@ class ProductoDetalleRepositorio:
         """Obtiene hasta `limite` prendas activas distintas para la sección 'Completa el look atelier'."""
         stmt = (
             select(ProductoORM)
-            .options(selectinload(ProductoORM.categoria))
+            .options(selectinload(ProductoORM.categoria), selectinload(ProductoORM.coleccion))
             .where(
                 ProductoORM.id_producto != id_producto_actual,
                 ProductoORM.activo.is_(True),

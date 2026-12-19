@@ -24,7 +24,7 @@
           <div class="flex flex-wrap items-center gap-4 text-xs text-[#AD8C63] font-medium pt-1">
             <span><strong>Nombre:</strong> {{ perfil()?.nombres }} {{ perfil()?.apellidos }}</span>
             <span><strong>Correo:</strong> {{ perfil()?.email }}</span>
-            <span><strong>Rol:</strong> {{ (perfil()?.rol || 'administrador') | uppercase }}</span>
+            <span><strong>Rol:</strong> {{ (perfil()?.rol || '—') | uppercase }}</span>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -54,20 +54,11 @@
     <!-- 2. Encabezado de Página y Metadatos de Seguridad -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
       <div>
-        <!-- Cápsula Maison & Membresía -->
-        <span class="inline-block bg-[#F5EFEB] text-[#8A6D3B] text-[11px] font-semibold tracking-wider uppercase px-3.5 py-1 rounded-full mb-2.5">
-          MAISON & MEMBRESÍA • ATELIER VIP
-        </span>
         <h1 class="text-3xl sm:text-4xl font-bold text-neutral-950 tracking-tight">
           Mi Cuenta
         </h1>
       </div>
 
-      <!-- Indicador Criptográfico -->
-      <div class="flex items-center space-x-2 text-[11px] text-neutral-400 font-medium tracking-widest uppercase">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>PROTOCOLO DE CIFRADO ACTIVO: 256-BIT</span>
-      </div>
     </div>
 
     <!-- 3. Tarjeta de Perfil Principal (Museum Canvas) -->
@@ -77,11 +68,9 @@
       <div class="flex items-center space-x-5 sm:space-x-6">
         <!-- Avatar 100x100 con botón interactivo de cámara -->
         <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shadow-inner border border-neutral-100 shrink-0">
-          <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-            alt="Fotografía Ana Valenzuela"
-            class="w-full h-full object-cover"
-          />
+          <div id="perfil-iniciales" class="w-full h-full flex items-center justify-center bg-neutral-100 text-neutral-500 text-2xl font-semibold uppercase" aria-hidden="true">
+            {{ (perfil()?.nombres || '').charAt(0) }}{{ (perfil()?.apellidos || '').charAt(0) }}
+          </div>
           <button
             type="button"
             (click)="abrirModal()"
@@ -99,10 +88,11 @@
         <!-- Datos Principales -->
         <div>
           <p class="text-xs text-neutral-400 font-semibold tracking-wide uppercase mb-1">
-            SOCIO PRIVÉ {{ perfil()?.numero_socio || '#8402' }} <span class="mx-1.5 text-neutral-300">·</span> Miembro desde {{ perfil()?.miembro_desde || 'Octubre 2021' }}
+            @if (perfil()?.numero_socio) { CLIENTE {{ perfil()?.numero_socio }} }
+            @if (perfil()?.miembro_desde) { <span class="mx-1.5 text-neutral-300">·</span> Desde {{ perfil()?.miembro_desde }} }
           </p>
           <h2 class="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight mb-2">
-            {{ perfil()?.nombres || 'Ana' }} {{ perfil()?.apellidos || 'Valenzuela' }}
+            {{ perfil()?.nombres }} {{ perfil()?.apellidos }}
           </h2>
 
           <!-- Pastillas de Contacto -->
@@ -112,7 +102,7 @@
               <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
-              <span>{{ perfil()?.email || 'ana.valenzuela@studio.es' }}</span>
+              <span>{{ perfil()?.email }}</span>
             </span>
 
             <!-- Teléfono -->
@@ -120,7 +110,7 @@
               <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
-              <span>{{ perfil()?.telefono || '+34 612 884 901' }}</span>
+              <span>{{ perfil()?.telefono || 'Sin teléfono' }}</span>
             </span>
           </div>
         </div>
@@ -164,17 +154,12 @@
           <span>CERRAR SESION</span>
         </button>
 
-        <!-- Metadatos de Sistema -->
-        <div class="text-center mt-4 text-[10px] text-neutral-400 space-y-0.5">
-          <p>Fashion Store · Consola Administrativa Corporativa</p>
-          <p>Protocolo de Seguridad: Bearer JWT 256-Bit</p>
-        </div>
       </div>
     } @else {
       <!-- 4. Métricas reales del cliente en esta tienda (calculadas en el backend; sin datos inventados) -->
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6" id="resumen-atelier">
         <div class="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm">
-          <p class="text-[10px] text-neutral-400 font-semibold tracking-widest uppercase">ACTIVIDAD ATELIER</p>
+          <p class="text-[10px] text-neutral-400 font-semibold tracking-widest uppercase">ACTIVIDAD EN TIENDA</p>
           <p class="text-base font-bold text-neutral-950 mt-1">
             {{ perfil()?.resumen_atelier?.visitas_registradas ?? 0 }} Visitas registradas
           </p>
@@ -342,7 +327,7 @@
                     @if (pedido.items.length > 0 && pedido.items[0].imagen_url) {
                       <img [src]="pedido.items[0].imagen_url" [alt]="tituloPrincipalPedido(pedido)" class="w-full h-full object-cover" />
                     } @else {
-                      <span class="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">ATELIER</span>
+                      <span class="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">SIN FOTO</span>
                     }
                   </div>
 
@@ -350,7 +335,7 @@
                   <div class="flex-grow flex flex-col justify-between">
                     <div>
                       <div class="flex items-center space-x-1.5 text-[10px] font-semibold text-neutral-400 tracking-wider uppercase mb-1">
-                        <span>{{ pedido.nombre_sucursal_retiro || pedido.nombre_sucursal || 'ATELIER DIGITAL' }}</span>
+                        <span>{{ pedido.nombre_sucursal_retiro || pedido.nombre_sucursal || 'COMPRA EN LÍNEA' }}</span>
                       </div>
                       <h4 class="text-base font-bold text-neutral-950 tracking-tight">
                         {{ tituloPrincipalPedido(pedido) }}
@@ -441,11 +426,11 @@
             </div>
 
             <h4 class="text-base font-bold text-neutral-950 tracking-tight mb-2">
-              Prueba de Alta Costura Personalizada
+              Prueba una prenda en tienda
             </h4>
 
             <p class="text-xs text-neutral-600 leading-relaxed mb-5">
-              Solicite un ajuste a medida de tus vestidos de gala y abrigos sastre con nuestras modistas en salón privado.
+              Reserva desde la ficha de cualquier prenda y pruébatela en la sucursal que elijas.
             </p>
 
             <button
@@ -453,7 +438,7 @@
               (click)="agendarCita()"
               class="w-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold tracking-widest uppercase py-3.5 rounded-2xl transition shadow-sm text-center"
             >
-              AGENDAR CITA DE ATELIER →
+              VER MIS RESERVAS →
             </button>
           </div>
 
@@ -473,8 +458,6 @@
 
             <!-- Metadatos de Sistema -->
             <div class="text-center mt-3 text-[10px] text-neutral-400 space-y-0.5">
-              <p>Fashion Store · Versión 4.12 Atelier Client</p>
-              <p>Conexión Cifrada 256-Bit SSL</p>
             </div>
           </div>
 
@@ -497,7 +480,7 @@
         <div class="flex items-start justify-between pb-4 border-b border-neutral-100 mb-6">
           <div>
             <p class="text-[10px] font-semibold text-neutral-400 tracking-widest uppercase mb-1">
-              ATELIER VIP · DATOS DE CUENTA
+              DATOS DE CUENTA
             </p>
             <h3 id="modal-titulo" class="text-xl font-bold text-neutral-950 uppercase tracking-tight">
               Editar Información Personal
@@ -539,7 +522,7 @@
                 type="text"
                 formControlName="nombres"
                 class="w-full px-4 py-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:outline-none focus:border-black transition"
-                placeholder="Ej. Ana María"
+                placeholder="Tus nombres"
               />
             </div>
 
@@ -552,7 +535,7 @@
                 type="text"
                 formControlName="apellidos"
                 class="w-full px-4 py-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:bg-white focus:outline-none focus:border-black transition"
-                placeholder="Ej. Valenzuela"
+                placeholder="Tus apellidos"
               />
             </div>
           </div>
@@ -597,7 +580,7 @@
                 class="mt-0.5 rounded border-neutral-300 text-black focus:ring-black w-4 h-4 cursor-pointer"
               />
               <span class="text-xs text-neutral-600 leading-relaxed">
-                Deseo recibir invitaciones a desfiles privados, avances de cápsula y comunicaciones exclusivas de Atelier.
+                Deseo recibir novedades y promociones de la tienda.
               </span>
             </label>
           </div>
@@ -675,7 +658,7 @@
           <div>
             <p class="text-[10px] text-neutral-400 uppercase tracking-wider">Boutique / Entrega</p>
             <p class="font-semibold text-neutral-900 mt-0.5">
-              {{ comp.nombre_sucursal_retiro || comp.nombre_sucursal || 'Atelier Digital' }}
+              {{ comp.nombre_sucursal_retiro || comp.nombre_sucursal || 'Compra en línea' }}
             </p>
             @if (comp.direccion_envio) {
               <p class="text-[11px] text-neutral-500 mt-0.5">{{ comp.direccion_envio }}</p>
@@ -746,95 +729,8 @@
     </div>
   }
 
-  <!-- 8. Footer Institucional de Alta Costura -->
-  <footer class="bg-white border-t border-neutral-100 mt-16 text-neutral-600 text-xs">
-    <div class="max-w-[1440px] mx-auto px-6 py-12">
-      
-      <!-- 4 Columnas Editoriales -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-        
-        <!-- Col 1 -->
-        <div>
-          <h5 class="text-[10px] font-bold text-neutral-950 tracking-widest uppercase mb-4">
-            ATENCIÓN AL CLIENTE
-          </h5>
-          <ul class="space-y-2.5 text-neutral-500">
-            <li><a href="#" class="hover:text-black transition">Citas Privadas</a></li>
-            <li><a href="#" class="hover:text-black transition">Envíos y Devoluciones</a></li>
-            <li><a href="#" class="hover:text-black transition">Cuidado de Prendas</a></li>
-            <li><a href="#" class="hover:text-black transition">Contacto Concierge</a></li>
-          </ul>
-        </div>
-
-        <!-- Col 2 -->
-        <div>
-          <h5 class="text-[10px] font-bold text-neutral-950 tracking-widest uppercase mb-4">
-            BOUTIQUES
-          </h5>
-          <div class="space-y-3 text-neutral-500 text-[11px]">
-            <div>
-              <p class="font-bold text-neutral-900">Madrid</p>
-              <p>Calle Serrano, 45</p>
-              <p class="text-[10px] text-neutral-400">Lunes a Sábado: 10:00 - 20:30</p>
-            </div>
-            <div>
-              <p class="font-bold text-neutral-900">París</p>
-              <p>Rue du Faubourg Saint-Honoré, 22</p>
-              <p class="text-[10px] text-neutral-400">Lundi à Samedi: 10:30 - 19:30</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Col 3 -->
-        <div>
-          <h5 class="text-[10px] font-bold text-neutral-950 tracking-widest uppercase mb-4">
-            SOSTENIBILIDAD & OFICIO
-          </h5>
-          <p class="text-neutral-500 leading-relaxed mb-3">
-            Piezas concebidas bajo estándares de confección artesanal europea, trazabilidad integral de tejidos nobles y producción de series numeradas con certificación de bajo impacto.
-          </p>
-          <a href="#" class="font-semibold text-neutral-950 hover:underline inline-flex items-center gap-1">
-            <span>MANIFIESTO CIRCULAR 2026</span>
-            <span>→</span>
-          </a>
-        </div>
-
-        <!-- Col 4 -->
-        <div>
-          <h5 class="text-[10px] font-bold text-neutral-950 tracking-widest uppercase mb-4">
-            BOLETÍN EDITORIAL
-          </h5>
-          <p class="text-neutral-500 leading-relaxed mb-3">
-            Reciba avances exclusivos de colección, cápsulas limitadas y crónicas de archivo.
-          </p>
-          <div class="flex items-center border border-neutral-200 rounded-xl overflow-hidden focus-within:border-black transition">
-            <input
-              type="email"
-              placeholder="Correo electrónico"
-              class="w-full px-3.5 py-2.5 text-xs bg-transparent focus:outline-none"
-            />
-            <button type="button" class="px-3.5 py-2.5 text-neutral-900 hover:text-black font-bold">
-              →
-            </button>
-          </div>
-          <p class="text-[9px] text-neutral-400 mt-2">
-            Privacidad garantizada bajo protocolo confidencial.
-          </p>
-        </div>
-
-      </div>
-
-      <!-- Barra Inferior -->
-      <div class="pt-8 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-400 gap-4">
-        <p>© 2026 <app-marca-tienda />. TODOS LOS DERECHOS RESERVADOS.</p>
-        <div class="flex items-center space-x-6">
-          <a href="#" class="hover:text-black transition">Términos de Servicio</a>
-          <a href="#" class="hover:text-black transition">Privacidad</a>
-          <a href="#" class="hover:text-black transition">Cookies</a>
-        </div>
-      </div>
-
-    </div>
+  <footer class="bg-white border-t border-neutral-100 mt-16 text-neutral-400 text-[11px]">
+    <p class="max-w-[1440px] mx-auto px-6 py-8">© <app-marca-tienda /></p>
   </footer>
 
 </div>

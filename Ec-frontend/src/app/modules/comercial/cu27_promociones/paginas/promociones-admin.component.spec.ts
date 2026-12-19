@@ -136,6 +136,9 @@ describe('PromocionesAdminComponent (CU27)', () => {
     actualizarPromocion: vi.fn().mockReturnValue(of(mockPromoVigente)),
     conmutarEstado: vi.fn().mockReturnValue(of({ ...mockPromoVigente, estado_activo: false })),
     cargarAuxiliares: vi.fn(),
+    buscarProductos: vi.fn(),
+    categoriasDisponibles: signal([{ id_categoria: 3, nombre: 'Vestidos' }]),
+    productosDisponibles: signal([{ id_producto: 7, nombre: 'Vestido midi' }]),
   };
 
   const mockLoginService = {
@@ -351,5 +354,30 @@ describe('PromocionesAdminComponent (CU27)', () => {
 
     compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('No se encontraron promociones');
+  });
+
+  it('P1 (pulido 1): con alcance por categoría o por producto aparece su selector con datos reales', () => {
+    vi.useFakeTimers();
+    component.abrirModalCrear();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#select-categoria')).toBeNull();
+
+    component.formPromocion.controls.alcance.setValue('categoria');
+    fixture.detectChanges();
+    const cat = el.querySelector('#select-categoria') as HTMLSelectElement;
+    expect(cat.textContent).toContain('Vestidos');
+
+    component.formPromocion.controls.alcance.setValue('producto');
+    fixture.detectChanges();
+    expect(el.querySelector('#select-categoria')).toBeNull();
+    expect((el.querySelector('#select-producto') as HTMLSelectElement).textContent).toContain('Vestido midi');
+
+    const buscador = el.querySelector('#input-buscar-producto') as HTMLInputElement;
+    buscador.value = 'midi';
+    buscador.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    expect(mockServicio.buscarProductos).toHaveBeenCalledWith('midi');
+    vi.useRealTimers();
   });
 });

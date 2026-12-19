@@ -26,9 +26,8 @@ export interface ProductoCatalogoItem {
   imagen_url?: string | null;
   categoria_id: number;
   categoria_nombre: string;
-  subtitulo_atelier: string;
+  subtitulo_atelier: string | null;
   etiqueta_badge?: string | null;
-  rating_promedio: number;
   tallas_disponibles: string[];
   colores_disponibles: ColorItem[];
   stock_total_disponible: number;

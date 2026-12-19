@@ -31,9 +31,8 @@ class MockProductoDetalleApi implements ProductoDetalleApi {
       idProducto: 1,
       nombre: 'Vestido Plisado en Seda Marfil Natural',
       descripcion: 'Vestido largo de alta costura con micro-plisado artesanal.',
-      subtituloAtelier: 'ALTA COSTURA · MILÁN / LYON',
-      etiquetaBadge: 'EDICIÓN LIMITADA',
-      skuBase: 'ATEL-2025-V09',
+      subtituloAtelier: 'VESTIDOS', // pulido 1: colección o categoría reales
+      etiquetaBadge: '−15 %',
       precioBase: 1050.0,
       precioFinal: 890.0,
       tieneDescuento: true,
@@ -42,40 +41,9 @@ class MockProductoDetalleApi implements ProductoDetalleApi {
       categoriaNombre: 'Vestidos',
       imagenUrl: 'https://images.unsplash.com/photo-vestido-marfil.jpg',
       galeriaAngulos: [
-        ImagenAnguloDto(
-          url: 'https://images.unsplash.com/photo-vestido-marfil.jpg?crop=center',
-          etiqueta: 'FRONTAL',
-          orden: 1,
-        ),
-        ImagenAnguloDto(
-          url: 'https://images.unsplash.com/photo-vestido-marfil.jpg?crop=top',
-          etiqueta: 'TEXTURA & SEDA',
-          orden: 2,
-        ),
-        ImagenAnguloDto(
-          url: 'https://images.unsplash.com/photo-vestido-marfil.jpg?crop=left',
-          etiqueta: 'SILUETA & CAÍDA',
-          orden: 3,
-        ),
-        ImagenAnguloDto(
-          url: 'https://images.unsplash.com/photo-vestido-marfil.jpg?crop=bottom',
-          etiqueta: 'ACABADO & COSTURA',
-          orden: 4,
-        ),
+        ImagenAnguloDto(url: 'https://images.unsplash.com/photo-vestido-marfil.jpg', orden: 1),
       ],
       modeloArUrl: null,
-      modeloInfo: 'MODELO: 1,77M - TALLA 38 ES',
-      composicion: ComposicionNobleDto(
-        cuerpoPrincipal: '100% Seda Natural 22 Momme',
-        forroInterior: 'Crepé de seda puro transpirable',
-        tecnicaTextil: 'Plisado artesanal al vapor de Lyon',
-        descripcionConfeccion:
-            'Cada paño requiere 48 horas de moldeado térmico manual.',
-        instruccionesCuidado: [
-          'Limpieza profesional en seco con percloroetileno moderado.',
-          'Planchado únicamente vertical mediante vapor suave.',
-        ],
-      ),
       coloresDisponibles: [
         ColorDetalleDto(
           idColor: 1,
@@ -365,21 +333,18 @@ void main() {
       final nuevoEstado = bloc.estado as ProductoDetalleCargado;
       expect(
         nuevoEstado.stockAdvertenciaTexto,
-        anyOf(contains('Últimas 5 unidades'), contains('Disponible')),
+        anyOf(contains('últimas 5 unidades'), contains('disponible')),
       );
     });
 
-    test('cambiarIndiceGaleria rota de imagen 0 a 3', () async {
+    test('pulido 1: la galería solo tiene las fotos reales (sin recortes fabricados)', () async {
       final bloc = ProductoDetalleBloc(api: MockProductoDetalleApi());
       await bloc.cargarDetalle(1);
 
-      bloc.cambiarIndiceGaleria(2);
-      var estado = bloc.estado as ProductoDetalleCargado;
-      expect(estado.indiceGaleria, 2);
-
-      bloc.cambiarIndiceGaleria(3);
-      estado = bloc.estado as ProductoDetalleCargado;
-      expect(estado.indiceGaleria, 3);
+      final estado = bloc.estado as ProductoDetalleCargado;
+      expect(estado.imagenesGaleria, hasLength(1));
+      bloc.cambiarIndiceGaleria(1); // fuera de rango: se ignora
+      expect((bloc.estado as ProductoDetalleCargado).indiceGaleria, 0);
     });
 
     test('toggleFavorito y agregarABolsa notifican reactivamente', () async {
@@ -392,7 +357,7 @@ void main() {
       bloc.toggleFavorito();
       var estado = bloc.estado as ProductoDetalleCargado;
       expect(estado.esFavorito, true);
-      expect(estado.mensajeNotificacion, contains('Deseos Atelier'));
+      expect(estado.mensajeNotificacion, contains('lista de deseos'));
 
       // `agregarABolsa` dejó de ser un contador en memoria: ahora persiste en el backend y el
       // contador procede de la bolsa real devuelta por `POST /api/v1/carrito/items`.
@@ -488,8 +453,8 @@ void main() {
 
       // Nombre y subtítulo de alta costura
       expect(find.text('Vestido Plisado en Seda Marfil Natural'), findsOneWidget);
-      expect(find.text('ALTA COSTURA · MILÁN / LYON'), findsWidgets);
-      expect(find.text('4.9 · 38 reseñas VIP'), findsOneWidget);
+      expect(find.text('VESTIDOS'), findsWidgets); // colección o categoría reales
+      expect(find.text('4.9 · 38 reseñas VIP'), findsNothing); // pulido 1: sin valoración inventada
       expect(find.text('Bs 890,00'), findsWidgets);
     });
 
@@ -512,7 +477,7 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsNothing);
     });
 
-    testWidgets('renderiza galería con indicador 1 / 4 y botón flotante PROBAR EN AR', (tester) async {
+    testWidgets('con una sola foto real no muestra indicador de galería; botón PROBAR EN AR', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(() {
@@ -524,7 +489,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Indicador de foto
-      expect(find.text('1 / 4'), findsOneWidget);
+      expect(find.text('1 / 4'), findsNothing);
 
       // Botón AR CU10
       expect(find.text('PROBAR EN AR'), findsOneWidget);
@@ -538,7 +503,7 @@ void main() {
       expect(find.text('VESTIDOR VIRTUAL'), findsNothing);
     });
 
-    testWidgets('renderiza acordeón de composición noble con técnica textil y cuidados', (tester) async {
+    testWidgets('pulido 1: muestra la descripción real y no una composición inventada', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(() {
@@ -550,15 +515,15 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Composición & Confección Noble'),
+        find.text('Descripción'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(find.text('Composición & Confección Noble'), findsOneWidget);
-      expect(find.text('100% Seda Natural 22 Momme'), findsOneWidget);
-      expect(find.text('Crepé de seda puro transpirable'), findsOneWidget);
-      expect(find.text('Plisado artesanal al vapor de Lyon'), findsOneWidget);
+      expect(find.byKey(const Key('ficha-descripcion')), findsOneWidget);
+      expect(find.text('Vestido largo de alta costura con micro-plisado artesanal.'), findsOneWidget);
+      expect(find.text('Composición & Confección Noble'), findsNothing);
+      expect(find.text('100% Seda Natural 22 Momme'), findsNothing);
     });
 
     testWidgets('renderiza disponibilidad por sucursal con botón RESERVAR EN ESTA BOUTIQUE', (tester) async {

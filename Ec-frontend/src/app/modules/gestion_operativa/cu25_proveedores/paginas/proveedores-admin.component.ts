@@ -255,7 +255,7 @@ export class ProveedoresAdminComponent implements OnInit {
     this.formEditar.reset({
       razon_social: proveedor.razon_social,
       nit_rut: proveedor.nit_rut,
-      rubro: proveedor.rubro || 'Confeccion y Sastreria',
+      rubro: proveedor.rubro || '',
       contacto_nombre: proveedor.contacto_nombre || '',
       telefono: proveedor.telefono || '',
       email: proveedor.email || '',

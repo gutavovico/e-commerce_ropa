@@ -38,9 +38,9 @@ class ProductoColeccionItemDto {
       precioBase:
           double.tryParse(json['precio_base']?.toString() ?? '0.0') ?? 0.0,
       imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?),
-      badgeEditorial: json['badge_editorial'] as String? ?? 'ALTA COSTURA',
-      subtituloTextil: json['subtitulo_textil'] as String? ?? 'TEJIDO NOBLE',
-      categoria: json['categoria'] as String? ?? 'Prendas',
+      badgeEditorial: json['badge_editorial'] as String? ?? '',
+      subtituloTextil: json['subtitulo_textil'] as String? ?? '',
+      categoria: json['categoria'] as String? ?? '',
       coloresDisponibles: (json['colores_disponibles'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
@@ -106,12 +106,12 @@ class ColeccionResumenDto {
       temporadaNombre: json['temporada_nombre'] as String? ?? '',
       temporadaTipo: json['temporada_tipo'] as String? ?? 'regular',
       proveedorNombre: json['proveedor_nombre'] as String?,
-      tallerOrigen: json['taller_origen'] as String? ?? 'Atelier FashionStore',
+      tallerOrigen: json['taller_origen'] as String? ?? '',
       precioDesde:
           double.tryParse(json['precio_desde']?.toString() ?? '0.0') ?? 0.0,
       totalPrendas: json['total_prendas'] as int? ?? 0,
       esDestacada: json['es_destacada'] as bool? ?? false,
-      badgeEdicion: json['badge_edicion'] as String? ?? 'EDICIÓN VIGENTE',
+      badgeEdicion: json['badge_edicion'] as String? ?? '',
       imagenPortada: resolverUrlRecurso(json['imagen_portada'] as String?),
       piezasClave: (json['piezas_clave'] as List<dynamic>?)
               ?.map((item) =>
@@ -213,7 +213,7 @@ class ColeccionDetalleDto {
       descripcion: json['descripcion'] as String?,
       temporadaNombre: json['temporada_nombre'] as String? ?? '',
       proveedorNombre: json['proveedor_nombre'] as String?,
-      tallerOrigen: json['taller_origen'] as String? ?? 'Atelier FashionStore',
+      tallerOrigen: json['taller_origen'] as String? ?? '',
       totalPrendas: json['total_prendas'] as int? ?? 0,
       mensajeEmptyState: json['mensaje_empty_state'] as String?,
       productos: (json['productos'] as List<dynamic>?)

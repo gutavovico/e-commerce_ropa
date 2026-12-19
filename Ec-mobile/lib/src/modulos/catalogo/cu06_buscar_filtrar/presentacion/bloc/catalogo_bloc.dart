@@ -74,13 +74,8 @@ class CatalogoBloc extends ChangeNotifier {
   final Set<int> _favoritosIds = {};
   Set<int> get favoritosIds => Set.unmodifiable(_favoritosIds);
 
-  List<String> _busquedasFrecuentes = [
-    'Vestidos de seda',
-    'Blazers camel',
-    'Cashmere 100%',
-    'Colección Cápsula FW24',
-    'Trajes sastre fluídos',
-  ];
+  // Pulido 1: sin búsquedas «frecuentes» inventadas; no hay historial de búsquedas en el servidor.
+  List<String> _busquedasFrecuentes = [];
   List<String> get busquedasFrecuentes => List.unmodifiable(_busquedasFrecuentes);
 
   bool get tieneFiltrosActivos =>
@@ -102,7 +97,7 @@ class CatalogoBloc extends ChangeNotifier {
       _precioMin = filtros.rangoPrecios.min;
       _precioMax = filtros.rangoPrecios.max;
     } catch (_) {
-      // Si falla la carga de filtros auxiliares, continuamos con la búsqueda usando fallbacks
+      // Si fallan los filtros, se busca igual y los filtros quedan vacíos (sin listas de respaldo)
     }
 
     await _ejecutarConsulta(pagina: 1);

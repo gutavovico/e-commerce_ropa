@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 class DisponibilidadSucursalItemOut(BaseModel):
     """Disponibilidad de una variante o prenda en una boutique insignia física."""
     id_sucursal: int
-    nombre: str = Field(..., description="Nombre de la boutique (ej. Flagship Serrano (Madrid))")
+    nombre: str = Field(..., description="Nombre real de la sucursal")
     ciudad: str = Field(..., description="Ciudad (Madrid, París, etc.)")
     direccion: str = Field(..., description="Dirección física")
     telefono: Optional[str] = None

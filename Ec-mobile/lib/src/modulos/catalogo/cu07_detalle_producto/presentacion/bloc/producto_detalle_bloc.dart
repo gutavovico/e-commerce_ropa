@@ -53,47 +53,11 @@ class ProductoDetalleCargado extends ProductoDetalleEstado {
     this.ultimaReserva,
   });
 
-  /// Galería de 4 ángulos de la misma prenda auténtica
+  /// Fotos reales de la prenda (pulido 1: sin «ángulos» fabricados recortando la misma foto).
   List<ImagenAnguloDto> get imagenesGaleria {
-    if (producto.galeriaAngulos.length >= 4) {
-      return producto.galeriaAngulos;
-    }
-
-    // Si faltan ángulos, derivar encuadres de alta costura de la misma prenda
-    final baseImg = producto.imagenUrl ??
-        (producto.galeriaAngulos.isNotEmpty ? producto.galeriaAngulos.first.url : '');
-
-    if (baseImg.isEmpty) {
-      return [
-        const ImagenAnguloDto(url: '', etiqueta: 'FRONTAL', orden: 1),
-        const ImagenAnguloDto(url: '', etiqueta: 'TEXTURA & SEDA', orden: 2),
-        const ImagenAnguloDto(url: '', etiqueta: 'SILUETA & CAÍDA', orden: 3),
-        const ImagenAnguloDto(url: '', etiqueta: 'ACABADO & COSTURA', orden: 4),
-      ];
-    }
-
-    return [
-      ImagenAnguloDto(
-        url: baseImg,
-        etiqueta: 'FRONTAL',
-        orden: 1,
-      ),
-      ImagenAnguloDto(
-        url: '$baseImg&crop=center&fit=crop&w=1200&h=1400',
-        etiqueta: 'TEXTURA & SEDA',
-        orden: 2,
-      ),
-      ImagenAnguloDto(
-        url: '$baseImg&crop=top&fit=crop&w=1200&h=1400',
-        etiqueta: 'SILUETA & CAÍDA',
-        orden: 3,
-      ),
-      ImagenAnguloDto(
-        url: '$baseImg&crop=bottom&fit=crop&w=1200&h=1400',
-        etiqueta: 'ACABADO & COSTURA',
-        orden: 4,
-      ),
-    ];
+    if (producto.galeriaAngulos.isNotEmpty) return producto.galeriaAngulos;
+    final img = producto.imagenUrl;
+    return img == null || img.isEmpty ? const [] : [ImagenAnguloDto(url: img, orden: 1)];
   }
 
   /// Verifica si una talla tiene stock para el color actualmente seleccionado
@@ -119,8 +83,7 @@ class ProductoDetalleCargado extends ProductoDetalleEstado {
   double get precioActual =>
       varianteActiva?.precioFinalVariante ?? producto.precioFinal;
 
-  String get skuActual =>
-      varianteActiva?.sku ?? producto.skuBase;
+  String? get skuActual => varianteActiva?.sku;
 
   String get stockAdvertenciaTexto {
     if (varianteActiva == null) {
@@ -129,11 +92,11 @@ class ProductoDetalleCargado extends ProductoDetalleEstado {
     final stock = varianteActiva!.stockTotalDisponible;
     final talla = varianteActiva!.tallaCodigo;
     if (stock <= 0) {
-      return '● Talla $talla: Agotada en boutique. Solicita aviso de reposición.';
+      return '● Talla $talla: sin existencias por ahora.';
     } else if (stock <= 3) {
-      return '● Talla $talla: Últimas $stock unidades en Flagship Serrano.';
+      return '● Talla $talla: últimas $stock unidades.';
     } else {
-      return '● Talla $talla: Disponible para reserva y prueba privada en boutique.';
+      return '● Talla $talla: disponible para reservar y probar en tienda.';
     }
   }
 
@@ -374,8 +337,8 @@ class ProductoDetalleBloc extends ChangeNotifier {
     _estado = actual.copyWith(
       esFavorito: nuevoFav,
       mensajeNotificacion: nuevoFav
-          ? 'Prenda guardada en tus Deseos Atelier'
-          : 'Retirada de tus Deseos Atelier',
+          ? 'Prenda guardada en tu lista de deseos'
+          : 'Quitada de tu lista de deseos',
     );
     notifyListeners();
   }

@@ -21,7 +21,7 @@ export class InicioService {
   readonly tieneHistorial = signal<boolean>(false);
   readonly recomendaciones = signal<ProductoRecomendadoItem[]>([]);
   readonly motivoGeneral = signal<string | null>(null);
-  readonly boutiqueReferencia = signal<string>('Boutique Serrano (Madrid)');
+  readonly boutiqueReferencia = signal<string>(''); // sucursal real de la última compra; vacía si no hay
   readonly mensajeEmptyState = signal<string | null>(null);
   readonly totalRecomendados = signal<number>(0);
   readonly error = signal<string | null>(null);
@@ -69,7 +69,7 @@ export class InicioService {
           this.tieneHistorial.set(res.tiene_historial);
           this.recomendaciones.set(res.items || []);
           this.motivoGeneral.set(res.motivo_general || null);
-          this.boutiqueReferencia.set(res.boutique_referencia || 'Boutique Serrano (Madrid)');
+          this.boutiqueReferencia.set(res.boutique_referencia || '');
           this.mensajeEmptyState.set(res.mensaje_empty_state || null);
           this.totalRecomendados.set(res.total_recomendados || res.items?.length || 0);
           this.cargando.set(false);
@@ -77,13 +77,13 @@ export class InicioService {
         catchError((err: HttpErrorResponse) => {
           this.cargando.set(false);
           this.error.set(
-            'El servicio de selección personalizada de Atelier no se encuentra disponible temporalmente.'
+            'Las recomendaciones no están disponibles en este momento.'
           );
           // Retornar fallback seguro sin interrumpir la experiencia
           const fallbackResponse: RecomendacionesResponse = {
             tiene_historial: false,
             motivo_general: null,
-            boutique_referencia: 'Boutique Serrano (Madrid)',
+            boutique_referencia: null,
             mensaje_empty_state:
               'Aún no contamos con suficientes interacciones o compras previas para personalizar tu selección. Explora nuestras colecciones activas para descubrir piezas afines a tu estilo',
             total_recomendados: 0,

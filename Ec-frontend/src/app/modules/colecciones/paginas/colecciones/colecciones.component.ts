@@ -12,11 +12,12 @@ import { Router, RouterLink } from '@angular/router';
 import { ColeccionesService } from '../../servicios/colecciones.service';
 import { ColeccionResumen, ProductoColeccionItem } from '../../modelos/colecciones.modelos';
 import { ImportePipe } from '../../../../core/tenant/moneda';
+import { ImagenPrendaComponent } from '../../../../core/ui/imagen-prenda.component';
 
 @Component({
   selector: 'app-colecciones',
   standalone: true,
-  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink],
+  imports: [ImagenPrendaComponent, ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink],
   templateUrl: './colecciones.component.html',
   styleUrls: ['./colecciones.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,14 +45,6 @@ export class ColeccionesComponent implements OnInit {
 
   protected irACatalogo(producto: ProductoColeccionItem): void {
     this.router.navigate(this.portal.ruta(['/productos', producto.id_producto]));
-  }
-
-  protected onImgError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    if (img) {
-      img.src =
-        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&auto=format&fit=crop&q=80';
-    }
   }
 
   protected reintentar(): void {

@@ -144,6 +144,10 @@ Fashion Store Atelier
 
 def _enviar_smtp_sync(destinatario: str, codigo: str) -> bool:
     """Envío sincrónico del correo mediante smtplib con STARTTLS y cabeceras anti-spam RFC."""
+    if not (settings.SMTP_PASSWORD or "").strip():
+        # Modo simulador (pulido 1, S1): sin contraseña SMTP configurada no se intenta enviar. No se registra el código.
+        logger.warning("SMTP sin configurar: el correo de recuperación a %s no se envía (modo simulador).", destinatario)
+        return True
     codigo_formateado = f"{codigo[:3]} {codigo[3:]}" if len(codigo) == 6 else codigo
 
     mensaje = MIMEMultipart("alternative")

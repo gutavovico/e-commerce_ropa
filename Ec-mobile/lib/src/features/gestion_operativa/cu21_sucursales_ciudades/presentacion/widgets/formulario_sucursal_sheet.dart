@@ -225,7 +225,7 @@ class _FormularioSucursalSheetState extends State<FormularioSucursalSheet> {
                   controller: _nombreCtrl,
                   style: AppTypography.body,
                   decoration: InputDecoration(
-                    hintText: 'Ej. Atelier Serrano Haute Couture',
+                    hintText: 'Ej. Sucursal Centro',
                     hintStyle: AppTypography.caption,
                     contentPadding: AppSpacing.paddingSpace3,
                     border: OutlineInputBorder(
@@ -254,7 +254,7 @@ class _FormularioSucursalSheetState extends State<FormularioSucursalSheet> {
                   controller: _direccionCtrl,
                   style: AppTypography.body,
                   decoration: InputDecoration(
-                    hintText: 'Ej. Calle de Serrano 45',
+                    hintText: 'Ej. Av. Principal 123',
                     hintStyle: AppTypography.caption,
                     contentPadding: AppSpacing.paddingSpace3,
                     border: OutlineInputBorder(

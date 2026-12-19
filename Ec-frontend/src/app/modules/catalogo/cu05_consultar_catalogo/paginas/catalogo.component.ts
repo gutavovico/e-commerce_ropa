@@ -17,11 +17,12 @@ import {
   ProductoCatalogoItem,
 } from '../modelos/catalogo.model';
 import { ImportePipe } from '../../../../core/tenant/moneda';
+import { ImagenPrendaComponent } from '../../../../core/ui/imagen-prenda.component';
 
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink],
+  imports: [ImagenPrendaComponent, ImportePipe, MarcaTiendaComponent, RutaPortalPipe, CommonModule, RouterLink],
   templateUrl: './catalogo.component.html',
   styleUrls: ['./catalogo.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -224,13 +225,6 @@ export class CatalogoComponent implements OnInit {
    */
   irABusquedaAvanzada(): void {
     this.router.navigate(this.portal.ruta(['/buscar']));
-  }
-
-  /**
-   * Abre o simula solicitud de asesoría con el atelier.
-   */
-  solicitarAsesoria(): void {
-    this.mostrarToast('Un director de patronaje de Atelier Serrano contactará con usted para su fitting privado.');
   }
 
   private mostrarToast(mensaje: string): void {

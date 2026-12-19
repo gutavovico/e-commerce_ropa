@@ -136,9 +136,9 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
       ),
       leading: IconButton(
         icon: const Icon(Icons.menu_rounded, color: Colors.black, size: 20),
-        tooltip: 'Menú de Atelier',
+        tooltip: 'Menú',
         onPressed: () {
-          _mostrarSnackBar('Fashion Store Flagship · Colección Atelier');
+          _mostrarSnackBar(EmpresaActual.instancia.marca);
         },
       ),
       actions: [
@@ -212,7 +212,7 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
           ),
           SizedBox(height: 16),
           Text(
-            'CONECTANDO CON ATELIER SERRANO...',
+            'CARGANDO EL CATÁLOGO…',
             style: TextStyle(
               fontSize: 10,
               letterSpacing: 1.8,
@@ -236,7 +236,7 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
             const Icon(Icons.error_outline, size: 40, color: Color(0xFF991B1B)),
             const SizedBox(height: 16),
             const Text(
-              'INCIDENCIA DE RED ATELIER',
+              'NO SE PUDO CARGAR EL CATÁLOGO',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -378,9 +378,6 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
 
         // 5. Paginación y Botón "Cargar Más"
         _construirSeccionPaginacion(estado),
-
-        // 6. Sello Editorial Inferior
-        _construirSelloEditorial(),
       ],
     );
   }
@@ -396,35 +393,13 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'COLECCIÓN ATELIER 2026',
+                'CATÁLOGO',
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 2.0,
                   color: Color(0xFF888888),
                 ),
-              ),
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF10B981),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Text(
-                    'MADRID · PARÍS',
-                    style: TextStyle(
-                      fontSize: 8,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                      color: Color(0xFF666666),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -937,7 +912,7 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
   Widget _placeholderPrenda() {
     return const Center(
       child: Text(
-        'ATELIER',
+        'SIN IMAGEN',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
@@ -1078,40 +1053,4 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
     );
   }
 
-  /// Sello editorial de atelier
-  Widget _construirSelloEditorial() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFAFAF8),
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: const Color(0xFFECEAE6)),
-      ),
-      child: const Column(
-        children: [
-          Text(
-            'ATELIER FLAGSHIP MADRID · PARÍS',
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 2.2,
-              color: Colors.black,
-            ),
-          ),
-          SizedBox(height: 6),
-          Text(
-            'Edición Limitada · Confección Artesanal en Tejidos Naturales',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 9,
-              color: Color(0xFF777777),
-              letterSpacing: 0.5,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

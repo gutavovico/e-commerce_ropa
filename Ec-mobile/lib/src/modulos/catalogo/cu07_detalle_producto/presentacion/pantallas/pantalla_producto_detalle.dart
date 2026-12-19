@@ -387,7 +387,10 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
   // 1. GALERÍA MULTIÁNGULO (CU07 + CU10 AR)
   // ==========================================
   Widget _construirGaleria(ProductoDetalleCargado estado) {
-    final imagenes = estado.imagenesGaleria;
+    // Pulido 1: solo fotos reales; sin foto, el recuadro neutro.
+    final imagenes = estado.imagenesGaleria.isEmpty
+        ? const [ImagenAnguloDto(url: '', orden: 1)]
+        : estado.imagenesGaleria;
     final index = estado.indiceGaleria.clamp(0, imagenes.length - 1);
     final imagenActual = imagenes[index];
 
@@ -418,14 +421,16 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (estado.producto.etiquetaBadge != null)
                     Container(
+                      key: const Key('ficha-etiqueta'),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(2),
                       ),
                       child: Text(
-                        (estado.producto.etiquetaBadge ?? 'EDICIÓN LIMITADA').toUpperCase(),
+                        estado.producto.etiquetaBadge!.toUpperCase(),
                         style: const TextStyle(
                           fontFamily: 'Outfit',
                           color: Colors.white,
@@ -435,7 +440,9 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    if (estado.producto.etiquetaBadge != null && estado.producto.subtituloAtelier != null)
+                      const SizedBox(height: 4),
+                    if (estado.producto.subtituloAtelier != null)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
@@ -443,7 +450,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                         borderRadius: BorderRadius.circular(2),
                       ),
                       child: Text(
-                        estado.producto.subtituloAtelier.toUpperCase(),
+                        estado.producto.subtituloAtelier!.toUpperCase(),
                         style: const TextStyle(
                           fontFamily: 'Outfit',
                           color: Colors.black,
@@ -457,7 +464,8 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                 ),
               ),
 
-              // Contador de imagen inferior izquierdo "1 / 4"
+              // Contador de imagen (solo con más de una foto real)
+              if (imagenes.length > 1)
               Positioned(
                 bottom: 12,
                 left: 12,
@@ -525,7 +533,8 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
 
         const SizedBox(height: 10),
 
-        // Tira de miniaturas multiángulo (4 encuadres)
+        // Tira de miniaturas (solo con más de una foto real)
+        if (imagenes.length > 1)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
@@ -563,7 +572,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                           padding: const EdgeInsets.symmetric(vertical: 3),
                           color: activa ? Colors.black : const Color(0xFFF9F9F8),
                           child: Text(
-                            img.etiqueta.toUpperCase(),
+                            (img.etiqueta ?? '').toUpperCase(),
                             textAlign: TextAlign.center,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -614,7 +623,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
           children: [
             Expanded(
               child: Text(
-                prod.subtituloAtelier.toUpperCase(),
+                (prod.subtituloAtelier ?? '').toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -627,6 +636,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
               ),
             ),
             const SizedBox(width: 8),
+            if (sku != null)
             Text(
               'SKU: $sku',
               style: const TextStyle(
@@ -654,28 +664,6 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
           ),
         ),
         const SizedBox(height: 8),
-
-        // Rating de reseñas VIP
-        Row(
-          children: const [
-            Icon(Icons.star, size: 14, color: Color(0xFFC5A782)),
-            Icon(Icons.star, size: 14, color: Color(0xFFC5A782)),
-            Icon(Icons.star, size: 14, color: Color(0xFFC5A782)),
-            Icon(Icons.star, size: 14, color: Color(0xFFC5A782)),
-            Icon(Icons.star, size: 14, color: Color(0xFFC5A782)),
-            SizedBox(width: 6),
-            Text(
-              '4.9 · 38 reseñas VIP',
-              style: TextStyle(
-                fontFamily: 'Outfit',
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF71717A),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
 
         // Fila de precios: Wrap para que un importe largo («Bs 1.250,00») baje de línea en lugar de
         // desbordar o truncarse (fix de P2-CU11; RenderFlex, séptima aparición).
@@ -722,25 +710,6 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                 ),
               ),
             ],
-          ],
-        ),
-        const SizedBox(height: 6),
-
-        // Nota Atelier
-        Row(
-          children: const [
-            Icon(Icons.check_circle, size: 13, color: Color(0xFF16A34A)),
-            SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                'Beneficio Selección Atelier aplicado en pieza destacada',
-                style: TextStyle(
-                  fontFamily: 'Outfit',
-                  fontSize: 10.5,
-                  color: Color(0xFF52525B),
-                ),
-              ),
-            ),
           ],
         ),
       ],
@@ -848,7 +817,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
           children: [
             const Flexible(
               child: Text(
-                'TALLA (FR / ES)',
+                'TALLA',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -858,27 +827,6 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                   letterSpacing: 1.2,
                   color: Color(0xFF0F1116),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () => _mostrarGuiaTallasModal(),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Icon(Icons.straighten, size: 13, color: Color(0xFF71717A)),
-                  SizedBox(width: 4),
-                  Text(
-                    'Guía de medidas',
-                    style: TextStyle(
-                      fontFamily: 'Outfit',
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF71717A),
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ],
               ),
             ),
           ],
@@ -996,17 +944,23 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
         ),
         const SizedBox(height: 12),
 
-        // Acordeón 1: Composición & Confección Noble (CU07)
-        _acordeonCard(
-          icono: Icons.spa_outlined,
-          titulo: 'Composición & Confección Noble',
-          abierto: _acordeonComposicionAbierto,
-          alAlternar: () => setState(() {
-            _acordeonComposicionAbierto = !_acordeonComposicionAbierto;
-          }),
-          contenido: _contenidoComposicion(estado.producto.composicion),
-        ),
-        const SizedBox(height: 10),
+        // Acordeón 1: descripción real de la prenda (pulido 1: sin composición deducida del nombre)
+        if ((estado.producto.descripcion ?? '').trim().isNotEmpty) ...[
+          _acordeonCard(
+            icono: Icons.notes_outlined,
+            titulo: 'Descripción',
+            abierto: _acordeonComposicionAbierto,
+            alAlternar: () => setState(() {
+              _acordeonComposicionAbierto = !_acordeonComposicionAbierto;
+            }),
+            contenido: Text(
+              estado.producto.descripcion!.trim(),
+              key: const Key('ficha-descripcion'),
+              style: const TextStyle(fontFamily: 'Outfit', fontSize: 11.5, color: Color(0xFF52525B), height: 1.4),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
 
         // Acordeón 2: Disponibilidad en Boutique & Reserva Directa (CU09, CU12)
         _acordeonCard(
@@ -1090,94 +1044,6 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
     );
   }
 
-  Widget _contenidoComposicion(ComposicionNobleDto comp) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _filaDetalleTecnico('Cuerpo Principal', comp.cuerpoPrincipal),
-        const SizedBox(height: 6),
-        _filaDetalleTecnico('Forro Interior', comp.forroInterior),
-        const SizedBox(height: 6),
-        _filaDetalleTecnico('Técnica Textil', comp.tecnicaTextil),
-        const SizedBox(height: 10),
-        Text(
-          comp.descripcionConfeccion,
-          style: const TextStyle(
-            fontFamily: 'Outfit',
-            fontSize: 11.5,
-            color: Color(0xFF52525B),
-            height: 1.4,
-          ),
-        ),
-        if (comp.instruccionesCuidado.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          const Text(
-            'INSTRUCCIONES DE CUIDADO',
-            style: TextStyle(
-              fontFamily: 'Outfit',
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-              color: Color(0xFF71717A),
-            ),
-          ),
-          const SizedBox(height: 6),
-          ...comp.instruccionesCuidado.map(
-            (c) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('• ', style: TextStyle(color: Color(0xFF71717A))),
-                  Expanded(
-                    child: Text(
-                      c,
-                      style: const TextStyle(
-                        fontFamily: 'Outfit',
-                        fontSize: 10.5,
-                        color: Color(0xFF52525B),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _filaDetalleTecnico(String etiqueta, String valor) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          etiqueta,
-          style: const TextStyle(
-            fontFamily: 'Outfit',
-            fontSize: 11,
-            color: Color(0xFF71717A),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            valor,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              fontFamily: 'Outfit',
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF0F1116),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Lista continua de boutiques con botón directo [ 🏢 RESERVAR EN ESTA BOUTIQUE ]
   Widget _contenidoBoutiques(ProductoDetalleCargado estado) {
     if (estado.cargandoDisponibilidad) {
       return const Padding(
@@ -1321,7 +1187,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: const [
         Text(
-          'El servicio Private Atelier incluye:',
+          'Reserva para probar en tienda',
           style: TextStyle(
             fontFamily: 'Outfit',
             fontSize: 11,
@@ -1331,9 +1197,8 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
         ),
         SizedBox(height: 6),
         Text(
-          '• Atención exclusiva personalizada de 45 minutos con estilista sénior.\n'
-          '• Cabina privada climatizada con espejo trifásico y copa de champán de cortesía.\n'
-          '• Las prendas seleccionadas permanecen reservadas físicamente a tu nombre hasta 48 horas tras la cita.',
+          'Aparta la prenda y pruébatela en la sucursal que elijas. '
+          'La reserva se mantiene el tiempo que fija la tienda; lo ves al confirmarla.',
           style: TextStyle(
             fontFamily: 'Outfit',
             fontSize: 10.5,
@@ -1462,7 +1327,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'PRIVATE ATELIER SERVICE',
+                          'RESERVA EN TIENDA',
                           style: TextStyle(
                             fontFamily: 'Outfit',
                             fontSize: 9,
@@ -1739,7 +1604,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'La cita incluye champán de cortesía, asesoramiento de estilista sénior y ajustes de costura sin coste adicional.',
+                              'La prenda queda apartada a tu nombre en la sucursal elegida.',
                               style: TextStyle(
                                 fontFamily: 'Outfit',
                                 fontSize: 9.5,
@@ -1851,7 +1716,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Código de Reserva: ${reserva?.codigoReserva ?? "RES-ATELIER"}',
+              'Código de reserva: ${reserva?.codigoReserva ?? ''}',
               style: const TextStyle(
                 fontFamily: 'Outfit',
                 fontSize: 13,
@@ -1861,7 +1726,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Boutique: ${reserva?.sucursalNombre ?? "Atelier Serrano"}',
+              'Sucursal: ${reserva?.sucursalNombre ?? ''}',
               style: const TextStyle(
                 fontFamily: 'Outfit',
                 fontSize: 12,
@@ -1870,7 +1735,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Tus prendas han sido apartadas en el probador privado. Nuestro concierge te recibirá con champán de cortesía.',
+              'Tus prendas quedaron apartadas. Preséntate en la sucursal con tu código de reserva.',
               style: TextStyle(
                 fontFamily: 'Outfit',
                 fontSize: 11,
@@ -1937,83 +1802,6 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
     if (resultado == ResultadoVestidor.anadirABolsa && mounted) {
       await _anadirABolsa();
     }
-  }
-
-  void _mostrarGuiaTallasModal() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'TABLA DE MEDIDAS ATELIER (FR / ES)',
-                style: TextStyle(
-                  fontFamily: 'Outfit',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Table(
-                border: TableBorder.all(color: const Color(0xFFEEEEEE)),
-                children: const [
-                  TableRow(
-                    decoration: BoxDecoration(color: Color(0xFFF9F9F8)),
-                    children: [
-                      Padding(padding: EdgeInsets.all(8), child: Text('Talla', style: TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.bold, fontSize: 11))),
-                      Padding(padding: EdgeInsets.all(8), child: Text('Busto (cm)', style: TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.bold, fontSize: 11))),
-                      Padding(padding: EdgeInsets.all(8), child: Text('Cintura (cm)', style: TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.bold, fontSize: 11))),
-                      Padding(padding: EdgeInsets.all(8), child: Text('Cadera (cm)', style: TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.bold, fontSize: 11))),
-                    ],
-                  ),
-                  TableRow(children: [
-                    Padding(padding: EdgeInsets.all(8), child: Text('34', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('80 - 84', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('60 - 64', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('86 - 90', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                  ]),
-                  TableRow(children: [
-                    Padding(padding: EdgeInsets.all(8), child: Text('36', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('84 - 88', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('64 - 68', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('90 - 94', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                  ]),
-                  TableRow(children: [
-                    Padding(padding: EdgeInsets.all(8), child: Text('38', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('88 - 92', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('68 - 72', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('94 - 98', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                  ]),
-                  TableRow(children: [
-                    Padding(padding: EdgeInsets.all(8), child: Text('40', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('92 - 96', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('72 - 76', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                    Padding(padding: EdgeInsets.all(8), child: Text('98 - 102', style: TextStyle(fontFamily: 'Outfit', fontSize: 11))),
-                  ]),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('CERRAR', style: TextStyle(fontFamily: 'Outfit', fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Color _parseColorHex(String hexString) {

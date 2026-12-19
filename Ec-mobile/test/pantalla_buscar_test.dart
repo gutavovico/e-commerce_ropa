@@ -145,8 +145,8 @@ void main() {
       expect(find.text('Blazer lana virgen'), findsOneWidget);
 
       // Búsquedas frecuentes
-      expect(find.text('BÚSQUEDAS MÁS FRECUENTES'), findsOneWidget);
-      expect(find.text('Vestidos de seda'), findsOneWidget);
+      // Pulido 1: sin búsquedas «frecuentes» inventadas
+      expect(find.text('BÚSQUEDAS MÁS FRECUENTES'), findsNothing);
 
       // Bottom Navigation Bar
       expect(find.byType(BottomNavigationBar), findsOneWidget);
@@ -188,7 +188,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Se despliega el modal
-      expect(find.text('FILTROS AVANZADOS ATELIER'), findsOneWidget);
+      expect(find.text('FILTROS'), findsOneWidget);
       expect(find.text('RANGO DE INVERSIÓN'), findsOneWidget);
       expect(find.text('ORDENAR POR'), findsOneWidget);
       expect(find.text('APLICAR FILTROS'), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
 
-      expect(find.text('FILTROS AVANZADOS ATELIER'), findsNothing);
+      expect(find.text('RANGO DE INVERSIÓN'), findsNothing);
     });
 
     testWidgets('presionar RESTABLECER reinicia los filtros', (tester) async {

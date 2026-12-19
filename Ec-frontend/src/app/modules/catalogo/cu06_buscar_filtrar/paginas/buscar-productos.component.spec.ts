@@ -362,12 +362,17 @@ describe('BuscarProductosComponent (CU06)', () => {
     );
   });
 
-  it('debe alternar la visibilidad de la guía de sastrería atelier', () => {
+  it('D8 (pulido 1): temporadas, colecciones, tallas y colores salen solo del servidor', () => {
     const fixture = TestBed.createComponent(BuscarProductosComponent);
-    const comp = fixture.componentInstance;
+    const comp = fixture.componentInstance as unknown as Record<string, () => unknown[]>;
+    expect(comp['listaColecciones']().length).toBe(mockFiltros.colecciones.length);
+    expect(comp['tallasAtelier']().length).toBe(mockFiltros.tallas.length);
+    expect(comp['temporadasTabs']().length).toBe(mockFiltros.temporadas.length + 1); // + «Todas las temporadas»
 
-    expect(comp['guiaAtelierAbierta']()).toBe(false);
-    comp['toggleGuiaAtelier']();
-    expect(comp['guiaAtelierAbierta']()).toBe(true);
+    const svc = TestBed.inject(CatalogoService) as unknown as { filtrosDisponibles: { set: (v: unknown) => void } };
+    svc.filtrosDisponibles.set(null);
+    expect(comp['listaColecciones']()).toEqual([]);
+    expect(comp['listaColores']()).toEqual([]);
+    expect(comp['tallasAtelier']()).toEqual([]);
   });
 });

@@ -10,10 +10,6 @@
         <span class="text-black font-semibold">{{ categoriaSeleccionadaNombre() }}</span>
       </div>
 
-      <div class="mt-2 md:mt-0 flex items-center space-x-2 text-[10px] text-[#444444]">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="tracking-[0.15em]">STOCK SINCRONIZADO EN TIEMPO REAL · FLAGSHIP SERRANO & SAINT-HONORÉ</span>
-      </div>
     </div>
   </div>
 
@@ -22,30 +18,16 @@
     <header class="pt-8 pb-6 flex flex-col md:flex-row md:items-end justify-between border-b border-[#ECEAE6] gap-4">
       <div>
         <span class="text-[11px] font-bold tracking-[0.25em] text-[#888888] uppercase block mb-1">
-          COLECCIÓN GENERAL & ATELIER
+          <app-marca-tienda />
         </span>
         <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-[#111111] uppercase font-sans">
           CATÁLOGO DE PRENDAS
         </h1>
         <p class="text-xs md:text-sm text-[#555555] mt-2 max-w-2xl font-normal leading-relaxed">
-          Siluetas arquitectónicas creadas con materiales nobles, sedas puras y acabados artesanos concebidos para el guardarropa femenino contemporáneo.
+          Prendas seleccionadas para cada temporada.
         </p>
       </div>
 
-      <!-- Sello Editorial Artesanal -->
-      <div class="flex items-center space-x-3 text-right shrink-0">
-        <div class="hidden sm:block">
-          <span class="text-[10px] font-bold tracking-[0.2em] text-[#111111] uppercase block">
-            CERTIFICACIÓN ARTESANAL
-          </span>
-          <span class="text-[9px] text-[#777777] tracking-[0.15em] block">
-            MADRID · PARÍS · BIELLA
-          </span>
-        </div>
-        <div class="w-10 h-10 border border-[#D5D2CD] rounded-full flex items-center justify-center text-[#111111] font-serif text-sm font-bold bg-[#FAFAF8]">
-          FS
-        </div>
-      </div>
     </header>
 
     <!-- 3. BARRA DE CHIPS DE CATEGORÍAS Y CONTROLES DE VISTA -->
@@ -172,7 +154,7 @@
       @else if (error()) {
         <div class="p-8 border border-[#E5D7D7] bg-[#FAF5F5] rounded-sm text-center max-w-xl mx-auto my-12">
           <p class="text-xs font-semibold tracking-[0.2em] uppercase text-[#991B1B] mb-2">
-            INCIDENCIA DE CONEXIÓN CON ATELIER
+            NO SE PUDO CARGAR EL CATÁLOGO
           </p>
           <p class="text-sm text-[#555555] mb-5 font-light">
             {{ error() }}
@@ -227,12 +209,7 @@
               <!-- 1. FOTOGRAFÍA CON BADGES Y ACCIONES -->
               <div class="relative w-full aspect-[3/4] bg-[#F5F4F0] overflow-hidden rounded-xs mb-3">
                 <a [routerLink]="['/productos', prod.id_producto] | rutaPortal" class="block w-full h-full cursor-pointer">
-                  <img
-                    [src]="prod.imagen_url || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop&q=80'"
-                    [alt]="prod.nombre"
-                    loading="lazy"
-                    class="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-500 ease-out"
-                  />
+                  <app-imagen-prenda [src]="prod.imagen_url" [alt]="prod.nombre" clase="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-500 ease-out" />
                 </a>
 
                 <!-- Badge Editorial en Esquina Superior Izquierda -->
@@ -412,30 +389,6 @@
       }
     </div>
 
-    <!-- 6. BLOQUE EDITORIAL DE CONSERJERÍA PRIVADA DE TALLAS & FITTING -->
-    <section class="mt-16 p-8 border border-[#EAE8E2] bg-[#FAFAF8] rounded-sm flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xs">
-      <div class="max-w-2xl">
-        <span class="text-[10px] font-bold tracking-[0.25em] text-[#888888] uppercase block mb-1">
-          SERVICIO EXCLUSIVO DE ATELIER
-        </span>
-        <h2 class="text-xl font-bold tracking-tight text-[#111111] uppercase font-sans">
-          CONSERJERÍA PRIVADA DE TALLAS & FITTING
-        </h2>
-        <p class="text-xs text-[#555555] mt-2 font-light leading-relaxed">
-          ¿Dudas sobre el patrón arquitectónico, caída de las lanas frías o drapeado de las sedas? Reserve cita de fitting privado en nuestras boutiques de Madrid o solicite asesoramiento textil con nuestros directores de confección.
-        </p>
-      </div>
-
-      <div class="shrink-0">
-        <button
-          type="button"
-          (click)="solicitarAsesoria()"
-          class="px-6 py-3 bg-black text-white text-[11px] font-bold tracking-[0.2em] uppercase rounded-sm hover:bg-[#333333] transition-all cursor-pointer shadow-sm"
-        >
-          SOLICITAR ASESORÍA
-        </button>
-      </div>
-    </section>
   </div>
 
   <!-- TOAST FLOTANTE DE FEEDBACK -->

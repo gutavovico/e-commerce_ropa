@@ -60,7 +60,7 @@
         </h1>
 
         <p class="main-subtitle">
-          {{ col.descripcion || 'Piezas confeccionadas con hilaturas nobles de molinos históricos. Siluetas de precisión diseñadas para una cadencia eterna.' }}
+          {{ col.descripcion }}
         </p>
       </header>
 
@@ -71,12 +71,7 @@
             <article class="editorial-card" (click)="irACatalogo(item)">
               <!-- Imagen de la prenda -->
               <div class="image-box">
-                <img
-                  [src]="item.imagen_url || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop'"
-                  [alt]="item.nombre"
-                  class="card-image"
-                  loading="lazy"
-                />
+                <app-imagen-prenda [src]="item.imagen_url" [alt]="item.nombre" clase="card-image" />
 
                 <!-- Bookmark discreto -->
                 <div class="bookmark-badge">
@@ -89,7 +84,7 @@
               <!-- Metadatos de la prenda -->
               <div class="card-details">
                 <div class="top-meta-row">
-                  <span class="atelier-subtext">{{ item.subtitulo_atelier || item.categoria }}</span>
+                  <span class="atelier-subtext">{{ item.subtitulo_textil || item.categoria }}</span>
                   <span class="price-tag">{{ item.precio_base | importe }}</span>
                 </div>
 
@@ -130,15 +125,12 @@
             </svg>
           </div>
           <h2 class="empty-title">
-            {{ col.mensaje_empty_state || 'Próximo lanzamiento' }}
+            {{ col.mensaje_empty_state || 'Esta colección aún no tiene prendas disponibles.' }}
           </h2>
-          <p class="empty-desc">
-            Las piezas exclusivas de esta colección se encuentran en confección en nuestro taller. Los miembros del Atelier recibirán notificación prioritaria.
-          </p>
           <a
             [routerLink]="'/colecciones' | rutaPortal"
             class="empty-action-btn">
-            VOLVER AL ARCHIVO DE COLECCIONES
+            VER TODAS LAS COLECCIONES
           </a>
         </section>
       }
@@ -154,19 +146,16 @@
         <span class="brand-name">
           <app-marca-tienda />
         </span>
-        <span class="brand-tagline">
-          Curated Editorial & Modern Garments
-        </span>
       </div>
 
       <nav class="footer-nav">
-        <a [routerLink]="'/colecciones' | rutaPortal">EDITORIAL</a>
-        <a [routerLink]="'/inicio' | rutaPortal">ATELIER</a>
-        <a [routerLink]="'/perfil' | rutaPortal">CONCIERGE</a>
+        <a [routerLink]="'/colecciones' | rutaPortal">COLECCIONES</a>
+        <a [routerLink]="'/inicio' | rutaPortal">INICIO</a>
+        <a [routerLink]="'/perfil' | rutaPortal">PERFIL</a>
       </nav>
 
       <div class="copyright-block">
-        © 2025 Fashion Store Flagship. All rights reserved.
+        © <app-marca-tienda />
       </div>
     </div>
   </footer>

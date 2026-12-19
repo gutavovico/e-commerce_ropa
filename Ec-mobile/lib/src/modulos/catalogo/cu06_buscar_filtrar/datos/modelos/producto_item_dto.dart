@@ -93,10 +93,10 @@ class ProductoItemDto {
       imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?) ?? '',
       modeloArUrl: resolverUrlRecurso(json['modelo_ar_url'] as String?),
       activo: json['activo'] as bool? ?? true,
-      badgeEditorial: json['badge_editorial'] as String? ?? 'ED. LIMITADA',
-      subtituloAtelier: json['subtitulo_atelier'] as String? ?? 'ALTA COSTURA',
-      tallaSugerida: json['talla_sugerida'] as String? ?? 'Talla 38',
-      colorSugerido: json['color_sugerido'] as String? ?? 'Marfil',
+      badgeEditorial: json['badge_editorial'] as String? ?? '',
+      subtituloAtelier: json['subtitulo_atelier'] as String? ?? '',
+      tallaSugerida: json['talla_sugerida'] as String? ?? '',
+      colorSugerido: json['color_sugerido'] as String? ?? '',
       variantes: rawVariantes
           .map((v) => VarianteResumenDto.fromJson(v as Map<String, dynamic>))
           .toList(),

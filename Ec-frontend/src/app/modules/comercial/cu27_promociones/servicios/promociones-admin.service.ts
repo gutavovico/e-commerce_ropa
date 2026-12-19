@@ -274,10 +274,17 @@ export class PromocionesAdminService {
       )
       .subscribe();
 
-    // Productos para selector condicional
+    this.buscarProductos('');
+  }
+
+  /** P1 (pulido 1): busca prendas en el servidor por nombre; `/admin/productos` devuelve como mucho 100 por página. */
+  buscarProductos(q: string): void {
+    let params = new HttpParams().set('limite', '100');
+    if (q.trim()) params = params.set('q', q.trim());
     this.http
       .get<{ id_producto: number; nombre: string }[]>('/api/v1/admin/productos', {
         headers: this.obtenerHeaders(),
+        params,
       })
       .pipe(
         tap((prods) => this.productosDisponibles.set(prods || [])),

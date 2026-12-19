@@ -26,14 +26,8 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
     tiene_descuento: false,
     descuento_monto: '0.00',
     porcentaje_descuento: null,
-    cuotas_info: 'o 3 pagos de Bs 296,66 sin intereses con Atelier Pay',
     subtitulo_atelier: 'ALTA COSTURA · MILÁN / LYON',
-    linea_confeccion: 'ALTA COSTURA LYON',
     etiqueta_badge: 'EDICIÓN LIMITADA',
-    sku_base: 'ATEL-2025-VD9',
-    rating_promedio: 4.9,
-    total_resenas: 38,
-    beneficio_membresia: 'Beneficio Privé',
     categoria_id: 3,
     categoria_nombre: 'Vestidos',
     coleccion_id: 4,
@@ -46,18 +40,6 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
       { url: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1000&h=1200&crop=bottom&q=85', etiqueta: 'ACABADO & VUELO', orden: 4 },
     ],
     modelo_ar_url: null,
-    modelo_info: 'MODELO: 1,77M · TALLA 38 ES',
-    composicion: {
-      cuerpo_principal: '100% Seda Natural 22 Momme',
-      forro_interior: 'Crepé de seda puro',
-      tecnica_textil: 'Plisado artesanal',
-      descripcion_confeccion: '48 horas de moldeado',
-      instrucciones_cuidado: [
-        'Limpieza profesional en seco con percloroetileno moderado.',
-        'Planchado únicamente vertical mediante vapor suave a distancia mínima de 15 cm.',
-        'Conservar en su funda transpirable de algodón incluida.',
-      ],
-    },
     colores_disponibles: [
       { id_color: 7, nombre: 'Ébano', codigo_hex: '#1A1A1A', disponible: true },
       { id_color: 5, nombre: 'Marfil', codigo_hex: '#FCFBF8', disponible: true },
@@ -176,7 +158,7 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
     }).compileComponents();
   });
 
-  it('debe crearse y cargar los datos de la prenda y galería de 4 tomas', () => {
+  it('debe crearse y cargar los datos de la prenda y sin datos inventados', () => {
     const fixture = TestBed.createComponent(ProductoDetalleComponent);
     fixture.detectChanges();
 
@@ -189,9 +171,10 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain(
       'Vestido Plisado en Seda Marfil Natural'
     );
-    expect(compiled.textContent).toContain('FRONTAL');
-    expect(compiled.textContent).toContain('DETALLE TEJIDO');
-    expect(compiled.textContent).toContain('SILUETA & CAÍDA');
+    // Pulido 1: sin «ángulos» de galería, valoraciones, medidas de modelo ni cuotas inventadas
+    for (const inventado of ['DETALLE TEJIDO', 'SILUETA & CAÍDA', 'Atelier Pay', '4.9', '1,77', 'Calle de Serrano']) {
+      expect(compiled.textContent).not.toContain(inventado);
+    }
   });
 
   it('debe filtrar reactivamente las tallas para mostrar únicamente las del color seleccionado', () => {

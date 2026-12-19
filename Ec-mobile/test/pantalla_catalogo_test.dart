@@ -211,8 +211,8 @@ void main() {
       expect(find.text('Bs 740,00'), findsOneWidget);
       expect(find.text('Bs 712,00'), findsOneWidget);
 
-      // 6. Verificar sello editorial inferior
-      expect(find.text('ATELIER FLAGSHIP MADRID · PARÍS'), findsOneWidget);
+      // 6. Pulido 1: sin sello «ATELIER FLAGSHIP MADRID · PARÍS»
+      expect(find.text('ATELIER FLAGSHIP MADRID · PARÍS'), findsNothing);
     });
 
     testWidgets('debe permitir interactuar con el botón de wishlist',

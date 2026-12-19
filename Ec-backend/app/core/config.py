@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     SMTP_SERVER: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
     SMTP_USER: str = "fashionstore321@gmail.com"
-    SMTP_PASSWORD: str = "PasswordSegura321"
+    SMTP_PASSWORD: str = ""  # solo en .env / Render; vacío = modo simulador (no se envía)
     SMTP_USE_TLS: bool = True
     SMTP_FROM_NAME: str = "Fashion Store Atelier"
 
@@ -68,7 +68,7 @@ class Settings(BaseSettings):
 
     # --- Notificaciones Push Móvil (FCM · RF37) y Tareas Cron ---
     FIREBASE_CREDENCIALES: str = ""
-    TAREAS_TOKEN: str = "secreto-tareas-cron"
+    TAREAS_TOKEN: str = ""  # solo en .env / Render / GitHub; vacío = los endpoints de tareas responden 401
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

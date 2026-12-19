@@ -25,7 +25,7 @@ class _PantallaReportesVozState extends State<PantallaReportesVoz> {
   final List<String> _ejemplosVoz = const [
     'Ventas de este mes en Excel',
     'Cuanto se vendio hoy',
-    'Ventas en Madrid en PDF',
+    'Ventas del mes en PDF',
     'Stock en Equipetrol',
     'Citas en Santa Cruz',
     'Bitacora de seguridad',

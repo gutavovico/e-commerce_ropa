@@ -221,7 +221,7 @@ class _DetalleColeccionScreenState extends State<DetalleColeccionScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'PIEZAS DE ALTA COSTURA (${detalle.totalPrendas})',
+                  'PRENDAS (${detalle.totalPrendas})',
                   style: const TextStyle(
                     fontFamily: 'Outfit',
                     fontSize: 11,
@@ -285,7 +285,7 @@ class _DetalleColeccionScreenState extends State<DetalleColeccionScreen> {
           const SizedBox(height: 8),
           Text(
             mensaje ??
-                'Las piezas de esta colección están en proceso de confección artesanal en el Atelier.',
+                'Esta colección aún no tiene prendas disponibles.',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'Outfit',

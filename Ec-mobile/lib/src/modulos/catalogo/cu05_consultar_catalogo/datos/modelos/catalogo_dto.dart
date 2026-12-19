@@ -73,7 +73,6 @@ class ProductoCatalogoItemDto {
   final String categoriaNombre;
   final String subtituloAtelier;
   final String? etiquetaBadge;
-  final double ratingPromedio;
   final List<String> tallasDisponibles;
   final List<ColorItemDto> coloresDisponibles;
   final int stockTotalDisponible;
@@ -93,7 +92,6 @@ class ProductoCatalogoItemDto {
     required this.categoriaNombre,
     required this.subtituloAtelier,
     this.etiquetaBadge,
-    this.ratingPromedio = 5.0,
     this.tallasDisponibles = const [],
     this.coloresDisponibles = const [],
     this.stockTotalDisponible = 0,
@@ -118,12 +116,10 @@ class ProductoCatalogoItemDto {
       porcentajeDescuento: json['porcentaje_descuento'] as int?,
       imagenUrl: resolverUrlRecurso(json['imagen_url'] as String?),
       categoriaId: json['categoria_id'] as int? ?? 0,
-      categoriaNombre: json['categoria_nombre'] as String? ?? 'Prendas',
+      categoriaNombre: json['categoria_nombre'] as String? ?? '',
       subtituloAtelier:
-          json['subtitulo_atelier'] as String? ?? 'EDICIÓN ATELIER',
+          json['subtitulo_atelier'] as String? ?? '',
       etiquetaBadge: json['etiqueta_badge'] as String?,
-      ratingPromedio:
-          (json['rating_promedio'] as num?)?.toDouble() ?? 5.0,
       tallasDisponibles: (json['tallas_disponibles'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
@@ -154,7 +150,6 @@ class ProductoCatalogoItemDto {
       categoriaNombre: categoriaNombre,
       subtituloAtelier: subtituloAtelier,
       etiquetaBadge: etiquetaBadge,
-      ratingPromedio: ratingPromedio,
       tallasDisponibles: tallasDisponibles,
       coloresDisponibles: coloresDisponibles,
       stockTotalDisponible: stockTotalDisponible,

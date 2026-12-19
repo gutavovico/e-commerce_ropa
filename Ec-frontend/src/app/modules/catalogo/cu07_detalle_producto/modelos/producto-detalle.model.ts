@@ -3,24 +3,17 @@
  * Detalle de Producto de Alta Costura, Variantes, Disponibilidad y Reservas en Boutique.
  */
 
+/** Foto real de la prenda (pulido 1: sin rótulos de «ángulos» inventados). */
 export interface GaleriaToma {
   url: string;
-  etiqueta: 'FRONTAL' | 'TEXTURA SEDA' | 'ESPALDA' | 'COSTURA' | string;
+  etiqueta: string | null;
   orden: number;
-}
-
-export interface ComposicionNoble {
-  cuerpo_principal: string;
-  forro_interior: string;
-  tecnica_textil: string;
-  descripcion_confeccion: string;
-  instrucciones_cuidado: string[];
 }
 
 export interface ColorResumen {
   id_color: number;
   nombre: string;
-  codigo_hex: string;
+  codigo_hex: string | null;
   disponible: boolean;
   imagen_url?: string;
 }
@@ -53,8 +46,8 @@ export interface VarianteDetalle {
 export interface PrendaComplementaria {
   id_producto: number;
   nombre: string;
-  subtitulo_atelier: string;
-  categoria: string;
+  subtitulo_atelier: string | null;
+  categoria: string | null;
   precio_base: number | string;
   precio_final: number | string;
   imagen_url: string;
@@ -63,29 +56,23 @@ export interface PrendaComplementaria {
 export interface ProductoDetalle {
   id_producto: number;
   nombre: string;
-  descripcion: string;
+  descripcion: string | null;
   precio_base: number | string;
   precio_final: number | string;
   tiene_descuento: boolean;
   descuento_monto: number | string;
   porcentaje_descuento: number | null;
-  cuotas_info: string;
-  subtitulo_atelier: string;
-  linea_confeccion: string;
-  etiqueta_badge: string;
-  sku_base: string;
-  rating_promedio: number;
-  total_resenas: number;
-  beneficio_membresia: string;
+  /** Colección real o, si no tiene, categoría (pulido 1). */
+  subtitulo_atelier: string | null;
+  /** «−N %», «ÚLTIMAS UNIDADES» o «AGOTADA»; nulo si no hay dato. */
+  etiqueta_badge: string | null;
   categoria_id: number;
   categoria_nombre: string;
   coleccion_id: number | null;
   coleccion_nombre: string | null;
-  imagen_principal: string;
+  imagen_principal: string | null;
   galeria: GaleriaToma[];
   modelo_ar_url: string | null;
-  modelo_info: string;
-  composicion: ComposicionNoble;
   colores_disponibles: ColorResumen[];
   tallas_disponibles: TallaResumen[];
   variantes: VarianteDetalle[];

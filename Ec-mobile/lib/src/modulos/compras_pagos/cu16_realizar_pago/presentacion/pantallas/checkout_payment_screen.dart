@@ -779,7 +779,7 @@ class _CheckoutPaymentScreenState extends State<CheckoutPaymentScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ATELIER PRIVÉ BLACK CARD',
+            'TARJETA',
             style: TextStyle(fontFamily: 'Outfit', fontSize: 11, color: Colors.white70, letterSpacing: 1),
           ),
           SizedBox(height: 20),
@@ -992,8 +992,7 @@ class _CheckoutPaymentScreenState extends State<CheckoutPaymentScreen> {
     return Row(
       children: [
         insignia('SSL 256-BIT', 'Conexión cifrada'),
-        insignia('PCI-DSS NIVEL 1', 'Máx. certificación'),
-        insignia('GARANTÍA ATELIER', 'Devolución 30 días'),
+        insignia('STRIPE', 'Pago procesado por Stripe'),
       ],
     );
   }

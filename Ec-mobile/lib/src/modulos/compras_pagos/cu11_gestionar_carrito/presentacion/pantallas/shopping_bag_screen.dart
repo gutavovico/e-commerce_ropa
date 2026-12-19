@@ -510,7 +510,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              '${item.lineaConfeccion ?? 'ALTA COSTURA'} · SKU: ${item.sku}',
+                              'SKU: ${item.sku}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -726,7 +726,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
         const SizedBox(height: 12),
         _opcionEntrega(
           titulo: 'Entrega a Domicilio',
-          subtitulo: 'Entrega estimada: 24-48h con guante blanco',
+          subtitulo: 'Envío a la dirección que indiques',
           seleccionada: estado.tipoEntrega == TipoEntrega.domicilio,
           alSeleccionar: () => _bloc.seleccionarEntrega(TipoEntrega.domicilio),
         ),
@@ -883,7 +883,7 @@ class _ShoppingBagScreenState extends State<ShoppingBagScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'CÓDIGO DE INVITACIÓN O BONO ATELIER',
+          'CÓDIGO DE CUPÓN',
           style: TextStyle(
             fontFamily: 'Outfit',
             fontSize: 10,

@@ -3,7 +3,7 @@
 
 
   <!-- ========================================================================= -->
-  <!-- 2. BREADCRUMBS Y AVISO ATELIER SERRANO                                    -->
+  <!-- 2. BREADCRUMBS                                                         -->
   <!-- ========================================================================= -->
   <div class="max-w-[1440px] mx-auto px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between text-[11px] tracking-[0.15em] uppercase border-b border-[#F0EFEB]">
     <div class="text-[#777777] font-medium flex items-center space-x-2">
@@ -14,15 +14,6 @@
       <span class="text-black font-semibold">PRENDAS</span>
     </div>
 
-    <div class="flex items-center space-x-4 mt-2 md:mt-0">
-      <div class="flex items-center space-x-1.5 text-[#555555]">
-        <span class="w-2 h-2 rounded-full bg-[#1A1A1A]"></span>
-        <span>Atelier Serrano Online · Citas Disponibles Hoy</span>
-      </div>
-      <span class="bg-[#F4F1EA] text-[#222222] px-2.5 py-0.5 rounded text-[9px] font-bold tracking-[0.2em]">
-        ACCESO CLIENTE VIP
-      </span>
-    </div>
   </div>
 
   <!-- Contenedor Principal -->
@@ -95,7 +86,7 @@
       <div class="flex items-center flex-wrap gap-2.5">
         <span class="text-[11px] font-bold tracking-[0.2em] text-[#888888] uppercase mr-2">TEMPORADA:</span>
 
-        @for (temp of temporadasTabs; track temp.id) {
+        @for (temp of temporadasTabs(); track temp.id) {
           <button
             type="button"
             (click)="seleccionarTemporada(temp.nombre)"
@@ -206,18 +197,11 @@
         <div class="space-y-3 pt-4 border-t border-[#F0EFEB]">
           <div class="flex items-center justify-between">
             <span class="font-bold tracking-[0.15em] text-[#222222] uppercase text-[11px]">TALLAS DISPONIBLES</span>
-            <button
-              type="button"
-              (click)="toggleGuiaAtelier()"
-              class="text-[10px] text-[#777777] hover:text-black underline uppercase tracking-wider"
-            >
-              GUÍA ATELIER
-            </button>
           </div>
 
           <!-- Matriz de Cuadros de Talla -->
           <div class="grid grid-cols-3 gap-2">
-            @for (t of tallasAtelier; track t) {
+            @for (t of tallasAtelier(); track t) {
               <button
                 type="button"
                 (click)="seleccionarTalla(t)"
@@ -232,13 +216,6 @@
             }
           </div>
 
-          <!-- Modal Auxiliar Guía Atelier -->
-          @if (guiaAtelierAbierta()) {
-            <div class="p-3 bg-[#F9F8F6] border border-[#EBE8E2] rounded-lg text-[10px] text-[#555555] space-y-1 animate-fadeIn">
-              <p class="font-bold text-black uppercase tracking-wider">Patronaje y Calce:</p>
-              <p>Las prendas de sastrería responden a medidas anatómicas exactas europeas. Si dudas entre dos tallas, recomendamos optar por la superior.</p>
-            </div>
-          }
         </div>
 
         <!-- 3. Color & Textura (Paleta Textil de Ropa) -->
@@ -429,12 +406,7 @@
                 <div class="relative w-full aspect-[3/4] bg-[#F7F6F4] overflow-hidden">
                   <!-- Imagen de Prenda con Zoom Suave -->
                   <a [routerLink]="['/productos', item.id_producto] | rutaPortal" class="block w-full h-full cursor-pointer">
-                    <img
-                      [src]="item.imagen_url || 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&auto=format&fit=crop&q=80'"
-                      [alt]="item.nombre"
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                      loading="lazy"
-                    />
+                    <app-imagen-prenda [src]="item.imagen_url" [alt]="item.nombre" clase="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" />
                   </a>
 
                   <!-- Badge Superior Izquierdo -->
@@ -605,80 +577,10 @@
   </main>
 
   <!-- ========================================================================= -->
-  <!-- 7. FOOTER EDITORIAL HAUTE COUTURE                                         -->
+  <!-- 7. PIE                                                                    -->
   <!-- ========================================================================= -->
-  <footer class="w-full bg-[#FBFBFA] border-t border-[#EAE8E3] mt-20 pt-16 pb-12 text-[#222222]">
-    <div class="max-w-[1440px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10 text-xs">
-
-      <!-- Columna 1: Atención al Cliente -->
-      <div class="space-y-3">
-        <h3 class="font-bold tracking-[0.15em] uppercase text-[11px] text-[#111111]">ATENCIÓN AL CLIENTE</h3>
-        <ul class="space-y-2 text-[#666666]">
-          <li><a href="javascript:void(0)" class="hover:text-black transition-colors">Citas Privadas</a></li>
-          <li><a href="javascript:void(0)" class="hover:text-black transition-colors">Envíos y Devoluciones</a></li>
-          <li><a href="javascript:void(0)" class="hover:text-black transition-colors">Cuidado de Prendas</a></li>
-          <li><a href="javascript:void(0)" class="hover:text-black transition-colors">Contacto Concierge</a></li>
-        </ul>
-      </div>
-
-      <!-- Columna 2: Boutiques -->
-      <div class="space-y-3">
-        <h3 class="font-bold tracking-[0.15em] uppercase text-[11px] text-[#111111]">BOUTIQUES</h3>
-        <div class="space-y-2 text-[#666666]">
-          <div>
-            <p class="font-bold text-black">Madrid</p>
-            <p>Calle Serrano, 48</p>
-            <p class="text-[10px] text-[#888888]">Lunes a Sábado · 10:00 - 20:30</p>
-          </div>
-          <div class="pt-2">
-            <p class="font-bold text-black">París</p>
-            <p>Rue du Faubourg Saint-Honoré, 22</p>
-            <p class="text-[10px] text-[#888888]">Lundi à Samedi · 10:30 - 19:30</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Columna 3: Sostenibilidad & Oficio -->
-      <div class="space-y-3">
-        <h3 class="font-bold tracking-[0.15em] uppercase text-[11px] text-[#111111]">SOSTENIBILIDAD & OFICIO</h3>
-        <p class="text-[#666666] leading-relaxed">
-          Piezas concebidas bajo estándares de confección artesanal europea, trazabilidad integral de tejidos nobles y producción en series numeradas con certificación de bajo impacto.
-        </p>
-        <a href="javascript:void(0)" class="inline-block font-bold text-black tracking-[0.15em] uppercase text-[10px] hover:underline">
-          MANIFIESTO CIRCULAR 2025 →
-        </a>
-      </div>
-
-      <!-- Columna 4: Boletín Editorial -->
-      <div class="space-y-3">
-        <h3 class="font-bold tracking-[0.15em] uppercase text-[11px] text-[#111111]">BOLETÍN EDITORIAL</h3>
-        <p class="text-[#666666]">
-          Reciba avances exclusivos de colección, cápsulas limitadas y crónicas de archivo.
-        </p>
-        <div class="flex items-center border-b border-black pb-1.5">
-          <input
-            type="email"
-            placeholder="Correo electrónico"
-            class="bg-transparent flex-1 text-xs text-black placeholder-[#888888] focus:outline-none"
-          />
-          <button class="text-black hover:opacity-70 transition-opacity">
-            →
-          </button>
-        </div>
-        <p class="text-[9px] text-[#888888]">Privacidad garantizada bajo protocolo confidencial.</p>
-      </div>
-
-    </div>
-
-    <!-- Copyright -->
-    <div class="max-w-[1440px] mx-auto px-6 mt-14 pt-6 border-t border-[#ECEAE6] flex flex-col sm:flex-row items-center justify-between text-[10px] text-[#777777] tracking-[0.1em] uppercase">
-      <span>© 2025 <app-marca-tienda />. TODOS LOS DERECHOS RESERVADOS.</span>
-      <div class="flex space-x-6 mt-3 sm:mt-0">
-        <a href="javascript:void(0)" class="hover:text-black">Términos de Servicio</a>
-        <a href="javascript:void(0)" class="hover:text-black">Privacidad</a>
-        <a href="javascript:void(0)" class="hover:text-black">Cookies</a>
-      </div>
-    </div>
+  <footer class="w-full bg-[#FBFBFA] border-t border-[#EAE8E3] mt-20 py-8 text-[11px] text-[#888888]">
+    <p class="max-w-[1440px] mx-auto px-6">© <app-marca-tienda /></p>
   </footer>
 
 </div>

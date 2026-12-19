@@ -205,8 +205,8 @@ void main() {
       expect(repo.ultimoQ, equals('Vestidos de seda'));
     });
 
-    test('limpiarHistorial vacia las sugerencias', () {
-      expect(bloc.busquedasFrecuentes, isNotEmpty);
+    test('pulido 1: no hay búsquedas frecuentes inventadas; limpiarHistorial las deja vacías', () {
+      expect(bloc.busquedasFrecuentes, isEmpty);
       bloc.limpiarHistorial();
       expect(bloc.busquedasFrecuentes, isEmpty);
     });

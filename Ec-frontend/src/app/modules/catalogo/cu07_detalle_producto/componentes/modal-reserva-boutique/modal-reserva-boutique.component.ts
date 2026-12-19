@@ -105,10 +105,16 @@ export class ModalReservaBoutiqueComponent {
       return;
     }
 
-    const talla = this.varianteSeleccionada.talla_codigo || 'Única';
-    const color = this.varianteSeleccionada.color_nombre || 'Estándar';
-    const nombreProd = this.producto?.nombre || 'Prenda de alta costura';
-    const sucursalId = this.sucursalSeleccionadaId() || (this.sucursales?.[0]?.id_sucursal ?? 1);
+    const talla = this.varianteSeleccionada.talla_codigo;
+    const color = this.varianteSeleccionada.color_nombre;
+    const nombreProd = this.producto?.nombre ?? '';
+    // Pulido 1: nunca una sucursal por defecto inventada (antes, la 1, que puede no ser de esta empresa).
+    const sucursalId = this.sucursalSeleccionadaId() ?? this.sucursales?.[0]?.id_sucursal;
+    if (!sucursalId) {
+      this.error.set('Elige la sucursal donde quieres probarte la prenda.');
+      this.cargando.set(false);
+      return;
+    }
 
     const payload: ReservaCrearPayload = {
       id_sucursal: sucursalId,

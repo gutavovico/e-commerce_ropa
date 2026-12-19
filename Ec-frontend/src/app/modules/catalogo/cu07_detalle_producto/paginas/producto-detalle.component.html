@@ -22,9 +22,11 @@
 
     <!-- Breadcrumbs de Atelier -->
     <nav class="hidden md:flex items-center gap-2 text-[11px] font-mono tracking-widest text-stone-400 uppercase truncate max-w-lg">
-      <a [routerLink]="'/catalogo' | rutaPortal" class="hover:text-stone-700 transition-colors">ATELIER</a>
-      <span>/</span>
-      <a [routerLink]="'/colecciones' | rutaPortal" class="hover:text-stone-700 transition-colors">EDICIONES EXCLUSIVAS</a>
+      <a [routerLink]="'/catalogo' | rutaPortal" class="hover:text-stone-700 transition-colors">CATÁLOGO</a>
+      @if (producto()?.categoria_nombre) {
+        <span>/</span>
+        <span>{{ producto()?.categoria_nombre }}</span>
+      }
       <span>/</span>
       <span class="text-stone-900 font-medium truncate">{{ producto()?.nombre || 'DETALLE' }}</span>
     </nav>
@@ -47,7 +49,7 @@
   @if (cargando()) {
     <div class="flex-1 flex flex-col items-center justify-center p-12 space-y-4">
       <div class="w-8 h-8 border-2 border-stone-900 border-t-transparent rounded-full animate-spin"></div>
-      <p class="text-xs font-mono tracking-widest text-stone-500 uppercase">Consultando archivo de atelier...</p>
+      <p class="text-xs font-mono tracking-widest text-stone-500 uppercase">Cargando la prenda…</p>
     </div>
   } @else if (error()) {
     <div class="flex-1 flex flex-col items-center justify-center p-12 text-center max-w-md mx-auto space-y-4">
@@ -71,63 +73,26 @@
         <!-- COLUMNA IZQUIERDA: GALERÍA DE ALTA RESOLUCIÓN Y SIMULADOR AR -->
         <div class="lg:col-span-6 space-y-6">
           
-          <!-- Visor Principal con Badges de Atelier -->
+          <!-- Visor principal: la foto real de la prenda o un recuadro neutro (pulido 1, sin fotos de stock) -->
           <div class="relative bg-stone-100 rounded-sm overflow-hidden aspect-[3/4] shadow-sm border border-stone-200/60">
-            <img
-              [src]="imagenPrincipal()"
-              [alt]="producto()?.nombre"
-              class="w-full h-full object-cover object-center transition-all duration-300"
-            />
+            @if (imagenPrincipal()) {
+              <img
+                [src]="imagenPrincipal()"
+                [alt]="producto()?.nombre"
+                class="w-full h-full object-cover object-center transition-all duration-300"
+              />
+            } @else {
+              <div id="ficha-sin-imagen" class="w-full h-full flex items-center justify-center p-8 text-center text-stone-400 text-sm">
+                {{ producto()?.nombre }}
+              </div>
+            }
 
-            <!-- Badges Superiores -->
-            <div class="absolute top-4 left-4 flex flex-col gap-2 z-10">
-              <span class="bg-black text-white text-[10px] font-mono tracking-widest uppercase px-3 py-1 font-semibold shadow-sm">
-                {{ producto()?.etiqueta_badge || 'EDICIÓN LIMITADA' }}
-              </span>
-              <span class="bg-white/95 backdrop-blur text-stone-900 border border-stone-200 text-[10px] font-mono tracking-widest uppercase px-3 py-1 font-medium shadow-sm">
-                {{ producto()?.linea_confeccion || 'ALTA COSTURA LYON' }}
-              </span>
-            </div>
-
-            <!-- Indicador Inferior de Modelo -->
-            <div class="absolute bottom-4 left-4 z-10">
-              <span class="bg-white/90 backdrop-blur-sm text-stone-800 text-[10px] font-mono tracking-wider px-3 py-1.5 rounded-sm shadow-sm border border-stone-200/50">
-                {{ producto()?.modelo_info || 'MODELO: 1,77M · TALLA 38 ES' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Fila de 4 Miniaturas de Tomas Fotográficas -->
-          <div class="grid grid-cols-4 gap-3">
-            @for (toma of galeriaPrenda(); track toma.url; let i = $index) {
-              <button
-                type="button"
-                (click)="seleccionarToma(toma.url, i)"
-                class="group flex flex-col space-y-1.5 focus:outline-none"
-              >
-                <div
-                  class="aspect-[3/4] rounded-sm overflow-hidden bg-stone-100 border-2 transition-all"
-                  [ngClass]="{
-                    'border-stone-900 shadow-sm': tomaActivaIndice() === i,
-                    'border-stone-200 group-hover:border-stone-400': tomaActivaIndice() !== i
-                  }"
-                >
-                  <img
-                    [src]="toma.url"
-                    [alt]="toma.etiqueta"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <span
-                  class="text-[10px] font-mono tracking-wider uppercase text-center block transition-colors"
-                  [ngClass]="{
-                    'text-stone-900 font-bold': tomaActivaIndice() === i,
-                    'text-stone-500': tomaActivaIndice() !== i
-                  }"
-                >
-                  {{ toma.etiqueta }}
+            @if (producto()?.etiqueta_badge) {
+              <div class="absolute top-4 left-4 z-10">
+                <span id="ficha-etiqueta" class="bg-black text-white text-[10px] font-mono tracking-widest uppercase px-3 py-1 font-semibold shadow-sm">
+                  {{ producto()?.etiqueta_badge }}
                 </span>
-              </button>
+              </div>
             }
           </div>
 
@@ -140,14 +105,9 @@
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <h4 class="text-sm font-medium text-stone-900">
-                Simulación Morfológica Inteligente
-              </h4>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Talla {{ varianteActiva()?.talla_codigo }}: Ajuste estimado con caída fluida en 1,75 m. Largo al empeine sin arrastre, drapeado lateral con 4 mm de holgura en sisa.
-              </p>
-            </div>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Pruébate la prenda con la cámara antes de comprarla.
+            </p>
 
             <div>
               <button
@@ -160,21 +120,6 @@
               </button>
             </div>
 
-            <!-- Métricas Técnicas Textiles -->
-            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-stone-200/80 text-[10px] font-mono text-stone-500 leading-tight">
-              <div>
-                <span class="block text-stone-400">TOLERANCIA BUSTO:</span>
-                <span class="font-medium text-stone-800">PERFECT FIT (+0,5 CM)</span>
-              </div>
-              <div>
-                <span class="block text-stone-400">ELASTICIDAD:</span>
-                <span class="font-medium text-stone-800">TENSIÓN 0% (SEDA)</span>
-              </div>
-              <div>
-                <span class="block text-stone-400">CAÍDA TEXTIL:</span>
-                <span class="font-medium text-stone-800">18/20 (FLUIDEZ)</span>
-              </div>
-            </div>
           </div>
 
         </div>
@@ -185,34 +130,20 @@
           <!-- Metadatos de Cabecera -->
           <div class="space-y-2 border-b border-stone-100 pb-5">
             <div class="flex items-center justify-between text-xs font-mono text-stone-500">
-              <span class="tracking-widest uppercase font-medium">
-                {{ producto()?.subtitulo_atelier || 'ALTA COSTURA · MILÁN / LYON' }}
+              <span id="ficha-subtitulo" class="tracking-widest uppercase font-medium">
+                {{ producto()?.subtitulo_atelier }}
               </span>
-              <span class="text-stone-400">
-                SKU: {{ varianteActiva()?.sku || producto()?.sku_base }}
-              </span>
+              @if (varianteActiva()?.sku; as sku) {
+                <span class="text-stone-400">SKU: {{ sku }}</span>
+              }
             </div>
 
             <h1 class="text-3xl sm:text-4xl text-stone-900 font-medium tracking-tight">
               {{ producto()?.nombre }}
             </h1>
-
-            <!-- Calificación y Reseñas VIP -->
-            <div class="flex items-center gap-2 pt-1">
-              <div class="flex text-amber-500 text-sm">
-                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-              </div>
-              <span class="text-xs font-mono text-stone-700 font-semibold">
-                {{ producto()?.rating_promedio || 4.9 }}
-              </span>
-              <span class="text-xs text-stone-400">·</span>
-              <span class="text-xs text-stone-500 underline underline-offset-4 cursor-pointer">
-                {{ producto()?.total_resenas || 38 }} valoraciones de clientes VIP verificadas
-              </span>
-            </div>
           </div>
 
-          <!-- Bloque de Precio y Financiación Atelier Pay -->
+          <!-- Bloque de precio (sin cuotas ni membresías inexistentes) -->
           <div class="space-y-2 bg-stone-50/70 border border-stone-200/60 rounded p-4">
             <div class="flex items-baseline gap-3">
               <span class="text-3xl font-medium text-stone-900 tracking-tight">
@@ -223,29 +154,18 @@
                   {{ producto()?.precio_base | importe }}
                 </span>
                 <span class="bg-amber-100 text-amber-900 text-[10px] font-mono tracking-wider font-semibold px-2 py-0.5 rounded">
-                  AHORRO DE {{ producto()?.descuento_monto | importe }} · BENEFICIO PRIVÉ
+                  AHORRAS {{ producto()?.descuento_monto | importe }}
                 </span>
               }
             </div>
 
-            <p class="text-xs text-stone-600 flex items-center gap-1.5">
-              <span>💳</span>
-              <span>{{ producto()?.cuotas_info || 'o 3 pagos sin intereses con Atelier Pay' }}</span>
-            </p>
-
-            <p class="text-[11px] text-stone-500 italic pt-1 border-t border-stone-200/50">
-              {{ producto()?.beneficio_membresia || 'Beneficio Membresía Atelier aplicado en liquidación privada' }}
-            </p>
           </div>
 
           <!-- Selector Cromático (Colores Artesanales) -->
           <div class="space-y-3">
             <div class="flex items-center justify-between text-xs">
               <span class="font-mono tracking-wider font-semibold text-stone-800 uppercase">
-                COLOR: {{ varianteActiva()?.color_nombre || 'SEDA MARFIL NATURAL' }}
-              </span>
-              <span class="text-[10px] font-mono text-stone-400 tracking-widest uppercase">
-                TINTE ARTESANAL LIBRE DE METALES
+                COLOR: {{ varianteActiva()?.color_nombre }}
               </span>
             </div>
 
@@ -276,7 +196,7 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between text-xs">
               <span class="font-mono tracking-wider font-semibold text-stone-800 uppercase">
-                TALLA (FR / ES)
+                TALLA
               </span>
               @if (hayGuiaTallas()) {
                 <button
@@ -356,209 +276,32 @@
                 class="w-full py-3.5 px-4 bg-white border border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white text-xs font-mono tracking-wider uppercase rounded transition-all flex items-center justify-center gap-2 font-medium shadow-sm"
               >
                 <span>📅</span>
-                <span>CITA DE PRUEBA BOUTIQUE</span>
+                <span>RESERVAR PARA PROBAR EN TIENDA</span>
               </button>
             </div>
           </div>
 
-          <!-- Beneficios de Guante Blanco Atelier -->
-          <div class="pt-4 border-t border-stone-100 space-y-2.5 text-xs text-stone-600">
-            <div class="flex items-center gap-3">
-              <span class="text-base">🚚</span>
-              <span>Envío express con guante blanco en 24-48h y embalaje de conservación.</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-base">✂️</span>
-              <span>Ajuste de sastrería a medida de cortesía en cualquier boutique de la marca.</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-base">🔄</span>
-              <span>Devoluciones aseguradas durante 30 días con recogida privada a domicilio.</span>
-            </div>
-          </div>
-
         </div>
       </section>
 
-      <!-- 3. COMPOSICIÓN & SOSTENIBILIDAD (3 TARJETAS DE ALTA COSTURA) -->
-      <section class="border-t border-stone-200 pt-12 space-y-8">
-        <div class="space-y-1">
-          <span class="text-[10px] font-mono tracking-widest text-stone-400 uppercase">
-            TRAZABILIDAD Y CUIDADO TEXTIL
-          </span>
-          <h3 class="text-2xl text-stone-900 font-medium tracking-tight">
-            COMPOSICIÓN & SOSTENIBILIDAD
-          </h3>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Tarjeta 1: Limpieza -->
-          <div class="p-6 bg-stone-50/60 border border-stone-200/70 rounded space-y-2.5">
-            <div class="flex items-center gap-2 text-xs font-mono tracking-wider font-semibold text-stone-800 uppercase">
-              <span>✨</span>
-              <span>LIMPIEZA PROFESIONAL</span>
-            </div>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              {{ producto()?.composicion?.instrucciones_cuidado?.[0] || 'Exclusivamente limpieza en seco con percloroetileno moderado e hidrocarburos. No sumergir en agua para preservar la fijación de los pliegues artesanales.' }}
-            </p>
-          </div>
-
-          <!-- Tarjeta 2: Planchado / Vapor -->
-          <div class="p-6 bg-stone-50/60 border border-stone-200/70 rounded space-y-2.5">
-            <div class="flex items-center gap-2 text-xs font-mono tracking-wider font-semibold text-stone-800 uppercase">
-              <span>💨</span>
-              <span>VAPOR VERTICAL</span>
-            </div>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              {{ producto()?.composicion?.instrucciones_cuidado?.[1] || 'Planchado únicamente vertical mediante vapor suave a distancia mínima de 15 cm. No aplicar plancha de contacto directo sobre la superficie plisada.' }}
-            </p>
-          </div>
-
-          <!-- Tarjeta 3: Almacenamiento -->
-          <div class="p-6 bg-stone-50/60 border border-stone-200/70 rounded space-y-2.5">
-            <div class="flex items-center gap-2 text-xs font-mono tracking-wider font-semibold text-stone-800 uppercase">
-              <span>🧥</span>
-              <span>ALMACENAMIENTO</span>
-            </div>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              {{ producto()?.composicion?.instrucciones_cuidado?.[2] || 'Conservar en su funda transpirable de algodón incluida. Colgar en percha acolchada ancha para mantener el porte de los hombros intacto.' }}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. PROPUESTA EDITORIAL DE ESTILISMO: "COMPLETA EL LOOK ATELIER" -->
-      <section class="border-t border-stone-200 pt-12 space-y-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div class="space-y-1">
-            <span class="text-[10px] font-mono tracking-widest text-stone-400 uppercase">
-              PROPUESTA EDITORIAL DE ESTILISMO
-            </span>
-            <h3 class="text-2xl text-stone-900 font-medium tracking-tight">
-              COMPLETA EL LOOK ATELIER
-            </h3>
-          </div>
-
-          <button
-            type="button"
-            class="px-5 py-2.5 bg-black text-white text-xs font-mono tracking-wider uppercase rounded hover:bg-stone-800 transition-colors flex items-center gap-2"
-          >
-            <span>🛒</span>
-            <span>+ AÑADIR LOOK COMPLETO ({{ totalLookPrecio() | importe }})</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          @for (pieza of producto()?.piezas_look_complementario; track pieza.id_producto) {
-            <div class="group flex flex-col space-y-3 bg-white border border-stone-200 rounded overflow-hidden p-3 transition-shadow hover:shadow-md">
-              <div class="aspect-[3/4] bg-stone-100 rounded overflow-hidden relative">
-                <img
-                  [src]="pieza.imagen_url"
-                  [alt]="pieza.nombre"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <span class="absolute top-2 left-2 bg-white/90 backdrop-blur text-stone-900 text-[9px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-sm">
-                  {{ pieza.categoria }}
-                </span>
-              </div>
-
-              <div class="space-y-1 flex-1 flex flex-col justify-between">
-                <div>
-                  <span class="text-[10px] font-mono text-stone-400 uppercase tracking-widest block">
-                    {{ pieza.subtitulo_atelier }}
-                  </span>
-                  <h4 class="text-sm font-medium text-stone-900 line-clamp-1">
-                    {{ pieza.nombre }}
-                  </h4>
-                </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-stone-100">
-                  <span class="text-sm font-semibold text-stone-900">
-                    {{ pieza.precio_final | importe }}
-                  </span>
-                  <button
-                    type="button"
-                    [routerLink]="['/productos', pieza.id_producto] | rutaPortal"
-                    class="text-xs font-mono uppercase tracking-wider text-stone-600 hover:text-black hover:underline"
-                  >
-                    + VER PIEZA
-                  </button>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      </section>
+      <!-- 3. Descripción real de la prenda (pulido 1: sin composición ni cuidados deducidos del nombre) -->
+      @if (producto()?.descripcion) {
+        <section id="ficha-descripcion" class="border-t border-stone-200 pt-12 space-y-3 max-w-3xl">
+          <h3 class="text-2xl text-stone-900 font-medium tracking-tight">Descripción</h3>
+          <p class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{{ producto()?.descripcion }}</p>
+        </section>
+      }
 
     </main>
   }
 
-  <!-- 5. FOOTER DE ALTA COSTURA FASHION STORE -->
   <!-- CU-I03 · Completa el look (se oculta si no hay looks) -->
   @if (producto(); as prodLook) {
     <app-completa-el-look [idProducto]="prodLook.id_producto" />
   }
 
-  <footer class="bg-stone-50 border-t border-stone-200 mt-20 pt-16 pb-12 px-6 lg:px-12 text-stone-600 text-xs">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-      <div class="space-y-3">
-        <h5 class="font-mono text-xs font-bold text-stone-900 uppercase tracking-wider">CUSTOMER CARE</h5>
-        <ul class="space-y-2 text-stone-500">
-          <li><a href="javascript:void(0)" class="hover:text-stone-900">Atelier Concierge Personal</a></li>
-          <li><a href="javascript:void(0)" class="hover:text-stone-900">Reserva de Citas & Private Fitting</a></li>
-          @if (hayGuiaTallas()) {
-            <li><button type="button" (click)="guiaTallasAbierta.set(true)" class="hover:text-stone-900">Guía de Tallas & Medidas</button></li>
-          }
-          <li><a href="javascript:void(0)" class="hover:text-stone-900">Envíos Exclusivos y Reformas de Cortesía</a></li>
-          <li><a href="javascript:void(0)" class="hover:text-stone-900">Cuidado y Conservación Textil</a></li>
-        </ul>
-      </div>
-
-      <div class="space-y-3">
-        <h5 class="font-mono text-xs font-bold text-stone-900 uppercase tracking-wider">BOUTIQUES INSIGNIA</h5>
-        <div class="space-y-2 text-stone-500">
-          <p><strong>Madrid Serrano:</strong> Calle de Serrano 44, Salamanca<br><span class="text-[11px] text-stone-400">Lunes a Sábado: 10:00 - 20:30</span></p>
-          <p><strong>París Saint-Honoré:</strong> 228 Rue du Faubourg Saint-Honoré, 8e<br><span class="text-[11px] text-stone-400">Lunes a Sábado: 10:00 - 19:30</span></p>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <h5 class="font-mono text-xs font-bold text-stone-900 uppercase tracking-wider">SOSTENIBILIDAD & MANIFIESTO</h5>
-        <p class="text-stone-500 leading-relaxed">
-          Piezas concebidas bajo la premisa de la permanencia. Empleamos exclusivamente seda natural certificada, lanas orgánicas y técnicas de patronaje residuo cero en nuestros talleres europeos.
-        </p>
-        <a href="javascript:void(0)" class="font-mono text-[11px] uppercase tracking-wider text-stone-900 hover:underline inline-block">
-          LEER MANIFIESTO DE CIRCULARIDAD →
-        </a>
-      </div>
-
-      <div class="space-y-3">
-        <h5 class="font-mono text-xs font-bold text-stone-900 uppercase tracking-wider">ATELIER PRIVÉ</h5>
-        <p class="text-stone-500 leading-relaxed">
-          Suscríbete para recibir invitaciones prioritarias a ventas de archivo privado y citas con directores creativos.
-        </p>
-        <div class="flex gap-2">
-          <input
-            type="email"
-            placeholder="Tu email..."
-            class="bg-white border border-stone-300 px-3 py-2 text-xs rounded flex-1 focus:outline-none focus:border-stone-900"
-          />
-          <button class="bg-black text-white px-3 py-2 text-xs font-mono uppercase tracking-wider rounded hover:bg-stone-800">
-            Unirse
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto pt-8 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-stone-400 text-[11px] font-mono">
-      <p>© 2026 <app-marca-tienda /> ATELIER · TODOS LOS DERECHOS RESERVADOS</p>
-      <div class="flex gap-4">
-        <a href="javascript:void(0)" class="hover:text-stone-700">AVISO LEGAL</a>
-        <a href="javascript:void(0)" class="hover:text-stone-700">POLÍTICA DE PRIVACIDAD</a>
-        <a href="javascript:void(0)" class="hover:text-stone-700">COOKIES</a>
-        <a href="javascript:void(0)" class="hover:text-stone-700">TRANSPARENCIA ÉTICA</a>
-      </div>
-    </div>
+  <footer class="bg-stone-50 border-t border-stone-200 mt-20 py-8 px-6 lg:px-12 text-stone-400 text-[11px] font-mono">
+    <p class="max-w-7xl mx-auto">© <app-marca-tienda /></p>
   </footer>
 
   <!-- MODAL DE RESERVA EN BOUTIQUE (CU12) -->

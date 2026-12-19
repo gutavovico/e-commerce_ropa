@@ -112,11 +112,11 @@ import { LoginService } from '../../../modules/autenticacion_seguridad/cu02_inic
               class="w-8 h-8 rounded-full overflow-hidden border border-[#D5D2CD] hover:border-black transition-colors block shrink-0"
               [title]="esAdmin() ? 'Mi Cuenta Corporativa' : 'Mi Cuenta'"
             >
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80"
-                alt="Perfil de Usuario"
-                class="w-full h-full object-cover"
-              />
+              <span class="w-full h-full flex items-center justify-center bg-[#F5F4F1] text-[#555555]" aria-label="Mi cuenta">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.1a7.5 7.5 0 0115 0"/>
+                </svg>
+              </span>
             </a>
           </div>
         </div>

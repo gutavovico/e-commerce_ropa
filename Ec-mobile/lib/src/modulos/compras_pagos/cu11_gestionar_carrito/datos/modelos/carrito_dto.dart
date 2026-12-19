@@ -76,7 +76,7 @@ class CarritoItemDto {
       idCarritoDetalle: json['id_carrito_detalle'] as int? ?? 0,
       idVariante: json['id_variante'] as int? ?? 0,
       idProducto: json['id_producto'] as int? ?? 0,
-      nombreProducto: json['nombre_producto'] as String? ?? 'Prenda Atelier',
+      nombreProducto: json['nombre_producto'] as String? ?? '',
       lineaConfeccion: json['linea_confeccion'] as String?,
       sku: json['sku'] as String? ?? '',
       tallaCodigo: json['talla_codigo'] as String? ?? '-',

@@ -5,7 +5,7 @@
 
 export interface ColorSwatch {
   nombre: string;
-  hex: string;
+  hex: string | null;
 }
 
 export interface VarianteColeccion {
@@ -30,6 +30,8 @@ export interface ProductoColeccionItem {
   precio_base: number;
   imagen_url?: string | null;
   badge_editorial?: string | null;
+  /** Categoría real de la prenda (el backend lo envía como `subtitulo_textil`). */
+  subtitulo_textil?: string | null;
   subtitulo_atelier?: string | null;
   tono_principal?: string | null;
   stock_total_disponible: number;
@@ -52,7 +54,8 @@ export interface ColeccionResumen {
   piezas_clave: ProductoColeccionItem[];
   imagen_portada?: string | null;
   badge_edicion?: string | null;
-  estado_disponibilidad?: string | null;
+  /** Stock real: DISPONIBLE, ÚLTIMAS UNIDADES, AGOTADA o SIN PRENDAS. */
+  badge_disponibilidad?: string | null;
 }
 
 export interface ColeccionesActivasResponse {

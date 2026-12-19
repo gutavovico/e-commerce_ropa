@@ -61,8 +61,8 @@ class RecomendacionesPersonalizadasOut(BaseModel):
         description="Explicación contextual de la selección (IA o síntesis de afinidad)",
     )
     boutique_referencia: Optional[str] = Field(
-        default="Boutique Serrano (Madrid)",
-        description="Nombre de la boutique o Flagship de referencia",
+        default=None,
+        description="Sucursal real de la última compra pagada; nulo si no hay",
     )
     mensaje_empty_state: Optional[str] = Field(
         default=None,

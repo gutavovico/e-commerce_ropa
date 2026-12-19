@@ -31,14 +31,8 @@ class ProductoColeccionItemOut(BaseModel):
     descripcion: Optional[str] = None
     precio_base: Decimal
     imagen_url: Optional[str] = None
-    badge_editorial: str = Field(
-        default="DISPONIBLE",
-        description="Etiqueta visual de lujo (ej. COLECCIÓN 07, EN SERRANO, BÁSICO DE LUJO, SASTRERÍA ATELIER)",
-    )
-    subtitulo_textil: str = Field(
-        default="ALTA COSTURA",
-        description="Origen de hilatura o tejido (ej. SEDA LYON · ALTA COSTURA, BIELLA 380G)",
-    )
+    badge_editorial: Optional[str] = Field(default=None, description="ÚLTIMAS UNIDADES o AGOTADA; si no, nulo")
+    subtitulo_textil: Optional[str] = Field(default=None, description="Categoría real de la prenda")
     categoria: str
     colores_disponibles: List[str] = []
     stock_total_disponible: int
@@ -58,23 +52,16 @@ class ColeccionResumenOut(BaseModel):
     temporada_nombre: str
     temporada_tipo: str
     proveedor_nombre: Optional[str] = None
-    taller_origen: str = Field(
-        default="Atelier Central",
-        description="Taller u origen artesanal (ej. Molinos de Biella & Como, Alpaca Suri de los Andes)",
-    )
+    taller_origen: Optional[str] = Field(default=None, description="Proveedor real de la colección; nulo si no tiene")
     precio_desde: Decimal = Field(
         default=Decimal("0.00"),
         description="Precio de entrada (mínimo precio base entre las prendas activas)",
     )
     total_prendas: int
     es_destacada: bool = False
-    badge_edicion: str = Field(
-        default="EDICIÓN VIGENTE",
-        description="Badge de temporada/edición (ej. EDICIÓN SS24 MILANO, EDICIÓN Nº 03 INVIERNO, LÍNEA PERMANENTE)",
-    )
+    badge_edicion: str = Field(default="", description="Nombre real de la temporada")
     badge_disponibilidad: str = Field(
-        default="DISPONIBLE",
-        description="DISPONIBLE, ÚLTIMAS UNIDADES, PIEZAS ICÓNICAS",
+        default="DISPONIBLE", description="DISPONIBLE, ÚLTIMAS UNIDADES, AGOTADA o SIN PRENDAS (stock real)"
     )
     imagen_portada: Optional[str] = None
     piezas_clave: List[ProductoColeccionItemOut] = []
@@ -105,7 +92,7 @@ class ColeccionDetalleOut(BaseModel):
     temporada_nombre: str
     temporada_tipo: str
     proveedor_nombre: Optional[str] = None
-    taller_origen: str
+    taller_origen: Optional[str] = None
     total_prendas: int
     mensaje_empty_state: Optional[str] = None
     productos: List[ProductoColeccionItemOut] = []

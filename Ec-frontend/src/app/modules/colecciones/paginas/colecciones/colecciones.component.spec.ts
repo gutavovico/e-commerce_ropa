@@ -72,7 +72,7 @@ describe('ColeccionesComponent', () => {
     piezas_clave: mockPiezasClave,
     imagen_portada: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800',
     badge_edicion: 'EDICIÓN VIGENTE',
-    estado_disponibilidad: 'DISPONIBLE',
+    badge_disponibilidad: 'DISPONIBLE',
   };
 
   const mockOtrasColecciones: ColeccionResumen[] = [
@@ -92,7 +92,7 @@ describe('ColeccionesComponent', () => {
       piezas_clave: [],
       imagen_portada: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800',
       badge_edicion: 'EDICIÓN SS24 MILANO',
-      estado_disponibilidad: 'DISPONIBLE',
+      badge_disponibilidad: 'DISPONIBLE',
     },
     {
       id_coleccion: 3,
@@ -110,7 +110,7 @@ describe('ColeccionesComponent', () => {
       piezas_clave: [],
       imagen_portada: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800',
       badge_edicion: 'EDICIÓN N° 03 INVIERNO',
-      estado_disponibilidad: 'ÚLTIMAS UNIDADES',
+      badge_disponibilidad: 'ÚLTIMAS UNIDADES',
     },
   ];
 
@@ -171,7 +171,7 @@ describe('ColeccionesComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     const h1 = el.querySelector('h1');
     expect(h1?.textContent?.trim()).toBe('Colecciones');
-    expect(el.textContent).toContain('Explora y visualiza todas las colecciones disponibles de la firma');
+    expect(el.textContent).toContain('Todas las colecciones disponibles de la tienda.');
   });
 
   it('debe renderizar la Colección Destacada con sus piezas clave y badges editoriales', () => {

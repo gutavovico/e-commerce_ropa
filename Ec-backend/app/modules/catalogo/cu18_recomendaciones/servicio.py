@@ -24,6 +24,7 @@ from modules.catalogo.cu18_recomendaciones.esquemas import (
     RecomendacionesPersonalizadasOut,
     VarianteRecomendadaOut,
 )
+from modules.catalogo.presentacion_real import etiqueta_de, linea_de
 from modules.catalogo.modelos import (
     CategoriaORM,
     ColeccionORM,
@@ -60,7 +61,7 @@ class RecomendacionesService:
             return RecomendacionesPersonalizadasOut(
                 tiene_historial=False,
                 motivo_general=None,
-                boutique_referencia="Boutique Serrano (Madrid)",
+                boutique_referencia=None,
                 mensaje_empty_state=MENSAJE_EMPTY_STATE_OFICIAL,
                 total_recomendados=0,
                 items=[],
@@ -96,7 +97,7 @@ class RecomendacionesService:
             return RecomendacionesPersonalizadasOut(
                 tiene_historial=False,
                 motivo_general=None,
-                boutique_referencia="Boutique Serrano (Madrid)",
+                boutique_referencia=None,
                 mensaje_empty_state=MENSAJE_EMPTY_STATE_OFICIAL,
                 total_recomendados=0,
                 items=[],
@@ -107,9 +108,9 @@ class RecomendacionesService:
         categorias_contador: Counter[int] = Counter()
         colecciones_contador: Counter[int] = Counter()
 
-        categoria_reciente_nombre: str = "Alta Costura"
+        categoria_reciente_nombre: Optional[str] = None
         coleccion_reciente_nombre: Optional[str] = None
-        boutique_referencia: str = "Boutique Serrano (Madrid)"
+        boutique_referencia: Optional[str] = None
 
         if ventas_pagadas[0].sucursal:
             boutique_referencia = ventas_pagadas[0].sucursal.nombre
@@ -121,7 +122,7 @@ class RecomendacionesService:
                     productos_adquiridos_ids.add(prod.id_producto)
                     if prod.id_categoria:
                         categorias_contador[prod.id_categoria] += 1
-                        if prod.categoria and categoria_reciente_nombre == "Alta Costura":
+                        if prod.categoria and categoria_reciente_nombre is None:
                             categoria_reciente_nombre = prod.categoria.nombre
                     if prod.id_coleccion:
                         colecciones_contador[prod.id_coleccion] += 1
@@ -134,7 +135,7 @@ class RecomendacionesService:
 
         # 4. Explicabilidad IA / Fallback
         motivo_general = gemini_service.generar_motivo_recomendacion(
-            categoria_principal=categoria_reciente_nombre,
+            categoria_principal=categoria_reciente_nombre or "",
             coleccion_principal=coleccion_reciente_nombre,
             sucursal_nombre=boutique_referencia,
         )
@@ -208,15 +209,16 @@ class RecomendacionesService:
                 afinidad += 15
 
             # Atributos editoriales Atelier
-            badge = self._asignar_badge_editorial(len(items_recomendados), p)
-            subtitulo = self._asignar_subtitulo_atelier(p)
-            tono_principal = variantes_out[0].color if variantes_out else "Tono Puro"
+            # Pulido 1 (R-A, R-B): rótulos solo con datos reales
+            badge = etiqueta_de(None, stock_total)
+            subtitulo = linea_de(p)
+            tono_principal = variantes_out[0].color if variantes_out else None
 
             item_out = ProductoRecomendadoItemOut(
                 id_producto=p.id_producto,
                 nombre=p.nombre,
                 descripcion=p.descripcion,
-                categoria=p.categoria.nombre if p.categoria else "Alta Costura",
+                categoria=p.categoria.nombre if p.categoria else "",
                 id_categoria=p.id_categoria,
                 coleccion=p.coleccion.nombre if p.coleccion else None,
                 id_coleccion=p.id_coleccion,
@@ -285,26 +287,3 @@ class RecomendacionesService:
             # Si ocurre fallo de persistencia de caché, no interrumpir la respuesta al cliente
             self.db.rollback()
 
-    @staticmethod
-    def _asignar_badge_editorial(index: int, producto: ProductoORM) -> str:
-        """Asigna etiquetas editoriales como en el diseño de referencia."""
-        badges_patron = [
-            "EDICIÓN LIMITADA • N.º 12/50",
-            "SASTRERÍA ATELIER",
-            "BÁSICO DE LUJO",
-            "ALTA COSTURA",
-            "PIEZA DE ATELIER",
-        ]
-        return badges_patron[index % len(badges_patron)]
-
-    @staticmethod
-    def _asignar_subtitulo_atelier(producto: ProductoORM) -> str:
-        """Genera subtítulo textil de alta costura."""
-        nombre_lower = (producto.nombre or "").lower()
-        if "seda" in nombre_lower or "vestid" in nombre_lower:
-            return "SEDA DE LYON"
-        elif "blazer" in nombre_lower or "lana" in nombre_lower or "chaqueta" in nombre_lower:
-            return "BIELLA 1850"
-        elif "satén" in nombre_lower or "blusa" in nombre_lower:
-            return "TOQUE SEDA PURO"
-        return "ALTA COSTURA"

@@ -86,11 +86,7 @@
                           class="flex items-center space-x-2.5 p-2 rounded-xl bg-stone-50 hover:bg-stone-100/80 border border-stone-200/60 transition-all cursor-pointer group"
                           (click)="irAProducto(prod.id_producto)"
                         >
-                          <img
-                            [src]="prod.imagen_url || 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&q=80'"
-                            [alt]="prod.nombre"
-                            class="w-12 h-12 object-cover rounded-lg bg-stone-200 shrink-0 border border-stone-200"
-                          />
+                          <app-imagen-prenda [src]="prod.imagen_url" [alt]="prod.nombre" clase="w-12 h-12 object-cover rounded-lg bg-stone-200 shrink-0 border border-stone-200" />
                           <div class="flex-1 min-w-0">
                             <p class="font-medium text-stone-900 truncate group-hover:text-[#AD8C63] transition-colors">
                               {{ prod.nombre }}
