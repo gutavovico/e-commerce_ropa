@@ -99,9 +99,9 @@ describe('app.routes', () => {
     expect(rutasHijas).toEqual(expect.arrayContaining(['inicio', 'buscar', 'catalogo', 'perfil']));
   });
 
-  it('/bolsa y /reservas son hojas del portal, fuera del layout y protegidas', () => {
+  it('/bolsa, /reservas y /lista-deseos (CU-I05) son hojas del portal, fuera del layout y protegidas', () => {
     const hijasDelLayout = (layout()?.children ?? []).map((hija) => hija.path);
-    for (const path of ['bolsa', 'reservas']) {
+    for (const path of ['bolsa', 'reservas', 'lista-deseos']) {
       expect(hijasDelLayout).not.toContain(path);
       const hoja = hijosDelPortal().find((r) => r.path === path);
       expect(hoja?.canActivate).toContain(authGuard);

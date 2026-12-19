@@ -1,3 +1,4 @@
+import { ListaDeseosService } from '../../../catalogo/cu_i05_lista_deseos/servicios/lista-deseos.service';
 import { TenantService } from '../../../../core/tenant/tenant.service';
 import { MarcaTiendaComponent } from '../../../../core/tenant/marca-tienda.component';
 import { RutaPortalPipe } from '../../../../core/tenant/ruta-portal.pipe';
@@ -40,6 +41,8 @@ export class PerfilComponent implements OnInit {
   /** P2-CU19 / D1: bandeja de avisos y operaciones sin conexión. */
   protected readonly sinConexion = inject(SinConexionService);
   private readonly loginService = inject(LoginService);
+  /** CU-I05: el número de prendas guardadas es el real (antes, «12» escrito a mano). */
+  protected readonly listaDeseos = inject(ListaDeseosService);
   private readonly router = inject(Router);
   private readonly portal = inject(TenantService);
   private readonly fb = inject(FormBuilder);
@@ -93,6 +96,7 @@ export class PerfilComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.listaDeseos.asegurarCargada();
     this.cargarDatos();
     this.cargarHistorialCompras();
     this.misReservasService.cargarMisReservas().subscribe({ error: () => undefined });

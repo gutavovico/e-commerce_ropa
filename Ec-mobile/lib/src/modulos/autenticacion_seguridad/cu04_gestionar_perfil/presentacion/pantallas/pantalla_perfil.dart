@@ -1,3 +1,5 @@
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/lista_deseos_bloc.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/pantalla_lista_deseos.dart';
 import 'package:flutter/material.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu_i02_asesor_talla/presentacion/pantallas/pantalla_mis_medidas.dart';
 import '../../datos/modelos/perfil_dto.dart';
@@ -62,6 +64,7 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
     _bloc = widget.bloc ?? PerfilBloc();
     _bloc.addListener(_alCambiarEstado);
     _bloc.cargarPerfil(widget.token);
+    ListaDeseosBloc.instancia.cargar(widget.token); // CU-I05
     _bloc.cargarHistorialCompras(widget.token);
 
     _reservasBloc = widget.misReservasBloc ?? MisReservasBloc(token: widget.token);
@@ -84,6 +87,10 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
 
   void _alCambiarEstadoReservas() {
     if (mounted) setState(() {});
+  }
+
+  void _abrirListaDeseos() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => PantallaListaDeseos(token: widget.token)));
   }
 
   void _abrirMisReservas() {
@@ -802,50 +809,64 @@ class _PantallaPerfilState extends State<PantallaPerfil> {
             // 2. Tarjetas Gemelas Wishlist y Bolsa
             Row(
               children: [
-                // Wishlist
+                // Lista de deseos (CU-I05): el número real, no «12» escrito a mano.
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF7F1E8),
-                                borderRadius: BorderRadius.circular(10),
+                  child: GestureDetector(
+                    key: const Key('tarjeta-lista-deseos'),
+                    onTap: _abrirListaDeseos,
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: ListenableBuilder(
+                        listenable: ListaDeseosBloc.instancia,
+                        builder: (context, _) {
+                          final total = ListaDeseosBloc.instancia.total;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF7F1E8),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Icon(Icons.favorite_border, color: Color(0xFF8A6D3B), size: 16),
+                                  ),
+                                  const Flexible(
+                                    child: Text(
+                                      'DESEOS',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.grey),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: const Icon(Icons.favorite_border, color: Color(0xFF8A6D3B), size: 16),
-                            ),
-                            const Text(
-                              'WISHLIST',
-                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.grey),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          '12',
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                        ),
-                        const Text(
-                          'Prendas guardadas',
-                          style: TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'EXPLORAR PIEZAS →',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
-                        ),
-                      ],
+                              const SizedBox(height: 10),
+                              Text(
+                                '$total',
+                                key: const Key('total-lista-deseos'),
+                                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                              ),
+                              Text(
+                                total == 1 ? 'Prenda guardada' : 'Prendas guardadas',
+                                style: const TextStyle(fontSize: 11, color: Colors.grey),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'VER MI LISTA →',
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),

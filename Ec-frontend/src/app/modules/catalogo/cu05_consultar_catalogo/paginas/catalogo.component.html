@@ -256,16 +256,17 @@
                   type="button"
                   (click)="toggleFavorito(prod, $event)"
                   [class]="
-                    prod.es_favorito
+                    esFavorito(prod.id_producto)
                       ? 'text-[#991B1B] bg-white'
                       : 'text-[#444444] bg-white/80 hover:bg-white hover:text-black'
                   "
                   class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center transition-all shadow-xs cursor-pointer"
-                  [title]="prod.es_favorito ? 'Eliminar de favoritos' : 'Guardar en favoritos'"
+                  [title]="esFavorito(prod.id_producto) ? 'Quitar de mi lista de deseos' : 'Guardar en mi lista de deseos'"
+                  [attr.aria-pressed]="esFavorito(prod.id_producto)"
                 >
                   <svg
                     class="w-4 h-4"
-                    [attr.fill]="prod.es_favorito ? 'currentColor' : 'none'"
+                    [attr.fill]="esFavorito(prod.id_producto) ? 'currentColor' : 'none'"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >

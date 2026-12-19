@@ -53,6 +53,9 @@ describe('CatalogoComponent (CU05)', () => {
   let mockCatalogoService: {
     consultarCatalogo: ReturnType<typeof vi.fn>;
     cestaCount: ReturnType<typeof signal<number>>;
+    favoritos: ReturnType<typeof signal<ReadonlySet<number>>>;
+    cargarFavoritos: ReturnType<typeof vi.fn>;
+    toggleFavorito: ReturnType<typeof vi.fn>;
   };
 
   let router: Router;
@@ -61,6 +64,16 @@ describe('CatalogoComponent (CU05)', () => {
     mockCatalogoService = {
       consultarCatalogo: vi.fn().mockReturnValue(of(mockRespuesta)),
       cestaCount: signal(2),
+      favoritos: signal<ReadonlySet<number>>(new Set()),
+      cargarFavoritos: vi.fn(),
+      toggleFavorito: vi.fn((id: number) => {
+        const set = new Set(mockCatalogoService.favoritos());
+        const estaba = set.has(id);
+        if (estaba) set.delete(id);
+        else set.add(id);
+        mockCatalogoService.favoritos.set(set);
+        return of(estaba ? 'quitado' : 'anadido');
+      }),
     };
 
     await TestBed.configureTestingModule({
@@ -123,7 +136,7 @@ describe('CatalogoComponent (CU05)', () => {
     );
   });
 
-  it('debe alternar producto en favoritos al hacer click en el botón de wishlist', () => {
+  it('CU-I05: el corazón usa la lista de deseos guardada', () => {
     const fixture = TestBed.createComponent(CatalogoComponent);
     fixture.detectChanges();
 

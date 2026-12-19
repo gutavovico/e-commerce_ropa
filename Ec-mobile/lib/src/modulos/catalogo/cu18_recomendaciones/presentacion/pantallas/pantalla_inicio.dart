@@ -1,3 +1,5 @@
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/boton_deseo.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/lista_deseos_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:ec_mobile/src/modulos/autenticacion_seguridad/cu04_gestionar_perfil/dominio/repositorios/perfil_repositorio.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu07_detalle_producto/presentacion/pantallas/pantalla_producto_detalle.dart';
@@ -44,6 +46,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
   @override
   void initState() {
     super.initState();
+    ListaDeseosBloc.instancia.addListener(_alCambiarDeseos); // CU-I05
+    ListaDeseosBloc.instancia.cargar(widget.token);
     _bloc = widget.bloc ?? InicioBloc();
     if (widget.nombreUsuario != null && widget.nombreUsuario!.isNotEmpty) {
       _bloc.establecerNombreCliente(widget.nombreUsuario!);
@@ -74,6 +78,16 @@ class _PantallaInicioState extends State<PantallaInicio> {
     } catch (_) {
       // En modo sin conexión o pruebas, preserva el valor existente
     }
+  }
+
+  void _alCambiarDeseos() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ListaDeseosBloc.instancia.removeListener(_alCambiarDeseos);
+    super.dispose();
   }
 
   @override
@@ -548,7 +562,7 @@ class _PantallaInicioState extends State<PantallaInicio> {
         separatorBuilder: (context, index) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
           final item = items[index];
-          final esFav = _bloc.favoritos.contains(item.idProducto);
+          final esFav = ListaDeseosBloc.instancia.contiene(item.idProducto); // CU-I05
 
           return GestureDetector(
             onTap: () {
@@ -623,7 +637,8 @@ class _PantallaInicioState extends State<PantallaInicio> {
                       top: 8,
                       right: 8,
                       child: GestureDetector(
-                        onTap: () => _bloc.toggleFavorito(item.idProducto),
+                        key: ValueKey('deseo-${item.idProducto}'),
+                        onTap: () => alternarDeseo(context, item.idProducto, token: widget.token),
                         child: Container(
                           width: 28,
                           height: 28,

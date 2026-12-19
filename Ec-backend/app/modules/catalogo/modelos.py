@@ -491,3 +491,26 @@ class LookPrendaORM(Base):
 
 from modules.comercial.cu27_promociones.modelos import PromocionORM, PromocionProductoORM
 
+
+
+class ListaDeseoORM(Base):
+    """Prenda en la lista de deseos de un cliente en una tienda (CU-I05, migración `0026`)."""
+
+    __tablename__ = "lista_deseos"
+    __table_args__ = (
+        UniqueConstraint("id_tenant", "id_cliente", "id_producto", name="uq_lista_deseos_cliente_producto"),
+        {"schema": "fashionstore"},
+    )
+
+    id_deseo: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id_tenant: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=FetchedValue())
+    id_cliente: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    id_producto: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    id_talla: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("fashionstore.tallas.id_talla"), nullable=True)
+    alertas: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    precio_referencia: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    precio_observado: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    con_stock: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    # R9: promociones con cupón ya avisadas para esta prenda (una vez por promoción).
+    promociones_avisadas: Mapped[list] = mapped_column(ARRAY(Integer), nullable=False, default=list)
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

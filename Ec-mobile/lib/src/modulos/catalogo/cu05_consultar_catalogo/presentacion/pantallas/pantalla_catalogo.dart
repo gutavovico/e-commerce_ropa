@@ -1,3 +1,5 @@
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/boton_deseo.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/lista_deseos_bloc.dart';
 import 'package:flutter/material.dart';
 import '../../datos/modelos/catalogo_dto.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu07_detalle_producto/presentacion/pantallas/pantalla_producto_detalle.dart';
@@ -45,6 +47,8 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
   @override
   void initState() {
     super.initState();
+    ListaDeseosBloc.instancia.addListener(_alCambiarDeseos); // CU-I05
+    ListaDeseosBloc.instancia.cargar(widget.token);
     _bloc = widget.bloc ?? CatalogoGeneralBloc();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -70,6 +74,16 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
         behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  void _alCambiarDeseos() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ListaDeseosBloc.instancia.removeListener(_alCambiarDeseos);
+    super.dispose();
   }
 
   @override
@@ -706,7 +720,7 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
   /// Tarjeta de prenda de alta costura
   Widget _tarjetaProductoItem(
       ProductoCatalogoItemDto prod, Set<int> favoritos) {
-    final esFav = favoritos.contains(prod.idProducto);
+    final esFav = ListaDeseosBloc.instancia.contiene(prod.idProducto); // CU-I05
 
     return GestureDetector(
       onTap: () {
@@ -782,14 +796,8 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                 top: 6,
                 right: 6,
                 child: GestureDetector(
-                  onTap: () {
-                    _bloc.toggleFavorito(prod.idProducto);
-                    _mostrarSnackBar(
-                      esFav
-                          ? 'Retirado de Wishlist'
-                          : 'Añadido a Wishlist: ${prod.nombre}',
-                    );
-                  },
+                  key: ValueKey('deseo-${prod.idProducto}'),
+                  onTap: () => alternarDeseo(context, prod.idProducto, token: widget.token),
                   child: Container(
                     width: 26,
                     height: 26,

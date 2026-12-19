@@ -391,5 +391,6 @@ class ProductoDetalleServicio:
             tallas_disponibles=tallas_ordenadas,
             variantes=variantes_out,
             piezas_look_complementario=piezas_look,
-            total_guardados=142,
+            # CU-I05: clientes que la tienen en su lista de deseos (antes, 142 fijo)
+            total_guardados=ProductoDetalleRepositorio.contar_guardados(db, id_producto),
         )

@@ -1,3 +1,5 @@
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/boton_deseo.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/lista_deseos_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -99,6 +101,8 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
   @override
   void initState() {
     super.initState();
+    ListaDeseosBloc.instancia.addListener(_alCambiarDeseos); // CU-I05
+    ListaDeseosBloc.instancia.cargar(widget.token);
     _bloc = widget.bloc ?? CatalogoBloc();
     _bloc.inicializar();
     _consultarBusquedaVisual();
@@ -176,8 +180,13 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
     }
   }
 
+  void _alCambiarDeseos() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    ListaDeseosBloc.instancia.removeListener(_alCambiarDeseos);
     _searchController.dispose();
     if (widget.bloc == null) {
       _bloc.dispose();
@@ -1047,7 +1056,7 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
   }
 
   Widget _construirTarjetaProducto(ProductoItemDto item) {
-    final esFav = _bloc.favoritosIds.contains(item.idProducto);
+    final esFav = ListaDeseosBloc.instancia.contiene(item.idProducto); // CU-I05
 
     return GestureDetector(
       onTap: () {
@@ -1111,7 +1120,8 @@ class _PantallaBuscarProductosState extends State<PantallaBuscarProductos> {
                 top: 8,
                 right: 8,
                 child: GestureDetector(
-                  onTap: () => _bloc.alternarFavorito(item.idProducto),
+                  key: ValueKey('deseo-${item.idProducto}'),
+                  onTap: () => alternarDeseo(context, item.idProducto, token: widget.token),
                   child: Container(
                     width: 32,
                     height: 32,

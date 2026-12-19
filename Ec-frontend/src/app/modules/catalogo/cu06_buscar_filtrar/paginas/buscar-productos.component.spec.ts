@@ -97,6 +97,8 @@ describe('BuscarProductosComponent (CU06)', () => {
       buscarProductos: vi.fn().mockReturnValue(of(mockRespuesta)),
       obtenerFiltrosDisponibles: vi.fn().mockReturnValue(of(mockFiltros)),
       toggleFavorito: vi.fn(),
+      cargarFavoritos: vi.fn(),
+      esFavorito: vi.fn(() => false),
       agregarACesta: vi.fn(),
       limpiarHistorial: vi.fn(),
     };
@@ -327,8 +329,10 @@ describe('BuscarProductosComponent (CU06)', () => {
     const fixture = TestBed.createComponent(BuscarProductosComponent);
     const comp = fixture.componentInstance;
 
+    mockCatalogoService.toggleFavorito.mockReturnValue(of('anadido'));
     comp['toggleFavorito'](mockProducto);
     expect(mockCatalogoService.toggleFavorito).toHaveBeenCalledWith(1);
+    expect(comp['mensajeAgregado']()).toContain('lista de deseos');
   });
 
   it('debe aplicar una búsqueda frecuente confirmando y limpiando el searchControl', () => {

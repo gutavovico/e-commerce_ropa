@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, of, tap } from 'rxjs';
+import { ListaDeseosService } from '../../catalogo/cu_i05_lista_deseos/servicios/lista-deseos.service';
 import {
   ProductoRecomendadoItem,
   RecomendacionesResponse,
@@ -11,6 +12,7 @@ import {
 })
 export class InicioService {
   private readonly http = inject(HttpClient);
+  private readonly listaDeseos = inject(ListaDeseosService);
   private readonly endpoint = '/api/v1/catalogo/recomendaciones/personalizadas';
   private readonly TOKEN_KEY = 'fashionstore_token';
 
@@ -25,7 +27,8 @@ export class InicioService {
   readonly error = signal<string | null>(null);
 
   // Estados interactivos locales
-  readonly favoritos = signal<Set<number>>(new Set());
+  /** CU-I05: los corazones salen de la lista de deseos guardada en el servidor. */
+  readonly favoritos = this.listaDeseos.ids;
   readonly cestaCount = signal<number>(0);
   readonly prendaAgregadaMensaje = signal<string | null>(null);
 
@@ -46,6 +49,7 @@ export class InicioService {
    * Carga las recomendaciones personalizadas desde el backend de FastAPI.
    */
   cargarRecomendaciones(limite: number = 6): Observable<RecomendacionesResponse> {
+    this.listaDeseos.asegurarCargada(); // CU-I05
     this.cargando.set(true);
     this.error.set(null);
 
@@ -94,13 +98,20 @@ export class InicioService {
    * Alterna el estado de favoritos (wishlist) para una prenda.
    */
   toggleFavorito(idProducto: number): void {
-    const actuales = new Set(this.favoritos());
-    if (actuales.has(idProducto)) {
-      actuales.delete(idProducto);
-    } else {
-      actuales.add(idProducto);
-    }
-    this.favoritos.set(actuales);
+    this.listaDeseos.alternar(idProducto).subscribe({
+      next: (r) => {
+        if (r) this.avisar(r === 'anadido' ? 'Prenda guardada en tu lista de deseos.' : 'Prenda quitada de tu lista de deseos.');
+      },
+      error: (e: unknown) => {
+        const detalle = (e as { error?: { detail?: unknown } })?.error?.detail;
+        this.avisar(typeof detalle === 'string' && detalle ? detalle : e instanceof Error ? e.message : 'No se pudo actualizar tu lista de deseos.');
+      },
+    });
+  }
+
+  private avisar(texto: string): void {
+    this.prendaAgregadaMensaje.set(texto);
+    setTimeout(() => this.prendaAgregadaMensaje.set(null), 3000);
   }
 
   /**

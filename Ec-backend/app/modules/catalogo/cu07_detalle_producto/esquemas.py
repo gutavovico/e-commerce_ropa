@@ -100,4 +100,4 @@ class ProductoDetalleOut(BaseModel):
     tallas_disponibles: List[TallaResumenOut] = Field(default_factory=list)
     variantes: List[VarianteDetalleOut] = Field(default_factory=list)
     piezas_look_complementario: List[PrendaComplementariaOut] = Field(default_factory=list)
-    total_guardados: int = 142
+    total_guardados: int = 0

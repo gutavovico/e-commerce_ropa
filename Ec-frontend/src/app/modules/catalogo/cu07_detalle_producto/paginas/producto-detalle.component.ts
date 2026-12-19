@@ -64,8 +64,13 @@ export class ProductoDetalleComponent implements OnInit {
   protected readonly guiaTallasAbierta = signal<boolean>(false);
   protected readonly hayGuiaTallas = signal<boolean>(false);
 
-  protected readonly esFavorito = signal<boolean>(false);
-  protected readonly totalGuardados = signal<number>(142);
+  /** CU-I05: el corazón refleja la lista de deseos guardada del cliente. */
+  protected readonly esFavorito = computed(() => {
+    const id = this.producto()?.id_producto;
+    return id !== undefined && this.catalogoService.favoritos().has(id);
+  });
+  /** Clientes que tienen la prenda en su lista de deseos (dato real del backend). */
+  protected readonly totalGuardados = signal<number>(0);
   protected readonly mensajeToast = signal<string | null>(null);
 
   // --- Computeds ---
@@ -175,6 +180,7 @@ export class ProductoDetalleComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.catalogoService.cargarFavoritos(); // CU-I05
     this.route.paramMap.subscribe((params) => {
       const idParam = params.get('id');
       const id = idParam ? parseInt(idParam, 10) : 10;
@@ -193,7 +199,7 @@ export class ProductoDetalleComponent implements OnInit {
       next: (data) => {
         this.producto.set(data);
         this.imagenPrincipal.set(data.imagen_principal);
-        this.totalGuardados.set(data.total_guardados || 142);
+        this.totalGuardados.set(data.total_guardados ?? 0);
         this.tomaActivaIndice.set(0);
 
         // Seleccionar por defecto la primera variante con existencias o la primera
@@ -350,14 +356,26 @@ export class ProductoDetalleComponent implements OnInit {
    * Alterna estado de favorito/guardado.
    */
   toggleFavorito(): void {
-    const nuevo = !this.esFavorito();
-    this.esFavorito.set(nuevo);
-    this.totalGuardados.update((c) => (nuevo ? c + 1 : c - 1));
-    this.mostrarNotificacion(
-      nuevo
-        ? '✓ Prenda guardada en tus piezas predilectas de atelier'
-        : 'Pieza retirada de tu lista de guardados'
-    );
+    const prod = this.producto();
+    if (!prod) return;
+    // Se guarda con la talla elegida: la alerta de stock será de esa talla (CU-I05, R3).
+    this.catalogoService.toggleFavorito(prod.id_producto, this.varianteActiva()?.id_talla ?? null).subscribe({
+      next: (r) => {
+        if (r === 'anadido') {
+          this.totalGuardados.update((c) => c + 1);
+          this.mostrarNotificacion('✓ Guardada en tu lista de deseos: te avisaremos si vuelve tu talla o baja de precio');
+        } else if (r === 'quitado') {
+          this.totalGuardados.update((c) => Math.max(0, c - 1));
+          this.mostrarNotificacion('Prenda quitada de tu lista de deseos');
+        }
+      },
+      error: (e: unknown) => {
+        const detalle = (e as { error?: { detail?: unknown } })?.error?.detail;
+        this.mostrarNotificacion(
+          typeof detalle === 'string' && detalle ? detalle : e instanceof Error ? e.message : 'No se pudo actualizar tu lista de deseos',
+        );
+      },
+    });
   }
 
   /**

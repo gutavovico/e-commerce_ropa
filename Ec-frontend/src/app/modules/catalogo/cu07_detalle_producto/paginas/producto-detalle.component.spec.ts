@@ -110,7 +110,7 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
         imagen_url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae',
       },
     ],
-    total_guardados: 142,
+    total_guardados: 3,
   };
 
   const mockDisponibilidad: DisponibilidadSucursales = {
@@ -228,6 +228,20 @@ describe('ProductoDetalleComponent (CU07, CU08, CU09, CU10, CU12)', () => {
     expect(comp['varianteActiva']()?.id_talla).toBe(7);
     expect(comp['varianteActiva']()?.sku).toBe('SKU-FEM-10-36-EBA');
     expect(mockDetalleService.obtenerDisponibilidad).toHaveBeenCalledWith(10, 101);
+  });
+
+  it('CU-I05: el corazón guarda la prenda con la talla elegida y el contador es el real', () => {
+    const fixture = TestBed.createComponent(ProductoDetalleComponent);
+    fixture.detectChanges();
+    const comp = fixture.componentInstance;
+    const catalogo = TestBed.inject(CatalogoService);
+    const alternar = vi.spyOn(catalogo, 'toggleFavorito').mockReturnValue(of('anadido'));
+    expect(fixture.nativeElement.textContent).toContain('3 GUARDADOS'); // del backend, no un número fijo
+    comp.seleccionarTalla(7);
+    comp.toggleFavorito();
+    fixture.detectChanges();
+    expect(alternar).toHaveBeenCalledWith(10, 7);
+    expect(fixture.nativeElement.textContent).toContain('4 GUARDADOS');
   });
 
   it('debe invocar Location.back() al hacer clic en ← VOLVER', () => {
