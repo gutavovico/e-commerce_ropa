@@ -19,6 +19,7 @@ import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../../autenticacion_seguridad/cu02_iniciar_sesion/servicios/login.service';
 import { SuperadminService } from '../servicios/superadmin.service';
 import { RespaldosComponent } from '../../rnf18_respaldos/componentes/respaldos/respaldos.component';
+import { SaludEmpresasComponent } from '../../cu_i06_salud_empresas/componentes/salud-empresas/salud-empresas.component';
 import {
   BitacoraPlataformaItem,
   CatalogoReporteItem,
@@ -41,7 +42,7 @@ import {
 @Component({
   selector: 'app-superadmin-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, RespaldosComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, RespaldosComponent, SaludEmpresasComponent],
   templateUrl: './superadmin-panel.component.html',
   styleUrls: ['./superadmin-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

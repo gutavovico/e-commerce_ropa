@@ -21,6 +21,7 @@ from modules.plataforma.cu22_catalogo_reportes.router import (
     router as router_cu22_catalogo_reportes,
 )
 from modules.plataforma.rnf18_respaldos.router import router as router_rnf18_respaldos
+from modules.plataforma.cu_i06_salud_empresas.router import router as router_cu_i06_salud_empresas
 
 router = APIRouter(prefix="/plataforma")
 
@@ -31,4 +32,5 @@ router.include_router(router_cu08_catalogos_globales)
 router.include_router(router_cu09_cu10_suscripcion_empresa)
 router.include_router(router_cu22_catalogo_reportes)
 router.include_router(router_rnf18_respaldos)
+router.include_router(router_cu_i06_salud_empresas)
 

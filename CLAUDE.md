@@ -97,7 +97,7 @@ Cuando el usuario diga «CU31», aclara a cuál se refiere.
 
 **CU de innovación (`CU-I01`…`CU-I06`).** Casos de uso propios del proyecto, fuera de los documentos de
 los parciales: CU-I01 búsqueda visual por foto (hecho), CU-I02 asesor de talla (hecho), CU-I03 outfits (hecho),
-CU-I04 reposición y transferencias (hecho, solo web), CU-I05 lista de deseos con alertas (hecho), CU-I06 salud de empresas SaaS. Al
+CU-I04 reposición y transferencias (hecho, solo web), CU-I05 lista de deseos con alertas (hecho), CU-I06 salud de empresas SaaS (hecho, solo web). Al
 no tener flujo en ningún documento, su `spec.md` lo define y la implementación es *Ask First*. Paquetes y
 carpetas usan el prefijo `cu_i01_…`.
 
@@ -325,6 +325,10 @@ por afinidad media por par). Una tienda solo muestra looks cuando su administrad
 **Lista de deseos (CU-I05).** Motor puro en `cu_i05_lista_deseos/motor.py`. Las alertas no se enganchan a cada cambio de
 stock o precio: las detecta la revisión horaria (`POST /lista-deseos/revisar-alertas`, `X-Tareas-Token`). Las promociones
 de CU27 no cambian el precio del catálogo (solo se canjean con cupón): se avisan aparte, y solo si tienen cupón.
+
+**Salud de empresas (CU-I06).** Motor puro en `plataforma/cu_i06_salud_empresas/motor.py`; se calcula al consultar, sin
+tabla. El ingreso mensual es una estimación por `planes.precio_mensual`, no lo cobrado (no hay tabla de cobros de
+suscripción). La pestaña web se refresca sola cada 60 s mientras está visible.
 
 **Reposición (CU-I04).** Motor puro en `gestion_operativa/cu_i04_reposicion/motor.py`; agrega las temporadas de una prenda
 por sucursal. Aprobar reutiliza `ServicioGestionInventario.transferir_mercaderia(..., respetar_minimo=True, confirmar=False)`
