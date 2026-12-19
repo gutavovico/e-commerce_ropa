@@ -120,9 +120,10 @@ void main() {
     expect(find.text('BOUTIQUES'), findsOneWidget);
 
     // 4. Tarjetas gemelas Wishlist y Reservas (CU13/CU14)
-    expect(find.text('WISHLIST'), findsOneWidget);
+    expect(find.text('DESEOS'), findsOneWidget); // CU-I05: número real, sin «12» inventado
+    expect(find.text('12'), findsNothing);
     expect(find.text('RESERVAS'), findsOneWidget);
-    expect(find.text('EXPLORAR PIEZAS →'), findsOneWidget);
+    expect(find.text('VER MI LISTA →'), findsOneWidget);
     expect(find.text('VER MIS RESERVAS →'), findsOneWidget);
     expect(find.text('Sin citas agendadas'), findsOneWidget);
 

@@ -21,3 +21,11 @@ jobs:
             -H "Content-Type: application/json" \
             -H "X-Tareas-Token: ${TAREAS_TOKEN}" || echo "Aviso: No se pudo conectar al backend o token no configurado en GitHub Secrets."
 
+
+      - name: Revisar las alertas de la lista de deseos (CU-I05)
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL || 'https://fashionstore-api.onrender.com' }}
+          TAREAS_TOKEN: ${{ secrets.TAREAS_TOKEN }}
+        run: |
+          curl -f -X POST "${BACKEND_URL}/api/v1/lista-deseos/revisar-alertas" \
+            -H "X-Tareas-Token: ${TAREAS_TOKEN}" || echo "Aviso: no se pudo revisar la lista de deseos."

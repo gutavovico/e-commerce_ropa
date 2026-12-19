@@ -38,6 +38,9 @@ from modules.catalogo.cu_i02_asesor_talla.router import (
 from modules.catalogo.cu_i03_outfits.router import (
     router as cu_i03_router,
 )
+from modules.catalogo.cu_i05_lista_deseos.router import (
+    router as cu_i05_router,
+)
 
 router = APIRouter()
 
@@ -54,3 +57,4 @@ router.include_router(cu36_router)
 router.include_router(cu_i01_router)
 router.include_router(cu_i02_router)
 router.include_router(cu_i03_router)
+router.include_router(cu_i05_router)

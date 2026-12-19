@@ -33,6 +33,17 @@ class ProductoDetalleRepositorio:
         return db.execute(stmt).scalar_one_or_none()
 
     @staticmethod
+    def contar_guardados(db: Session, id_producto: int) -> int:
+        """Clientes que guardaron la prenda en su lista de deseos de esta tienda (CU-I05)."""
+        from sqlalchemy import func
+
+        from modules.catalogo.modelos import ListaDeseoORM
+
+        return int(db.execute(
+            select(func.count()).select_from(ListaDeseoORM).where(ListaDeseoORM.id_producto == id_producto)
+        ).scalar() or 0)
+
+    @staticmethod
     def obtener_promocion_activa(db: Session, id_producto: int) -> Optional[PromocionORM]:
         """Consulta si el producto cuenta con una promoción vigente en fecha actual."""
         hoy = hoy_empresa()  # Bolivia (fix P2-CU11, M5)

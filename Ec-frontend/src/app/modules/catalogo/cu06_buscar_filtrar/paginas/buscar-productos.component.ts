@@ -23,6 +23,14 @@ import {
 import { ImportePipe, SimboloMonedaPipe } from '../../../../core/tenant/moneda';
 import { BusquedaVisualComponent } from '../../cu_i01_busqueda_visual/componentes/busqueda-visual.component';
 
+/** Texto del rechazo al guardar en la lista de deseos (CU-I05). */
+function mensajeLista(e: unknown): string {
+  const detalle = (e as { error?: { detail?: unknown } })?.error?.detail;
+  if (typeof detalle === 'string' && detalle) return detalle;
+  if (e instanceof Error && e.message) return e.message;
+  return 'No se pudo actualizar tu lista de deseos.';
+}
+
 @Component({
   selector: 'app-buscar-productos',
   standalone: true,
@@ -145,6 +153,7 @@ export class BuscarProductosComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.catalogoService.cargarFavoritos(); // CU-I05
     // 1. Cargar metadatos globales del backend
     this.catalogoService.obtenerFiltrosDisponibles().subscribe();
 
@@ -366,7 +375,17 @@ export class BuscarProductosComponent implements OnInit, OnDestroy {
   }
 
   protected toggleFavorito(item: ProductoItem): void {
-    this.catalogoService.toggleFavorito(item.id_producto);
+    this.catalogoService.toggleFavorito(item.id_producto).subscribe({
+      next: (r) => {
+        if (r) this.avisar(r === 'anadido' ? `«${item.nombre}» guardada en tu lista de deseos.` : `«${item.nombre}» quitada de tu lista de deseos.`);
+      },
+      error: (e: unknown) => this.avisar(mensajeLista(e)),
+    });
+  }
+
+  private avisar(texto: string): void {
+    this.mensajeAgregado.set(texto);
+    setTimeout(() => this.mensajeAgregado.set(null), 3000);
   }
 
   protected agregarACesta(item: ProductoItem): void {

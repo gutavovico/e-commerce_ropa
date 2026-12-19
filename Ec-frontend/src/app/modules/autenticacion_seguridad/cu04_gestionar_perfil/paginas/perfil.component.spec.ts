@@ -9,6 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PerfilComponent } from './perfil.component';
 import { PerfilService } from '../servicios/perfil.service';
 import { LoginService } from '../../cu02_iniciar_sesion/servicios/login.service';
+import { ListaDeseosService } from '../../../catalogo/cu_i05_lista_deseos/servicios/lista-deseos.service';
 import { PedidoHistorico, PerfilCliente } from '../modelos/perfil.dto';
 import { MisReservasService } from '../../../reservas/cu13_consultar_cancelar_reservas/servicios/mis-reservas.service';
 
@@ -69,6 +70,7 @@ describe('PerfilComponent (CU04 + CU17)', () => {
 
   let mockPerfilService: any;
   let mockLoginService: any;
+  const mockListaDeseos = { total: signal(2), asegurarCargada: vi.fn() };
   let mockMisReservasService: any;
   let router: Router;
 
@@ -114,6 +116,7 @@ describe('PerfilComponent (CU04 + CU17)', () => {
         provideRouter([]),
         { provide: PerfilService, useValue: mockPerfilService },
         { provide: LoginService, useValue: mockLoginService },
+        { provide: ListaDeseosService, useValue: mockListaDeseos },
         { provide: MisReservasService, useValue: mockMisReservasService },
       ],
     }).compileComponents();
@@ -158,11 +161,20 @@ describe('PerfilComponent (CU04 + CU17)', () => {
     const fixture = TestBed.createComponent(PerfilComponent);
     fixture.detectChanges();
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    for (const inventado of ['Castellana', '9214', 'Lucía', 'Nivel Platino', 'Seda & Lana', 'Madrid, París']) {
+    for (const inventado of ['Castellana', '9214', 'Lucía', 'Nivel Platino', 'Seda & Lana', 'Madrid, París', '12 Prendas']) {
       expect(texto).not.toContain(inventado);
     }
     const resumen = (fixture.nativeElement as HTMLElement).querySelector('#resumen-atelier');
     expect(resumen?.textContent).toContain('Visitas registradas');
+  });
+
+  it('CU-I05: la tarjeta de la lista de deseos muestra el número real y enlaza a la lista', () => {
+    const fixture = TestBed.createComponent(PerfilComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(mockListaDeseos.asegurarCargada).toHaveBeenCalled();
+    expect(el.querySelector('#total-lista-deseos')?.textContent).toContain('2 prendas guardadas');
+    expect(el.querySelector('#btn-ver-lista-deseos')?.getAttribute('href')).toContain('lista-deseos');
   });
 
   it('CU-I02: muestra la sección «Mis medidas»', () => {

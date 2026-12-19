@@ -50,7 +50,8 @@ export class CatalogoComponent implements OnInit {
   protected readonly ordenarPor = signal<string>('recientes');
   protected readonly vistaColumnas = signal<'grid4' | 'grid2'>('grid4');
 
-  protected readonly favoritos = signal<Set<number>>(new Set());
+  /** CU-I05: los corazones salen de la lista de deseos del cliente. */
+  protected readonly favoritos = this.catalogoService.favoritos;
   protected readonly mensajeFeedback = signal<string | null>(null);
 
   // --- Computeds ---
@@ -85,6 +86,7 @@ export class CatalogoComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.catalogoService.cargarFavoritos(); // CU-I05
     // Sincronizar con parámetros de query si existen en la URL
     this.route.queryParams.subscribe((params) => {
       const catParam = params['categoria_id'];
@@ -186,27 +188,26 @@ export class CatalogoComponent implements OnInit {
    */
   toggleFavorito(prod: ProductoCatalogoItem, event?: Event): void {
     if (event) event.stopPropagation();
-
-    this.favoritos.update((favs) => {
-      const nuevo = new Set(favs);
-      if (nuevo.has(prod.id_producto)) {
-        nuevo.delete(prod.id_producto);
-        this.mostrarToast(`Se retiró "${prod.nombre}" de su Wishlist`);
-      } else {
-        nuevo.add(prod.id_producto);
-        this.mostrarToast(`"${prod.nombre}" añadido a su Wishlist`);
-      }
-      return nuevo;
+    this.catalogoService.toggleFavorito(prod.id_producto).subscribe({
+      next: (r) => {
+        if (r === 'anadido') this.mostrarToast(`"${prod.nombre}" guardada en tu lista de deseos`);
+        if (r === 'quitado') this.mostrarToast(`Se quitó "${prod.nombre}" de tu lista de deseos`);
+      },
+      error: (e: unknown) => {
+        const detalle = (e as { error?: { detail?: unknown } })?.error?.detail;
+        this.mostrarToast(
+          typeof detalle === 'string' && detalle
+            ? detalle
+            : e instanceof Error && e.message
+              ? e.message
+              : 'No se pudo actualizar tu lista de deseos',
+        );
+      },
     });
+  }
 
-    // Actualizar bandera en el item
-    this.productos.update((items) =>
-      items.map((item) =>
-        item.id_producto === prod.id_producto
-          ? { ...item, es_favorito: this.favoritos().has(prod.id_producto) }
-          : item
-      )
-    );
+  protected esFavorito(idProducto: number): boolean {
+    return this.favoritos().has(idProducto);
   }
 
   /**

@@ -205,16 +205,20 @@
                 FAVORITOS PERSONALES
               </p>
               <h3 class="text-base font-bold text-neutral-950 mt-0.5">
-                Wishlist de Temporada
+                Mi lista de deseos
               </h3>
-              <p class="text-xs text-neutral-400 mt-0.5">
-                12 Prendas guardadas para selección
+              <p id="total-lista-deseos" class="text-xs text-neutral-400 mt-0.5">
+                @switch (listaDeseos.total()) {
+                  @case (0) { Aún no has guardado prendas }
+                  @case (1) { 1 prenda guardada }
+                  @default { {{ listaDeseos.total() }} prendas guardadas }
+                }
               </p>
             </div>
           </div>
 
-          <a [routerLink]="'/catalogo' | rutaPortal" class="text-xs font-semibold text-neutral-950 hover:text-neutral-600 transition tracking-wider uppercase flex items-center gap-1 shrink-0">
-            <span>EXPLORAR PIEZAS</span>
+          <a id="btn-ver-lista-deseos" [routerLink]="'/lista-deseos' | rutaPortal" class="text-xs font-semibold text-neutral-950 hover:text-neutral-600 transition tracking-wider uppercase flex items-center gap-1 shrink-0">
+            <span>VER MI LISTA</span>
             <span>→</span>
           </a>
         </div>

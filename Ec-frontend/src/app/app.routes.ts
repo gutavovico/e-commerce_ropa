@@ -391,6 +391,16 @@ export const routes: Routes = [
         title: 'FASHION STORE | Detalle de Colección',
       },
       {
+        // CU-I05 · hoja del portal, fuera del layout (Hub-and-Spoke)
+        path: 'lista-deseos',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import(
+            './modules/catalogo/cu_i05_lista_deseos/paginas/lista-deseos.component'
+          ).then((m) => m.ListaDeseosComponent),
+        title: 'Mi lista de deseos',
+      },
+      {
         path: 'bolsa',
         canActivate: [authGuard],
         loadComponent: () =>

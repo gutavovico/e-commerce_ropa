@@ -50,7 +50,7 @@ describe('ModalReservaBoutiqueComponent (CU12)', () => {
     tallas_disponibles: [],
     variantes: [],
     piezas_look_complementario: [],
-    total_guardados: 142,
+    total_guardados: 3,
   };
 
   const mockVariante: VarianteDetalle = {

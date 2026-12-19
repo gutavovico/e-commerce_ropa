@@ -4,6 +4,19 @@ Todas las modificaciones notables, correcciones de errores de infraestructura y 
 
 ## [Unreleased] - 2026-11-09 (Parcial 2)
 
+### Lista de deseos con alertas — CU-I05 (innovación)
+- **Qué:** el corazón de Inicio, Catálogo, Buscar y el detalle guarda la prenda (con la talla elegida) en una lista del servidor, por cliente y tienda, en web y móvil. «Mi lista de deseos» muestra el precio actual frente al de referencia y el stock de la talla, con avisos por prenda o para todas. La revisión horaria deja aviso en la bandeja y push cuando vuelve la talla, cuando baja el precio y, una vez por promoción y prenda, cuando una promoción **con cupón** (CU27) alcanza la prenda por prenda, categoría (o categoría padre) o tienda. Las promociones sin cupón no se avisan: no se canjean en ningún pago. Todos los planes.
+- **Backend:** módulo `catalogo/cu_i05_lista_deseos` (`/api/v1/lista-deseos`) con motor puro; `POST /lista-deseos/revisar-alertas` con `X-Tareas-Token`, llamado por `tareas-programadas.yml`. Migración `0026_lista_deseos`: tabla con RLS (`promociones_avisadas` para no repetir) y tipos `deseo_stock`, `deseo_precio` y `deseo_promocion` en `avisos_cliente`.
+- **Pruebas:** backend 1130 unitarias, integración de CU-I05 contra Neon y esquema; web 817; móvil 405.
+- **Spec:** `.specs/modules/catalogo_productos/CU-I05-lista-deseos.md` · historial en `.specs/finalized/CU-I05-lista-deseos/`.
+
+### Fix · Contadores de favoritos inventados (defecto sin numerar: se numera al fusionar)
+- **Causa:** el detalle mostraba «142 GUARDADOS» fijo (`total_guardados=142` en el backend y `|| 142` en la web), el perfil web «12 Prendas guardadas» y el móvil «12».
+- **Solución:** `total_guardados` cuenta las listas que tienen la prenda (`ProductoDetalleRepositorio.contar_guardados`); los perfiles muestran el total real de la lista de deseos.
+
+### Fix · La lista de deseos no abría el detalle de la prenda (hallado en la prueba manual de CU-I05)
+- **Solución:** en la web toda la tarjeta navega (avisos y «Quitar» no); en el móvil, `InkWell` que recarga la lista al volver.
+
 ### Reposición inteligente y transferencias entre sucursales — CU-I04 (innovación)
 - **Qué:** el administrador y el encargado ven qué prendas se agotarían antes de la cobertura objetivo según las ventas reales (con la predicción del modelo de ML activo como referencia) y qué sucursal tiene stock parado para cubrirlas; aprueban la transferencia con un clic y la reposición al proveedor se exporta a CSV.
 - **Backend:** módulo `gestion_operativa/cu_i04_reposicion` (`/api/v1/reposicion`: sugerencias, aprobar, CSV) con un motor puro. Sin migración. La aprobación reutiliza la transferencia de CU24 con `respetar_minimo` (409 `ORIGEN_BAJO_MINIMO`, comprobado tras el bloqueo) y confirma kardex y bitácora juntos.

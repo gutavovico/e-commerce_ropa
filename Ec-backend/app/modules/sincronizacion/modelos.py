@@ -30,7 +30,10 @@ TIPOS_CONFLICTO = (
     "antiguedad_excedida",
 )
 ESTADOS_CONFLICTO = ("pendiente", "reembolso_pendiente", "resuelto")
-TIPOS_AVISO = ("reserva_cancelada", "reembolso_aceptado", "reembolso_procesado")
+TIPOS_AVISO = (
+    "reserva_cancelada", "reembolso_aceptado", "reembolso_procesado",
+    "deseo_stock", "deseo_precio", "deseo_promocion",  # CU-I05, migración 0026
+)
 
 
 class DispositivoORM(Base):

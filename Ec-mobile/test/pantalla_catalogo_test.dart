@@ -1,3 +1,5 @@
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/lista_deseos_bloc.dart';
+import 'mocks/mock_lista_deseos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ec_mobile/src/modulos/catalogo/cu05_consultar_catalogo/datos/datasources/catalogo_api.dart';
@@ -215,6 +217,8 @@ void main() {
 
     testWidgets('debe permitir interactuar con el botón de wishlist',
         (tester) async {
+      final apiDeseos = ListaDeseosApiFalsa();
+      ListaDeseosBloc.instancia = ListaDeseosBloc(api: apiDeseos);
       final mockApi = MockCatalogoApi();
       final bloc = CatalogoGeneralBloc(api: mockApi);
 
@@ -222,6 +226,7 @@ void main() {
         MaterialApp(
           home: PantallaCatalogo(
             bloc: bloc,
+            token: 'jwt-cliente',
             habilitarImagenesRed: false,
           ),
         ),
@@ -229,15 +234,16 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Buscar iconos de wishlist
+      // Buscar iconos de wishlist (CU-I05: lista de deseos guardada en el servidor)
       final iconoFavorito = find.byIcon(Icons.favorite_border).first;
       expect(iconoFavorito, findsOneWidget);
 
       await tester.tap(iconoFavorito);
       await tester.pumpAndSettle();
 
-      // Debe haberse añadido a favoritos
-      expect(bloc.favoritos.contains(101), isTrue);
+      // Debe haberse guardado en la lista de deseos compartida
+      expect(ListaDeseosBloc.instancia.contiene(101), isTrue);
+      expect(apiDeseos.guardadas, [101]);
     });
 
     testWidgets('debe mostrar estado vacío cuando la categoría no tiene prendas',

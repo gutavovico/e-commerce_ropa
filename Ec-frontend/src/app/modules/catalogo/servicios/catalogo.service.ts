@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, tap, catchError, throwError } from 'rxjs';
+import { ListaDeseosService } from '../cu_i05_lista_deseos/servicios/lista-deseos.service';
+import { ResultadoAlternar } from '../cu_i05_lista_deseos/modelos/lista-deseos.model';
 import {
   FiltrosBusquedaState,
   FiltrosDisponibles,
@@ -19,6 +21,7 @@ import {
 export class CatalogoService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/v1';
+  private readonly listaDeseos = inject(ListaDeseosService);
 
   // Signals de estado reactivo del catálogo
   readonly productos = signal<ProductoItem[]>([]);
@@ -37,7 +40,8 @@ export class CatalogoService {
 
   // Estado de sesión y cesta
   readonly cestaCount = signal<number>(2);
-  readonly favoritos = signal<Set<number>>(new Set<number>());
+  /** CU-I05: los corazones salen de la lista de deseos guardada en el servidor. */
+  readonly favoritos = this.listaDeseos.ids;
   readonly busquedasRecientes = signal<string[]>([
     'Vestidos de seda',
     'Blazers camel',
@@ -173,24 +177,27 @@ export class CatalogoService {
       );
   }
 
-  /**
-   * Alterna un producto en la lista de deseos / favoritos.
-   */
-  toggleFavorito(idProducto: number): void {
-    this.favoritos.update((favs) => {
-      const nuevo = new Set(favs);
-      if (nuevo.has(idProducto)) {
-        nuevo.delete(idProducto);
-      } else {
-        nuevo.add(idProducto);
-      }
-      return nuevo;
-    });
+  /** Carga los corazones del cliente (una vez por cliente y tienda). */
+  cargarFavoritos(): void {
+    this.listaDeseos.asegurarCargada();
+  }
 
-    // Reflejar en la lista actual
-    const favs = this.favoritos();
-    this.productos.update((items) =>
-      items.map((p) => (p.id_producto === idProducto ? { ...p, en_favoritos: favs.has(idProducto) } : p))
+  esFavorito(idProducto: number): boolean {
+    return this.listaDeseos.contiene(idProducto);
+  }
+
+  /**
+   * CU-I05: alterna la prenda en la lista de deseos del cliente (visitante → login de la tienda).
+   */
+  toggleFavorito(idProducto: number, idTalla?: number | null): Observable<ResultadoAlternar> {
+    this.listaDeseos.asegurarCargada();
+    return this.listaDeseos.alternar(idProducto, idTalla).pipe(
+      tap(() => {
+        const favs = this.favoritos();
+        this.productos.update((items) =>
+          items.map((p) => (p.id_producto === idProducto ? { ...p, en_favoritos: favs.has(idProducto) } : p)),
+        );
+      }),
     );
   }
 

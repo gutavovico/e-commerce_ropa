@@ -1740,3 +1740,62 @@ def test_cu_i04_dos_aprobaciones_a_la_vez_no_dejan_el_origen_bajo_su_minimo(moto
             destino = c.execute(text("SELECT sum(cantidad_disponible) FROM fashionstore.inventario_sucursal "
                                      "WHERE id_sucursal = :s"), {"s": s2}).scalar()
     assert (origen, destino) == (3, 2)
+
+
+# --------------------------------------------------------------------------------- CU-I05 lista de deseos
+
+def test_cu_i05_alertas_reales_sin_duplicar_y_aisladas_por_empresa(mundo):
+    """AC-4/AC-5/AC-8/AC-9: reponer stock y aplicar una promoción avisan una vez; nada cruza de empresa."""
+    from modules.catalogo.cu_i05_lista_deseos.repositorio import ListaDeseosRepositorio as Repo
+    from modules.catalogo.cu_i05_lista_deseos.servicio import ListaDeseosServicio
+
+    d = _catalogo_b(mundo, unidades=0)             # «Camisa B», 100, sin stock
+    c, t, http = mundo["conexion"], mundo["id_b"], mundo["cliente"]
+    talla = _fila(c, "SELECT id_talla FROM fashionstore.variantes_producto WHERE id_variante = :v", v=d["variante"]).id_talla
+
+    # 1. El cliente de B guarda la prenda con su talla: precio 100 y sin stock como punto de partida
+    r = http.put(f"/api/v1/lista-deseos/{d['producto']}", json={"id_talla": talla}, headers=d["auth"])
+    assert r.status_code == 200, r.text
+    assert (r.json()["precio_actual"], r.json()["con_stock"]) == ("100.00", False)
+    assert http.get("/api/v1/lista-deseos/ids", headers=d["auth"]).json() == [d["producto"]]
+
+    # Una prenda de FASHION STORE no se puede añadir desde B (AC-8)
+    prenda_fs = _fila(c, "SELECT min(id_producto) AS p FROM fashionstore.productos WHERE id_tenant = 1").p
+    assert http.put(f"/api/v1/lista-deseos/{prenda_fs}", json={}, headers=d["auth"]).status_code == 404
+
+    # 2. Se repone stock y empieza una promoción del 20 %
+    _contexto(c, plataforma=True)
+    q = lambda sql, **p: c.execute(text(sql), p).scalar()
+    q("UPDATE fashionstore.inventario_sucursal SET cantidad_disponible = 3 WHERE id_inventario = :i RETURNING 1", i=d["inventario"])
+    promo = q("INSERT INTO fashionstore.promociones (id_tenant, nombre, tipo_descuento, valor_descuento, porcentaje_descuento, "
+              "alcance, fecha_inicio, fecha_fin, estado_activo) VALUES (:t, 'Rebajas B', 'porcentaje', 20, 20, 'producto', "
+              "now() - interval '1 day', now() + interval '7 days', true) RETURNING id_promocion", t=t)
+    q("INSERT INTO fashionstore.promocion_producto (id_tenant, id_promocion, id_producto) VALUES (:t, :pr, :p) RETURNING 1",
+      t=t, pr=promo, p=d["producto"])
+    # R9: una promoción con cupón (CU27) no cambia el precio; se avisa con su cupón
+    import uuid
+    codigo = f"B{uuid.uuid4().hex[:8].upper()}"
+    q("INSERT INTO fashionstore.promociones (id_tenant, nombre, codigo_cupon, tipo_descuento, valor_descuento, "
+      "porcentaje_descuento, alcance, fecha_inicio, fecha_fin, estado_activo) VALUES (:t, 'Cupón B', :cod, 'porcentaje', "
+      "10, 10, 'global', now() - interval '1 day', now() + interval '7 days', true) RETURNING 1", t=t, cod=codigo)
+    _contexto(c)
+
+    # 3. La revisión real deja tres avisos; la segunda pasada, ninguno
+    b = _sesion_empresa(mundo, t)
+    assert ListaDeseosServicio.revisar_empresa(b) == {"revisados": 1, "avisos_stock": 1, "avisos_precio": 1,
+                                                      "avisos_promocion": 1}
+    b.flush()
+    assert ListaDeseosServicio.revisar_empresa(b) == {"revisados": 1, "avisos_stock": 0, "avisos_precio": 0,
+                                                      "avisos_promocion": 0}
+    b.flush()
+    _contexto(c, plataforma=True)
+    avisos = c.execute(text("SELECT tipo, mensaje FROM fashionstore.avisos_cliente WHERE id_cliente = :c ORDER BY tipo"),
+                       {"c": d["cliente"]}).all()
+    _contexto(c)
+    assert [a.tipo for a in avisos] == ["deseo_precio", "deseo_promocion", "deseo_stock"]
+    assert codigo in avisos[1].mensaje and "10 %" in avisos[1].mensaje
+    assert "100" in avisos[0].mensaje and "80" in avisos[0].mensaje
+
+    # 4. FASHION STORE no ve la lista de B
+    fs = _sesion_empresa(mundo, 1)
+    assert all(f.id_producto != d["producto"] for f in Repo.todos(fs))

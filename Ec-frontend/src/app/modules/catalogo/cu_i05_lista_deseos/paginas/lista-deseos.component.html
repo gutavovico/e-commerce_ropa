@@ -1,0 +1,72 @@
+<div class="min-h-screen bg-[#FAF8F5] text-neutral-900">
+  <header class="max-w-4xl mx-auto px-4 sm:px-6 pt-8">
+    <button type="button" id="btn-volver-lista" (click)="volver()"
+      class="text-xs font-semibold tracking-widest uppercase text-neutral-500 hover:text-neutral-900">← Volver</button>
+    <h1 class="mt-4 text-2xl sm:text-3xl font-serif tracking-wide">Mi lista de deseos</h1>
+    <p class="mt-1 text-sm text-neutral-500">
+      Te avisamos en tus avisos y con una notificación cuando vuelva tu talla o baje el precio.
+    </p>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+    @if (error(); as e) {
+      <div class="border border-red-200 bg-red-50 text-red-900 rounded-xl px-4 py-3 text-sm" role="alert">{{ e }}</div>
+    }
+
+    @if (cargando()) {
+      <p class="text-sm text-neutral-400">Cargando tu lista…</p>
+    } @else if (lista(); as l) {
+      @if (l.items.length === 0) {
+        <div id="lista-vacia" class="bg-white rounded-2xl border border-neutral-100 p-8 text-center">
+          <p class="text-sm text-neutral-600">Aún no has guardado ninguna prenda.</p>
+          <p class="mt-1 text-xs text-neutral-400">Pulsa el corazón en el catálogo o en una prenda para guardarla aquí.</p>
+          <a [routerLink]="'/catalogo' | rutaPortal"
+            class="mt-4 inline-block text-xs font-semibold uppercase tracking-widest text-neutral-900 underline">Explorar el catálogo</a>
+        </div>
+      } @else {
+        <label class="flex items-center justify-between gap-4 bg-white rounded-2xl border border-neutral-100 px-5 py-4">
+          <span class="text-sm">Avisarme de todas mis prendas</span>
+          <input id="alertas-todas" type="checkbox" class="w-5 h-5 accent-neutral-900"
+            [checked]="l.alertas_activas" (change)="cambiarTodas($event)" />
+        </label>
+
+        @for (d of l.items; track d.id_producto) {
+          <article class="deseo flex gap-4 bg-white rounded-2xl border border-neutral-100 p-4 cursor-pointer hover:border-neutral-300"
+            (click)="abrir(d)">
+            <a [routerLink]="['/productos', d.id_producto] | rutaPortal" class="shrink-0">
+              @if (d.imagen_url) {
+                <img [src]="d.imagen_url" [alt]="d.nombre" class="w-20 h-24 object-cover rounded-xl bg-neutral-100" />
+              } @else {
+                <div class="w-20 h-24 rounded-xl bg-neutral-100"></div>
+              }
+            </a>
+            <div class="flex-1 min-w-0">
+              <a [routerLink]="['/productos', d.id_producto] | rutaPortal"
+                class="block font-semibold text-sm truncate hover:underline">{{ d.nombre }}</a>
+              <p class="text-xs text-neutral-500 mt-0.5">{{ d.talla ? 'Talla ' + d.talla : 'Cualquier talla' }}</p>
+              <div class="mt-2 flex flex-wrap items-baseline gap-x-2">
+                <span class="text-sm font-semibold">{{ d.precio_actual | importe: d.moneda }}</span>
+                @if (bajo(d)) {
+                  <span class="precio-antes text-xs text-neutral-400 line-through">{{ d.precio_referencia | importe: d.moneda }}</span>
+                  <span class="text-xs font-semibold text-emerald-700">Bajó de precio</span>
+                }
+              </div>
+              <p class="mt-1 text-xs" [class.text-emerald-700]="d.con_stock" [class.text-amber-700]="!d.con_stock">
+                {{ d.con_stock ? (d.talla ? 'Hay stock de tu talla' : 'Disponible') : (d.talla ? 'Tu talla está agotada: te avisaremos' : 'Agotada: te avisaremos') }}
+              </p>
+            </div>
+            <div class="flex flex-col items-end justify-between gap-2 shrink-0" (click)="$event.stopPropagation()">
+              <label class="flex items-center gap-2 text-xs text-neutral-500">
+                Avisos
+                <input type="checkbox" class="alerta-prenda w-4 h-4 accent-neutral-900"
+                  [checked]="d.alertas" (change)="cambiarAlertas(d, $event)" [attr.aria-label]="'Avisos de ' + d.nombre" />
+              </label>
+              <button type="button" class="btn-quitar text-xs uppercase tracking-widest text-neutral-500 hover:text-red-700"
+                (click)="quitar(d)">Quitar</button>
+            </div>
+          </article>
+        }
+      }
+    }
+  </main>
+</div>

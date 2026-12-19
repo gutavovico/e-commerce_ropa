@@ -1,3 +1,6 @@
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import { ListaDeseosService } from '../cu_i05_lista_deseos/servicios/lista-deseos.service';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -154,18 +157,20 @@ describe('CatalogoService (CU06)', () => {
     expect(service.filtrosDisponibles()).toEqual(mockFiltrosDisponibles);
   });
 
-  it('debe alternar favoritos correctamente en las signals', () => {
+  it('CU-I05: el corazón delega en la lista de deseos y refleja el estado en la lista', () => {
     service.productos.set([mockProductoItem]);
-
-    // Agregar a favoritos
-    service.toggleFavorito(1);
-    expect(service.favoritos().has(1)).toBe(true);
+    const lista = TestBed.inject(ListaDeseosService);
+    vi.spyOn(lista, 'asegurarCargada').mockImplementation(() => undefined);
+    vi.spyOn(lista, 'alternar').mockImplementation(() => {
+      lista.ids.set(new Set([1]));
+      return of('anadido');
+    });
+    let r: unknown;
+    service.toggleFavorito(1, 8).subscribe((v) => (r = v));
+    expect(lista.alternar).toHaveBeenCalledWith(1, 8);
+    expect(r).toBe('anadido');
+    expect(service.esFavorito(1)).toBe(true);
     expect(service.productos()[0].en_favoritos).toBe(true);
-
-    // Quitar de favoritos
-    service.toggleFavorito(1);
-    expect(service.favoritos().has(1)).toBe(false);
-    expect(service.productos()[0].en_favoritos).toBe(false);
   });
 
   it('debe incrementar el contador de la cesta al agregar prenda', () => {

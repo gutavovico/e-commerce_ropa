@@ -1,3 +1,5 @@
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/boton_deseo.dart';
+import 'package:ec_mobile/src/modulos/catalogo/cu_i05_lista_deseos/presentacion/lista_deseos_bloc.dart';
 import 'package:ec_mobile/src/core/sin_conexion/franjas_cita.dart';
 import 'package:ec_mobile/src/core/sin_conexion/sin_conexion_servicio.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +64,7 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
   @override
   void initState() {
     super.initState();
+    ListaDeseosBloc.instancia.cargar(widget.token); // CU-I05
     _bloc = widget.bloc ?? ProductoDetalleBloc();
     _outfits = widget.outfits ?? OutfitsBloc(token: widget.token);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -289,26 +292,20 @@ class _PantallaProductoDetalleState extends State<PantallaProductoDetalle> {
         ),
       ),
       actions: [
+        // CU-I05: corazón con la lista de deseos guardada; se guarda con la talla elegida.
         AnimatedBuilder(
           animation: _bloc,
           builder: (context, _) {
-            final esFav = (_bloc.estado is ProductoDetalleCargado) &&
-                (_bloc.estado as ProductoDetalleCargado).esFavorito;
-            return IconButton(
-              icon: Icon(
-                esFav ? Icons.favorite : Icons.favorite_border,
-                color: esFav ? const Color(0xFF991B1B) : Colors.black,
-                size: 20,
-              ),
-              onPressed: () {
-                _bloc.toggleFavorito();
-                if (_bloc.estado is ProductoDetalleCargado) {
-                  final notif =
-                      (_bloc.estado as ProductoDetalleCargado).mensajeNotificacion;
-                  if (notif != null) _mostrarSnackBar(notif);
-                }
+            final estado = _bloc.estado;
+            if (estado is! ProductoDetalleCargado) return const SizedBox.shrink();
+            return BotonDeseo(
+              idProducto: estado.producto.idProducto,
+              token: widget.token,
+              tamano: 20,
+              idTalla: () {
+                final e = _bloc.estado;
+                return e is ProductoDetalleCargado ? e.tallaSeleccionada?.idTalla : null;
               },
-              tooltip: 'Deseos Atelier',
             );
           },
         ),
